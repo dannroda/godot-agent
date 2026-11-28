@@ -112,6 +112,9 @@ func test_snapshots_in_a_repo() -> void:
 	for file: Dictionary in whole.files:
 		whole_authors[file.path] = str(file.get("author", ""))
 	assert_eq(whole_authors, {"c.gd": "", "d.gd": "Session 2", "e.gd": ""}, "lo de toda la sesión, d.gd de la otra")
+	var refs_before := _git(root, ["for-each-ref", "refs/godot-agent/turns/s2/"]).split("\n", false).size()
+	await controller.session_changes()
+	assert_eq(_git(root, ["for-each-ref", "refs/godot-agent/turns/s2/"]).split("\n", false).size(), refs_before, "mirar los cambios de la sesión no toma un snapshot (el contador vivo lo tomaría como inicio del turno)")
 
 
 func _git(root: String, args: Array) -> String:

@@ -926,12 +926,12 @@ func session_changes() -> Dictionary:
 	if _session_changes_from.is_empty() or snapshots == null or not snapshots.available:
 		return {}
 	var start := str(_session_changes_from.sha)
-	var end := await snapshots.take(session_key)
-	if end.is_empty():
+	# peek y no take: un snapshot nuevo en medio de un turno lo tomaría el contador vivo como el
+	# principio del turno (TurnSnapshots.latest_take), y sumaría refs que se podan.
+	var changes: Dictionary = await snapshots.peek(session_key, start)
+	if changes.is_empty() or changes.files.is_empty():
 		return {}
-	var changes: Dictionary = await snapshots.diff(start, end)
-	if changes.files.is_empty():
-		return {}
+	var end := str(changes.tree)
 	if others_written.is_valid():
 		mark_authors(changes.files, others_written.call(int(_session_changes_from.msec)), touched_paths(0), snapshots.git.root)
 	return {"session": session_key, "start": start, "end": end, "files": changes.files, "whole_session": true, "since_msec": int(_session_changes_from.msec)}

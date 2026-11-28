@@ -876,6 +876,8 @@ func _on_more_selected(id: int) -> void:
 ## «Ver cambios de la sesión» (m11-95): el mismo diálogo que un turno, desde el primero.
 func open_session_changes() -> void:
 	var data: Dictionary = await _controller.session_changes()
+	if not is_inside_tree():  # se cerró la pestaña mientras git trabajaba
+		return
 	if data.is_empty():
 		_model.add_notice(I18n.t("This session hasn't changed any project file."))
 		return
