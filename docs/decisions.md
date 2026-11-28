@@ -286,6 +286,7 @@ Verificado con `claude-agent-acp` 0.94.0 (SDK 0.3.303) y Claude Code real (`test
   - `seven_day_opus` y `seven_day_sonnet` no van en `unifiedWindows`. Solo pueden llegar como `rateLimitType` con `utilization`.
   - `QuotaMonitor.MODEL_WINDOWS` asocia cada una con su modelo. Una ventana de modelo cuenta para el aviso, la pausa y el anillo de adentro solo si el modelo en uso (el del `_meta`, o el del selector hasta el próximo turno) la nombra. Las demás se ven en el panel, en gris. Antes, la de Fable se guardaba y contaba siempre, y con Opus el One-shot pausaba por la semana de Fable.
   - `/usage` por ACP: claude-agent-acp lo contesta sin llamar al modelo (0 tokens) y trae `model_scoped[]` («Weekly · Fable»). Pero Claude Code deja su propia salida de `/usage` en la conversación, y el modelo la ve en el turno siguiente: dos `/usage` subieron el contexto de 39.696 a 48.698 tokens. Pedirlo después de cada turno, como con Antigravity y Codex, llenaría el contexto. No se usa: lo que hace falta ya viene en el `usage_update`.
+  - `/usage` de Antigravity sí se pide después de cada turno: no queda en el contexto (m11-101). Medido con agy 1.4.3 el 28/11/2026, dos sesiones con el mismo prompt: sin `/usage` extra el `used` del turno fue 18.062; con tres `/usage` antes (unos 580 caracteres cada respuesta, ~450 tokens en total), 18.072. El `/status` de Codex no se midió (no estaba instalado).
 
 ## D23 · Revisión: de dónde salen los hallazgos y cómo se muestran (M5, spec §9.4)
 

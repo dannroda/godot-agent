@@ -820,6 +820,8 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 ## Antigravity (`/usage`) y Codex (`/status`) no mandan la cuota en usage_update: la dice su comando
 ## local, que no gasta tokens. Se le pide al abrir la sesión y después de cada turno, sin que la
 ## pregunta ni la respuesta aparezcan en el chat; un prompt del usuario que llega en el medio espera.
+## Con Antigravity la respuesta tampoco queda en el contexto del modelo (medido, m11-101); con Claude sí,
+## por eso no se le pide (m12-55). El /status de Codex no se midió.
 func _query_agent_usage() -> void:
 	var command := adapter.quota_command(model)
 	if command.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
