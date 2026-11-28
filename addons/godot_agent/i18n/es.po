@@ -7041,3 +7041,18 @@ msgstr "Cambios"
 
 msgid "What the open sessions of this account changed together (%d)"
 msgstr "Lo que cambiaron juntas las sesiones abiertas de esta cuenta (%d)"
+
+msgid "Comment"
+msgstr "Comentar"
+
+msgid "Write what to change here: the comments go to the agent together, with the file, the line and this change."
+msgstr "Escribí qué cambiar acá: los comentarios van juntos al agente, con el archivo, la línea y este cambio."
+
+msgid "Comment for the agent…"
+msgstr "Comentario para el agente…"
+
+msgid "Send 1 comment to the agent"
+msgstr "Mandar 1 comentario al agente"
+
+msgid "Send %d comments to the agent"
+msgstr "Mandar %d comentarios al agente"

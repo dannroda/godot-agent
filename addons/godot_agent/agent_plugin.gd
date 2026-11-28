@@ -337,6 +337,11 @@ func _enter_tree() -> void:
 	_turn_dialog.hunks_requested.connect(_turn_changes.show_hunks)
 	_turn_dialog.hunk_action.connect(_turn_changes.on_hunk_action)
 	_turn_dialog.reject_file_requested.connect(_turn_changes.on_reject_file)
+	# Los comentarios sobre el diff van al agente de esa sesión, a la cola si está en un turno (m11-97).
+	_turn_dialog.comments_submitted.connect(func(data: Dictionary, comments: Array) -> void:
+		var dock := _tabs.dock(str(data.get("session", PRIMARY_SESSION))) as AgentDock if _tabs else null
+		if dock:
+			dock.send_text(TurnChangesDialog.comments_prompt(comments)))
 	_turn_counter = TurnCounter.new()
 	_turn_counter.snapshots_of = _turn_changes._snapshots_of
 	_turn_counter.model_of = _model_of

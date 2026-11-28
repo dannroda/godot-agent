@@ -9,6 +9,7 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 - **What a session costs.** When the agent reports cost (usually with an API key, not a subscription), the header shows the session's total next to the context, and a turn's footer says what that turn cost.
 - **Which session changed what.** With several sessions on the same project, a turn's changes now tell apart the files another session wrote meanwhile: they show with that session's name, the footer counts them separately and **Undo turn** leaves them alone. **⋯ → View this session's changes** (and a button in the separate window's turn panel) shows everything the conversation changed since its first turn, in the same window as a turn's changes.
 - **Changes and cost per account in the separate window.** The sidebar's **Accounts** card also lists the accounts of open sessions, with what they cost together when the agent reports it, and **Changes** shows what those sessions changed together (read only).
+- **Comment on a turn's changes.** In **View changes**, each change has **Comment**: write what to fix next to it, and **Send N comments to the agent** sends them together, each with its file, line and the changed line (queued if the agent is in a turn).
 - **Plan quota before the first message.** A new session shows the quota last seen for that account, saying how long ago it was seen (windows that have reset since show 0 %). It only informs: it doesn't warn or pause One-shot until the agent reports the quota again.
 
 ## [0.4.0] - 2026-11-27

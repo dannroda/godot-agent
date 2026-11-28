@@ -49,3 +49,27 @@ func test_findings_in() -> void:
 	var findings := [{"line": 3}, {"line": 7}, {"line": 9}]
 	assert_eq(TurnChangesDialog.findings_in(findings, 7, 9).size(), 2, "dentro del rango")
 	assert_eq(TurnChangesDialog.findings_in(findings, 7, 6).size(), 1, "un trozo que solo borra: su línea")
+
+
+## m11-97: un comentario por trozo, que sale al agente con archivo, línea y la línea cambiada.
+func test_hunk_comments() -> void:
+	var dialog := TurnChangesDialog.new()
+	dialog.hunks_requested.connect(func(data: Dictionary, path: String) -> void:
+		var items: Array[Dictionary] = [_hunk(0, 4), _hunk(1, 20)]
+		dialog.set_hunks(data, path, items))
+	var sent: Array = []
+	dialog.comments_submitted.connect(func(data: Dictionary, comments: Array) -> void: sent.append([data.session, comments]))
+	dialog.show_turn({"session": "s2", "files": [{"path": "a.gd", "status": "M", "added": 2, "removed": 2}]})
+	dialog.hide()
+	(dialog.find_child("File_a_gd", true, false).get_child(0) as Button).pressed.emit()  # abre los trozos
+	var card := dialog.find_child("Hunk1", true, false)
+	(card.find_child("Comment", true, false) as Button).pressed.emit()
+	var field := dialog.find_child("Hunk1", true, false).find_child("CommentField", true, false) as LineEdit
+	assert_true(field != null, "el campo aparece en el trozo")
+	field.text_changed.emit("use a constant here")
+	dialog.custom_action.emit(TurnChangesDialog.SEND_COMMENTS_ACTION)
+	assert_eq(sent.size(), 1, "se mandan juntos")
+	assert_eq(sent[0][0], "s2", "a la sesión del turno")
+	var prompt := TurnChangesDialog.comments_prompt(sent[0][1])
+	assert_true(prompt.contains("- a.gd:21 (`- old`): use a constant here"), "con archivo, línea y la línea cambiada: " + prompt)
+	dialog.free()

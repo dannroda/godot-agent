@@ -570,6 +570,10 @@ func _build_turn_changes() -> void:
 	dialog.hunks_requested.connect(_turn_changes.show_hunks)
 	dialog.hunk_action.connect(_turn_changes.on_hunk_action)
 	dialog.reject_file_requested.connect(_turn_changes.on_reject_file)
+	dialog.comments_submitted.connect(func(data: Dictionary, comments: Array) -> void:
+		var dock := _tabs.dock(str(data.get("session", ""))) as AgentDock
+		if dock:
+			dock.send_text(TurnChangesDialog.comments_prompt(comments)))
 	_turn_changes.hunks_changed.connect(dialog.refresh_file)
 	_turn_counter = TurnCounter.new()
 	_turn_counter.snapshots_of = _turn_changes._snapshots_of
