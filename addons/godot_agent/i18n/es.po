@@ -6999,3 +6999,6 @@ msgstr "Buscar un ajuste…"
 
 msgid "1 open"
 msgstr "1 abierta"
+
+msgid "Cost: %s."
+msgstr "Costo: %s."

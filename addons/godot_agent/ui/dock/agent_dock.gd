@@ -1482,16 +1482,18 @@ var _turns_seen := 0
 func _refresh_context_label() -> void:
 	var label := get_node_or_null("Header/ContextLabel") as Label
 	if label:
-		label.text = context_text(_model.usage_used, _model.usage_size, _turns_seen)
+		label.text = context_text(_model.usage_used, _model.usage_size, _turns_seen, SessionModel.format_cost(_model.cost_amount, _model.cost_currency))
 
 
-## «Contexto 38 % · turno 4»; cada parte solo si hay dato.
-static func context_text(used: int, total: int, turns: int) -> String:
+## «Contexto 38 % · turno 4 · $1.20»; cada parte solo si hay dato (`cost`: el de la sesión, ya formateado).
+static func context_text(used: int, total: int, turns: int, cost: String = "") -> String:
 	var parts: PackedStringArray = []
 	if total > 0:
 		parts.append(I18n.t("Context %d %%") % int(float(used) / float(total) * 100.0))
 	if turns > 0:
 		parts.append(I18n.t("turn %d") % turns)
+	if not cost.is_empty():
+		parts.append(cost)
 	return " · ".join(parts)
 
 

@@ -328,3 +328,21 @@ func test_steering_from_initialize() -> void:
 	assert_true(model.steering_supported, "claude-agent-acp 0.109")
 	model.apply_initialize({"_meta": {"steering": {"supported": "yes"}}})
 	assert_false(model.steering_supported, "solo true")
+
+
+func test_usage_cost() -> void:
+	var model := SessionModel.new()
+	model.apply_update({"sessionUpdate": "usage_update", "used": 10, "size": 100})
+	assert_eq(model.cost_amount, -1.0, "sin cost, sin dato")
+	model.apply_update({"sessionUpdate": "usage_update", "used": 20, "size": 100, "cost": {"amount": 0.5, "currency": "USD"}})
+	assert_eq(model.cost_amount, 0.5, "guarda el costo")
+	model.apply_update({"sessionUpdate": "usage_update", "used": 30, "size": 100})
+	assert_eq(model.cost_amount, 0.5, "un update sin cost no lo borra")
+	assert_eq(SessionModel.format_cost(0.5, "USD"), "$0.50", "dólares")
+	assert_eq(SessionModel.format_cost(1.234, "EUR"), "1.23 EUR", "otra moneda")
+	assert_eq(SessionModel.format_cost(-1.0, ""), "", "sin dato")
+	assert_eq(SessionController.turn_cost_text(0.5, 0.75, "USD"), "$0.25", "lo del turno")
+	assert_eq(SessionController.turn_cost_text(-1.0, 0.3, "USD"), "$0.30", "primer turno")
+	assert_eq(SessionController.turn_cost_text(-1.0, -1.0, ""), "", "el agente no manda costo")
+	model.reset()
+	assert_eq(model.cost_amount, -1.0, "una sesión nueva arranca sin costo")

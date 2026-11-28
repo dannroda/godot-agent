@@ -691,6 +691,7 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 		history.record_prompt(text, harness_label)
 	model.set_state(SessionModel.SessionState.PROMPTING)
 	var first_new_entry := model.entry_mark()
+	var cost_from := model.cost_amount
 	var turn_start := ""
 	if not is_command and snapshots and snapshots.available and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
 		turn_start = await snapshots.take(session_key)
@@ -788,7 +789,7 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	model.finish_turn(stop_reason)
 	_record_turn_end(stop_reason)
 	if not is_command and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
-		_report_turn_changes.call_deferred(turn_start, first_new_entry)
+		_report_turn_changes.call_deferred(turn_start, first_new_entry, cost_from)
 	if stop_reason == "end_turn" and not is_command:
 		_verify_turn.call_deferred(turn_started)
 	if not _recipe_run.is_empty() and _recipe_run.get("playtest_pending", false) and not _sending_fix:
@@ -847,7 +848,7 @@ func logout() -> bool:
 ## Al terminar un turno de Construir o Auto, un aviso con lo que dejó: los archivos que cambió (si
 ## hay snapshot) con las acciones para verlos y volver atrás (m11-02), y «Guardar reporte» con eso y
 ## las capturas que tomó (m11-06). Sin cambios ni capturas, nada.
-func _report_turn_changes(turn_start: String, first_entry: int = -1) -> void:
+func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: float = -1.0) -> void:
 	var data := {"session": session_key, "start": turn_start, "end": "", "files": [], "first_entry": first_entry}
 	var parts: PackedStringArray = []
 	var actions: Array[Dictionary] = []
@@ -873,11 +874,23 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1) -> void:
 		parts.append(I18n.t("%d captures of the game or the editor.") % captures)
 	if parts.is_empty():
 		return
+	# El costo solo acompaña un pie que ya hay: no se agrega un aviso por él (m11-98).
+	var turn_cost := turn_cost_text(cost_from, model.cost_amount, model.cost_currency)
+	if not turn_cost.is_empty():
+		parts.append(I18n.t("Cost: %s.") % turn_cost)
 	if first_entry >= 0:
 		actions.append({"id": ACTION_TURN_REPORT, "label": I18n.t("Save report"), "data": data})
 	var entry := model.add_notice(" ".join(parts), ChatEntry.NoticeLevel.INFO, actions)
 	entry.footer = true
 	model.notify_entry_changed(entry)
+
+
+## Lo que costó un turno: la diferencia del costo acumulado de la sesión entre el principio y el final
+## (el primer turno arranca sin dato: cuenta desde 0). "" si el agente no manda costo.
+static func turn_cost_text(from: float, to: float, currency: String) -> String:
+	if to < 0.0:
+		return ""
+	return SessionModel.format_cost(maxf(to - maxf(from, 0.0), 0.0), currency)
 
 
 # --- reglas por archivo (m11-25) -------------------------------------------------------------------

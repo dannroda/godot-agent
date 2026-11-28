@@ -135,6 +135,10 @@ var commands: Array = []
 var plan: Array = []
 var usage_used: int = 0
 var usage_size: int = 0
+## Costo acumulado de la sesión que informa el agente en usage_update (`cost`), o -1 si no lo manda
+## (con suscripción suele no mandarlo; no se estima).
+var cost_amount: float = -1.0
+var cost_currency: String = ""
 var last_stop_reason: String = ""
 ## Mensaje del último error de conexión (estado FAILED).
 var failure_message: String = ""
@@ -407,6 +411,15 @@ func mode_display() -> String:
 	return "%s (%s)" % [project_mode.name, base] if not project_mode.is_empty() else base
 
 
+## «$0.58» o «0.58 EUR»; "" si `amount` es negativo (sin dato).
+static func format_cost(amount: float, currency: String) -> String:
+	if amount < 0.0:
+		return ""
+	if currency.is_empty() or currency.to_upper() == "USD":
+		return "$%.2f" % amount
+	return "%.2f %s" % [amount, currency]
+
+
 ## Limpia la conversación (nueva sesión). Conserva el modo del harness.
 func reset() -> void:
 	session_id = ""
@@ -415,6 +428,8 @@ func reset() -> void:
 	commands = []
 	usage_used = 0
 	usage_size = 0
+	cost_amount = -1.0
+	cost_currency = ""
 	last_stop_reason = ""
 	_entries.clear()
 	_tool_calls.clear()
@@ -756,6 +771,10 @@ func apply_update(update: Dictionary) -> bool:
 		"usage_update":
 			usage_used = int(update.get("used", usage_used))
 			usage_size = int(update.get("size", usage_size))
+			var cost: Variant = update.get("cost")
+			if cost is Dictionary and (cost.get("amount") is float or cost.get("amount") is int):
+				cost_amount = float(cost.amount)
+				cost_currency = str(cost.get("currency", ""))
 			usage_changed.emit(usage_used, usage_size)
 		"subagent_update":
 			_apply_subagent_update(update)
