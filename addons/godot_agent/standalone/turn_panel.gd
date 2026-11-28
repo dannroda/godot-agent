@@ -134,8 +134,8 @@ func _rebuild() -> void:
 		_column.add_child(_note(I18n.t("None: a file another session edits in its turn shows here, and is off limits to this one until that turn ends.")))
 	_last = last
 	_view.visible = not files.is_empty()
-	var controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
-	_session_view.visible = controller != null and controller.has_session_changes()
+	var session_controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
+	_session_view.visible = session_controller != null and session_controller.has_session_changes()
 
 
 func _open_session_changes() -> void:

@@ -7035,3 +7035,9 @@ msgstr "Todo lo que esta conversación cambió en el proyecto desde su primer tu
 
 msgid "This session hasn't changed any project file."
 msgstr "Esta sesión no cambió ningún archivo del proyecto."
+
+msgid "Changes"
+msgstr "Cambios"
+
+msgid "What the open sessions of this account changed together (%d)"
+msgstr "Lo que cambiaron juntas las sesiones abiertas de esta cuenta (%d)"

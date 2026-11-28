@@ -5,6 +5,8 @@ extends PanelContainer
 
 signal new_requested
 signal close_requested(id: String)
+## Ver lo que cambiaron juntas las sesiones abiertas de una cuenta (m11-96).
+signal account_changes_requested(ids: PackedStringArray)
 
 const AgentTheme := preload("../ui/agent_theme.gd")
 const I18n := preload("../core/i18n.gd")
@@ -15,7 +17,8 @@ const IDLE_COLOR := Color("#8a93a0")
 
 ## `(id) -> {agent, mode}`: lo que la barra no sabe de la sesión (perfil del agente y nombre del modo).
 var describe: Callable
-## `() -> Array`: las cuentas con cuota anotada, `{label, used (0..1, -1 sin dato), limited, text}`.
+## `() -> Array`: las cuentas con cuota anotada o sesiones abiertas, `{label, used (0..1, -1 sin dato),
+## limited, text, sessions (ids abiertos), changed (alguna cambió archivos), cost (suma, o "")}`.
 var accounts: Callable
 
 var _tabs: SessionTabs
@@ -135,6 +138,16 @@ func _fill_accounts() -> void:
 	for account: Dictionary in known:
 		var line := HBoxContainer.new()
 		line.add_child(_label(str(account.label), 1.0, true))
+		var ids: PackedStringArray = account.get("sessions", PackedStringArray())
+		if not str(account.get("cost", "")).is_empty():
+			line.add_child(_label(str(account.cost), 0.65))
+		if account.get("changed", false):
+			var changes := Button.new()
+			changes.flat = true
+			changes.text = I18n.t("Changes")
+			changes.tooltip_text = I18n.t("What the open sessions of this account changed together (%d)") % ids.size()
+			changes.pressed.connect(func() -> void: account_changes_requested.emit(ids))
+			line.add_child(changes)
 		# Solo el porcentaje, como en el diseño; el texto entero queda en el tooltip de la barra.
 		var used := float(account.used)
 		var amount := _label(I18n.t("Limited") if account.limited else ("%d %%" % roundi(used * 100.0) if used >= 0.0 else "—"), 0.65)
@@ -142,6 +155,8 @@ func _fill_accounts() -> void:
 		amount.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING  # cortando, no pide ancho y no se ve
 		line.add_child(amount)
 		_accounts_box.add_child(line)
+		if float(account.used) < 0.0 and not account.limited and str(account.text).is_empty():
+			continue  # sin cuota: solo la línea
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
 		bar.custom_minimum_size.y = AgentTheme.px(4)

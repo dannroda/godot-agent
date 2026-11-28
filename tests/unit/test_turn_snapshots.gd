@@ -124,3 +124,14 @@ func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+## m11-96: lo de varias sesiones de una cuenta, juntas: lo suyo de cada una, una vez, solo para ver.
+func test_merge_session_changes() -> void:
+	var a := {"session": "s1", "start": "aaa", "end": "a2", "since_msec": 200, "files": [{"path": "x.gd", "added": 1, "removed": 0}, {"path": "y.gd", "added": 2, "removed": 0, "author": "Session 2"}]}
+	var b := {"session": "s2", "start": "bbb", "end": "b2", "since_msec": 100, "files": [{"path": "y.gd", "added": 3, "removed": 1}, {"path": "x.gd", "added": 1, "removed": 0, "author": "Session 1"}]}
+	var merged := SessionController.merge_session_changes([a, {}, b])
+	assert_eq(merged.start, "bbb", "desde la que empezó primero")
+	assert_eq(merged.files.map(func(file: Dictionary) -> String: return file.path), ["y.gd", "x.gd"], "lo de cada una, sin repetir")
+	assert_true(merged.live, "solo para ver")
+	assert_eq(SessionController.merge_session_changes([{}, {}]), {}, "sin cambios, nada")

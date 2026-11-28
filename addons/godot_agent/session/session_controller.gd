@@ -932,7 +932,30 @@ func session_changes() -> Dictionary:
 		return {}
 	if others_written.is_valid():
 		mark_authors(changes.files, others_written.call(int(_session_changes_from.msec)), touched_paths(0), snapshots.git.root)
-	return {"session": session_key, "start": start, "end": end, "files": changes.files, "whole_session": true}
+	return {"session": session_key, "start": start, "end": end, "files": changes.files, "whole_session": true, "since_msec": int(_session_changes_from.msec)}
+
+
+## Los cambios de varias sesiones juntos (m11-96, las de un perfil o cuenta): de cada una, lo suyo
+## (sin `author`), una vez por archivo. Se lee desde el snapshot de la que empezó primero y es solo
+## para ver (`live`): volver un archivo a ese punto se llevaría lo que otras hicieron antes.
+## shortcut: el +/− de cada archivo es el de la sesión que lo nombró primero, no el de todo el grupo;
+## si hace falta exacto, rehacer el diff desde el inicio común.
+static func merge_session_changes(datas: Array) -> Dictionary:
+	var members := datas.filter(func(data: Variant) -> bool: return data is Dictionary and not data.is_empty())
+	if members.is_empty():
+		return {}
+	members.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("since_msec", 0)) < int(b.get("since_msec", 0)))
+	var files: Array = []
+	var seen := {}
+	for data: Dictionary in members:
+		for file: Dictionary in data.files:
+			if str(file.get("author", "")).is_empty() and not seen.has(file.path):
+				seen[file.path] = true
+				files.append(file)
+	if files.is_empty():
+		return {}
+	var first: Dictionary = members[0]
+	return {"session": first.session, "start": first.start, "end": first.end, "files": files, "whole_session": true, "live": true}
 
 
 func has_session_changes() -> bool:
