@@ -136,5 +136,5 @@ func test_merge_session_changes() -> void:
 	var merged := SessionController.merge_session_changes([a, {}, b])
 	assert_eq(merged.start, "bbb", "desde la que empezó primero")
 	assert_eq(merged.files.map(func(file: Dictionary) -> String: return file.path), ["y.gd", "x.gd"], "lo de cada una, sin repetir")
-	assert_true(merged.live, "solo para ver")
+	assert_true(merged.live and merged.group, "solo para ver, sin un agente a quien comentarle")
 	assert_eq(SessionController.merge_session_changes([{}, {}]), {}, "sin cambios, nada")

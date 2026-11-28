@@ -387,6 +387,8 @@ func _hunk_card(path: String, item: Dictionary, enabled: bool) -> VBoxContainer:
 	comment_button.flat = true
 	comment_button.text = I18n.t("Comment")
 	comment_button.tooltip_text = I18n.t("Write what to change here: the comments go to the agent together, with the file, the line and this change.")
+	# Los cambios de varias sesiones juntas (m11-96) no tienen un agente a quien mandárselos.
+	comment_button.visible = not _data.get("group", false)
 	comment_button.pressed.connect(func() -> void:
 		_commenting[key] = true
 		_rebuild())

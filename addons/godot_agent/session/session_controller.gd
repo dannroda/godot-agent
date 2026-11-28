@@ -957,7 +957,7 @@ static func merge_session_changes(datas: Array) -> Dictionary:
 	if files.is_empty():
 		return {}
 	var first: Dictionary = members[0]
-	return {"session": first.session, "start": first.start, "end": first.end, "files": files, "whole_session": true, "live": true}
+	return {"session": first.session, "start": first.start, "end": first.end, "files": files, "whole_session": true, "live": true, "group": true}
 
 
 func has_session_changes() -> bool:
