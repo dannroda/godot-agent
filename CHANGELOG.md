@@ -4,6 +4,20 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **What a session costs.** When the agent reports cost (usually with an API key, not a subscription), the header shows the session's total next to the context, and a turn's footer says what that turn cost.
+- **Which session changed what.** With several sessions on the same project, a turn's changes now tell apart the files another session wrote meanwhile: they show with that session's name, the footer counts them separately and **Undo turn** leaves them alone. **⋯ → View this session's changes** (and a button in the separate window's turn panel) shows everything the conversation changed since its first turn, in the same window as a turn's changes.
+- **Changes and cost per account in the separate window.** The sidebar's **Accounts** card also lists the accounts of open sessions, with what they cost together when the agent reports it, and **Changes** shows what those sessions changed together (read only).
+- **Comment on a turn's changes.** In **View changes**, each change has **Comment**: write what to fix next to it, and **Send N comments to the agent** sends them together, each with its file, line and the changed line (queued if the agent is in a turn).
+- **Mention git and terminals.** `@changes` attaches the project's uncommitted diff, `@commit:<sha>` a commit's message and diff (the `@` menu lists the last ones), and `@terminal:<id>` the output of one of the agent's terminals. Long texts are cut.
+- **Plan quota before the first message.** A new session shows the quota last seen for that account, saying how long ago it was seen (windows that have reset since show 0 %). It only informs: it doesn't warn or pause One-shot until the agent reports the quota again.
+
+### Fixed
+
+- With Claude Code (claude-agent-acp 0.113 or later), the addon's own `godot.*` tools no longer ask for permission as "Other" in every mode: the adapter now titles them `godot: project_map`, and the harness recognizes them by the tool name it reports.
+- The "Working…" line above the composer is visible again while the agent works (it was laid out 1 px wide), now in orange and pulsing.
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

@@ -95,8 +95,11 @@ const MORE_RESTART := 6
 const MORE_DIAGNOSTIC := 7
 const MORE_UPDATES := 8
 const MORE_SEPARATE_WINDOW := 9
+const MORE_SESSION_CHANGES := 10
 ## Conectando más de esto, la línea de estado explica que la primera vez se descarga el agente.
 const CONNECTING_HINT_AFTER_S := 4
+## «Trabajando…» en naranja, como el indicador de un agente en la terminal.
+const WORKING_COLOR := Color("#e07a5f")
 ## Sesiones anteriores en el dock vacío (m12-12).
 const RECENT_SESSIONS := 5
 const AgentProfile := preload("../../core/agent_profile.gd")
@@ -141,6 +144,12 @@ const POINT_MARK_RADIUS := 12
 ## Menciones que se convierten en contexto al enviar (m11-08): `@errors`, `@output`, `@game` y
 ## `@docs:Clase`. El texto lo trae `context_provider`.
 const SPECIAL_MENTIONS: PackedStringArray = ["errors", "output", "game", "docs:"]
+## Tope del texto de @changes, @commit: y @terminal: (m11-99): un diff grande llenaría el contexto.
+const GIT_MENTION_MAX_CHARS := 20000
+const TERMINAL_MENTION_MAX_CHARS := 8000
+## Commits recientes en el menú de @.
+const COMMIT_MENTIONS := 8
+const GitCheckpoints := preload("../../oneshot/git_checkpoints.gd")
 ## Imágenes adjuntas por prompt.
 const MAX_IMAGES := 6
 const IMAGE_EXTENSIONS: PackedStringArray = ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
@@ -291,6 +300,7 @@ var _quota_ring: QuotaRing
 var _agent_chip: Button
 ## Estado de la sesión (listo, trabajando, esperándote…) arriba del composer (m17-25).
 var _state_line: Label
+var _state_pulse: Tween
 ## La línea de estado y, a su lado, un chip por máquina en marcha (m12-47): el juego de run_scene y
 ## el One-shot, leídos de `machine_states` como el tooltip del encabezado.
 var _state_row: HFlowContainer
@@ -346,6 +356,7 @@ var _suggested_box: FirstRunGuide
 func setup(model: SessionModel, controller: SessionController, settings: HarnessSettings) -> void:
 	_model = model
 	_controller = controller
+	_refresh_git_mentions.call_deferred()
 	_settings = settings
 	_accent = settings.accent_color()
 	# La pestaña arranca con el último agente y la última cuenta elegidos, y después se queda con los
@@ -391,6 +402,8 @@ func _ready() -> void:
 	_composer.history_path = PROMPT_HISTORY_PATH
 	_composer.mention_provider = func() -> Array[Dictionary]:
 		var options := special_mention_options()
+		options.append_array(_git_mention_options())
+		_refresh_git_mentions()  # para la próxima vez: el menú no espera a git
 		options.append_array(_session_mention_options())
 		options.append_array(EditorContext.mention_options())
 		options.append_array(ScopeCompass.mention_options(EditorContext.project_path()))
@@ -442,6 +455,8 @@ func _ready() -> void:
 	_state_line.mouse_filter = Control.MOUSE_FILTER_PASS
 	_state_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_state_line.clip_text = true
+	# Con clip_text el mínimo es ~0 y la fila (HFlowContainer) la dejaba en 1 px: «Trabajando…» no se veía.
+	_state_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_state_row.add_child(_state_line)
 	_subagents_button = MenuButton.new()
 	_subagents_button.name = "SubagentsButton"
@@ -807,6 +822,10 @@ func _fill_more_menu() -> void:
 	popup.add_icon_item(AgentTheme.icon(&"Save"), I18n.t("Export session…"), MORE_EXPORT)
 	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves this conversation as Markdown with its game captures, to share. You see a preview and choose what to take out first."))
 	popup.set_item_disabled(popup.item_count - 1, _model.entries().is_empty())
+	if _controller and _controller.snapshots:
+		popup.add_icon_item(AgentTheme.icon(&"FileList"), I18n.t("View this session's changes"), MORE_SESSION_CHANGES)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Everything this conversation changed in the project since its first turn, without what other sessions changed meanwhile."))
+		popup.set_item_disabled(popup.item_count - 1, not _controller.has_session_changes())
 	popup.add_icon_item(AgentTheme.icon(&"Reload"), I18n.t("Restart and resume"), MORE_RESTART)
 	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves the scenes, restarts the editor and reopens these tabs with their sessions. For a plugin or a setting that only applies after a restart."))
 	if _remote_banner.can_turn_on():
@@ -855,6 +874,19 @@ func _on_more_selected(id: int) -> void:
 			updates_requested.emit()
 		MORE_SEPARATE_WINDOW:
 			open_separate_window()
+		MORE_SESSION_CHANGES:
+			open_session_changes()
+
+
+## «Ver cambios de la sesión» (m11-95): el mismo diálogo que un turno, desde el primero.
+func open_session_changes() -> void:
+	var data: Dictionary = await _controller.session_changes()
+	if not is_inside_tree():  # se cerró la pestaña mientras git trabajaba
+		return
+	if data.is_empty():
+		_model.add_notice(I18n.t("This session hasn't changed any project file."))
+		return
+	action_forwarded.emit(SessionController.ACTION_TURN_CHANGES, data)
 
 
 
@@ -1203,7 +1235,8 @@ func _refresh_state_line(color: Color) -> void:
 		SessionModel.SessionState.READY:
 			text = "● " + I18n.t("Ready")
 		SessionModel.SessionState.PROMPTING:
-			text = "● " + I18n.t("Working…")
+			text = I18n.t("Working…")
+			color = WORKING_COLOR
 		SessionModel.SessionState.CANCELLING:
 			text = "● " + I18n.t("Cancelling…")
 		SessionModel.SessionState.FAILED:
@@ -1218,8 +1251,23 @@ func _refresh_state_line(color: Color) -> void:
 	_state_line.text = text
 	HoverTooltip.set_text(_state_line, HoverTooltip.text_of(_status_label))
 	_state_line.add_theme_color_override(&"font_color", color)
+	_pulse_state_line(_model.state == SessionModel.SessionState.PROMPTING and not _waiting_for_user())
 	_refresh_subagents_button()
 	_refresh_machine_chips()
+
+
+## «Trabajando…» late mientras el agente trabaja: se ve vivo sin mover el layout (solo la opacidad).
+func _pulse_state_line(on: bool) -> void:
+	if on == (_state_pulse != null and _state_pulse.is_valid()):
+		return
+	if _state_pulse:
+		_state_pulse.kill()
+		_state_pulse = null
+	_state_line.modulate.a = 1.0
+	if on and is_inside_tree():
+		_state_pulse = create_tween().set_loops()
+		_state_pulse.tween_property(_state_line, "modulate:a", 0.4, 0.9).set_trans(Tween.TRANS_SINE)
+		_state_pulse.tween_property(_state_line, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 ## El botón de subagentes cuenta los que trabajan en cualquier estado de la sesión: los de segundo
@@ -1327,6 +1375,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE and _state_row:
 		_refresh_machine_chips()
 		_refresh_state_row()
+		_pulse_state_line.call_deferred(_model != null and _model.state == SessionModel.SessionState.PROMPTING and not _waiting_for_user())
 
 
 ## La pista del tooltip de un chip que hace algo al clic (m12-56).
@@ -1482,16 +1531,18 @@ var _turns_seen := 0
 func _refresh_context_label() -> void:
 	var label := get_node_or_null("Header/ContextLabel") as Label
 	if label:
-		label.text = context_text(_model.usage_used, _model.usage_size, _turns_seen)
+		label.text = context_text(_model.usage_used, _model.usage_size, _turns_seen, SessionModel.format_cost(_model.cost_amount, _model.cost_currency))
 
 
-## «Contexto 38 % · turno 4»; cada parte solo si hay dato.
-static func context_text(used: int, total: int, turns: int) -> String:
+## «Contexto 38 % · turno 4 · $1.20»; cada parte solo si hay dato (`cost`: el de la sesión, ya formateado).
+static func context_text(used: int, total: int, turns: int, cost: String = "") -> String:
 	var parts: PackedStringArray = []
 	if total > 0:
 		parts.append(I18n.t("Context %d %%") % int(float(used) / float(total) * 100.0))
 	if turns > 0:
 		parts.append(I18n.t("turn %d") % turns)
+	if not cost.is_empty():
+		parts.append(cost)
 	return " · ".join(parts)
 
 
@@ -1938,6 +1989,8 @@ func _with_mentions(text: String, blocks: Array) -> Array:
 		var found := ""
 		if mention.kind == "session":
 			found = _session_context(str(mention.arg))
+		elif mention.kind in ["changes", "commit", "terminal"]:
+			found = await _git_or_terminal_context(mention.kind, str(mention.arg))
 		elif context_provider.is_valid():
 			found = await context_provider.call(mention.kind, mention.arg)
 		if not is_inside_tree():  # se cerró la pestaña o el plugin mientras esperaba: quien llama lo mira
@@ -1958,7 +2011,7 @@ static func mentions_to_expand(text: String, harness_label: String) -> Array[Dic
 ## Las menciones especiales de `text`, sin repetir: `[{token, kind, arg}]` (`arg`: la clase de @docs:).
 static func special_mentions_in(text: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var regex := RegEx.create_from_string("(?<![\\w@])@(errors|output|game|docs:([A-Za-z_@][A-Za-z0-9_]*)|session:([0-9A-Za-z_-]+))(?![\\w:])")
+	var regex := RegEx.create_from_string("(?<![\\w@])@(errors|output|game|changes|docs:([A-Za-z_@][A-Za-z0-9_]*)|session:([0-9A-Za-z_-]+)|commit:([0-9a-f]{4,40})|terminal:([0-9A-Za-z_-]+))(?![\\w:])")
 	var seen := {}
 	for found: RegExMatch in regex.search_all(text):
 		var token := found.get_string(1)
@@ -1967,6 +2020,12 @@ static func special_mentions_in(text: String) -> Array[Dictionary]:
 		seen[token] = true
 		if token.begins_with("session:"):
 			result.append({"token": token, "kind": "session", "arg": found.get_string(3)})
+			continue
+		if token.begins_with("commit:"):
+			result.append({"token": token, "kind": "commit", "arg": found.get_string(4)})
+			continue
+		if token.begins_with("terminal:"):
+			result.append({"token": token, "kind": "terminal", "arg": found.get_string(5)})
 			continue
 		result.append({"token": token, "kind": "docs" if token.begins_with("docs:") else token, "arg": found.get_string(2)})
 	return result
@@ -1980,6 +2039,69 @@ static func special_mention_options() -> Array[Dictionary]:
 		{"label": "@game · " + I18n.t("the running game's node tree"), "insert": "game"},
 		{"label": "@docs:Class · " + I18n.t("the API reference of a class"), "insert": "docs:"},
 	]
+
+
+## Lo que el menú de @ sabe de git (m11-99): si hay repo con commits y los últimos commits. Lo llena
+## _refresh_git_mentions en segundo plano.
+var _git_mentions: Dictionary = {}
+var _git_mentions_running := false
+
+
+func _refresh_git_mentions() -> void:
+	if _git_mentions_running or _controller == null or _controller.cwd.is_empty():
+		return
+	_git_mentions_running = true
+	var git := GitCheckpoints.new(_controller.cwd)
+	var log: Dictionary = await git.run(["log", "-n", str(COMMIT_MENTIONS), "--format=%h%x09%s"])
+	_git_mentions_running = false
+	if is_queued_for_deletion():  # fuera del árbol sí: la primera carga llega antes de entrar
+		return
+	var commits: Array = []
+	if int(log.get("code", 1)) == 0:
+		for line: String in str(log.output).split("\n", false):
+			commits.append({"sha": line.get_slice("\t", 0), "subject": line.get_slice("\t", 1)})
+	_git_mentions = {"repo": int(log.get("code", 1)) == 0, "commits": commits}
+
+
+## @changes, los últimos @commit: y los terminales de la sesión, para el menú de @.
+func _git_mention_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	if _git_mentions.get("repo", false):
+		options.append({"label": "@changes · " + I18n.t("the uncommitted changes of the project"), "insert": "changes"})
+		for commit: Dictionary in _git_mentions.get("commits", []):
+			options.append({"label": "@commit:%s · %s" % [commit.sha, str(commit.subject).left(60)], "insert": "commit:" + str(commit.sha)})
+	for terminal_id: String in _model.terminal_ids():
+		options.append({"label": "@terminal:%s · %s" % [terminal_id, I18n.t("the output of the agent's terminal")], "insert": "terminal:" + terminal_id})
+	return options
+
+
+## El texto de @changes, @commit:<sha> o @terminal:<id> (m11-99), recortado.
+func _git_or_terminal_context(kind: String, arg: String) -> String:
+	if kind == "terminal":
+		var info := _model.terminal_info(arg)
+		if info.is_empty():
+			return "(this session has no terminal %s)" % arg
+		var output := str(info.get("output", ""))
+		if output.length() > TERMINAL_MENTION_MAX_CHARS:
+			output = "[…earlier output cut]\n" + output.right(TERMINAL_MENTION_MAX_CHARS)
+		var code: Variant = info.get("exit_code")
+		return output + ("\n[exit code %s]" % str(code) if code != null else "\n[still running]")
+	var git := GitCheckpoints.new(_controller.cwd)
+	var result: Dictionary
+	if kind == "commit":
+		# `arg` solo puede ser hexadecimal (special_mentions_in): no llega como opción de git.
+		result = await git.run(["show", "--stat", "--patch", "--format=commit %H%nAuthor: %an%nDate: %ad%n%n%B", arg], false)
+	else:
+		result = await git.run(["diff", "HEAD", "--stat", "--patch"], false)
+		var untracked: Dictionary = await git.run(["ls-files", "--others", "--exclude-standard"])
+		if int(untracked.get("code", 1)) == 0 and not str(untracked.output).is_empty():
+			result.output = str(result.get("output", "")) + "\nUntracked files (content not included):\n" + str(untracked.output)
+	if int(result.get("code", 1)) != 0:
+		return "(git failed: %s)" % str(result.get("output", "")).strip_edges().left(300)
+	var text := str(result.get("output", ""))
+	if text.length() > GIT_MENTION_MAX_CHARS:
+		text = text.left(GIT_MENTION_MAX_CHARS) + "\n[…cut at %d characters: ask for specific files if you need more]" % GIT_MENTION_MAX_CHARS
+	return text if not text.strip_edges().is_empty() else "(no changes)"
 
 
 ## Las otras sesiones del historial del proyecto para el menú de @ (m11-29): `@session:<id corto>`.

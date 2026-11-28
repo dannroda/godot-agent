@@ -191,3 +191,25 @@ func test_copy_sessions_are_marked() -> void:
 	assert_false(coordinator.describe("s2", func(id: String) -> SessionModel: return models[id]).contains("separate copy"), "la principal no es una copia")
 	coordinator.unregister("s2")
 	assert_false(coordinator.is_copy("s2"), "al cerrarla se olvida")
+
+
+## m11-95: lo que tomó cada sesión queda anotado, también después de soltarlo o cerrarse.
+func test_written_by_others() -> void:
+	var coordinator := SessionCoordinator.new()
+	var clock := [100]
+	coordinator.now_msec = func() -> int: return clock[0]
+	coordinator.register("s1", "Session 1")
+	coordinator.register("s2", "Session 2")
+	coordinator.claim_files("s2", ["res://old.gd"])
+	clock[0] = 200
+	coordinator.claim_files("s2", ["res://enemy.gd"])
+	coordinator.claim_files("s1", ["res://player.gd"])
+	coordinator.release_files("s2")
+	coordinator.unregister("s2")
+	var enemy := ProjectSettings.globalize_path("res://enemy.gd")
+	assert_eq(coordinator.written_by_others("s1", 150), {enemy: "Session 2"}, "desde el turno, de la otra aunque ya se cerró")
+	assert_eq(coordinator.written_by_others("s2", 0).keys(), [ProjectSettings.globalize_path("res://player.gd")], "lo de s1, para s2")
+	clock[0] = 300
+	coordinator.register("s3", "Session 3")
+	coordinator.unregister("s1")
+	assert_eq(coordinator.written_by_others("s3", 0), {}, "al cerrar, se borra lo anterior a la sesión abierta más vieja")

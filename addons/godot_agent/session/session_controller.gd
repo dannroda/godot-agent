@@ -229,6 +229,9 @@ var last_turn_usage: Dictionary = {}
 ## El snapshot del principio del turno en curso ("" sin turno o sin snapshots) y lo que dejó el último
 ## turno con cambios ({session, start, end, files}): de ahí sale el diff de la segunda opinión (m11-28).
 var current_turn_start: String = ""
+## El snapshot del principio del primer turno con snapshot de la conversación y cuándo fue
+## ({sha, msec}): de ahí sale «Ver cambios de la sesión» (m11-95). Se vacía con una sesión nueva.
+var _session_changes_from: Dictionary = {}
 var last_turn_changes: Dictionary = {}
 ## La tarjeta del plan aprobado cuyo seguimiento se está mirando (m18-05), o null.
 var _plan_progress_card: PermissionRequest
@@ -253,6 +256,9 @@ var mode_rules_override: String = ""
 var after_login: Callable
 ## Con varias sesiones abiertas (m7-44): `(paths: PackedStringArray) -> String`, "" si esta sesión
 ## puede escribirlas (y quedan suyas en el turno) o el nombre de la sesión que las está editando.
+## `(since_msec: int) -> Dictionary`: los archivos que otras sesiones abiertas tomaron desde entonces,
+## ruta absoluta -> nombre de la sesión (SessionCoordinator.written_by_others, m11-95). Sin él, nada es ajeno.
+var others_written: Callable
 var file_guard: Callable:
 	get: return permissions.file_guard
 	set(value): permissions.file_guard = value
@@ -421,6 +427,13 @@ func _record_account_quota() -> void:
 		account_quota.record(_profile.id, _profile.account_dir, quota)
 
 
+## Sin cuota medida todavía, la que se vio de la cuenta la vez anterior, marcada como vieja (m11-100).
+func _restore_account_quota() -> void:
+	if account_quota and _profile and not quota.has_data():
+		var saved := account_quota.lookup(_profile.id, _profile.account_dir)
+		quota.restore_saved(saved.get("windows", {}), int(saved.get("at", 0)))
+
+
 func is_connected_to_agent() -> bool:
 	return _process != null and _process.is_running() and not model.session_id.is_empty()
 
@@ -434,9 +447,11 @@ func start(agent_profile: AgentProfile, resume: Dictionary = {}) -> bool:
 	if _profile and (_profile.id != agent_profile.id or _profile.account_dir != agent_profile.account_dir):
 		quota.forget_account()  # lo medido era de la otra cuenta (m6-22)
 	_profile = agent_profile
+	_restore_account_quota()
 	adapter = AgentAdapters.for_profile(agent_profile.command, agent_profile.args, agent_profile.id)
 	_agent_account = {}  # el proceso nuevo la vuelve a mandar después de initialize
 	model.reset()
+	_session_changes_from = {}
 	model.failure_message = ""
 	_note_failure("none")
 	_stderr_tail.clear()
@@ -525,6 +540,7 @@ func _open_session(generation: int, close_previous: bool) -> bool:
 	# Antes del await del close: así ningún prompt va a la sesión que se cierra.
 	if model.state != SessionModel.SessionState.STARTING:
 		model.reset()
+		_session_changes_from = {}
 		model.set_state(SessionModel.SessionState.STARTING)
 	if close_previous and not previous_id.is_empty() and model.supports_close_session():
 		_closing_previous = true
@@ -691,9 +707,13 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 		history.record_prompt(text, harness_label)
 	model.set_state(SessionModel.SessionState.PROMPTING)
 	var first_new_entry := model.entry_mark()
+	var cost_from := model.cost_amount
+	var turn_msec := Time.get_ticks_msec()
 	var turn_start := ""
 	if not is_command and snapshots and snapshots.available and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
 		turn_start = await snapshots.take(session_key)
+	if not turn_start.is_empty() and _session_changes_from.is_empty():
+		_session_changes_from = {"sha": turn_start, "msec": turn_msec}
 	current_turn_start = turn_start
 	# Un playtest en Revisar tiene que jugar: en plan el agente no corre nada y se queda esperando que
 	# aprueben un plan (m16-03). Lo que no puede hacer lo sigue frenando la matriz de permisos de Revisar.
@@ -788,7 +808,7 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	model.finish_turn(stop_reason)
 	_record_turn_end(stop_reason)
 	if not is_command and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
-		_report_turn_changes.call_deferred(turn_start, first_new_entry)
+		_report_turn_changes.call_deferred(turn_start, first_new_entry, cost_from, turn_msec)
 	if stop_reason == "end_turn" and not is_command:
 		_verify_turn.call_deferred(turn_started)
 	if not _recipe_run.is_empty() and _recipe_run.get("playtest_pending", false) and not _sending_fix:
@@ -800,6 +820,8 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 ## Antigravity (`/usage`) y Codex (`/status`) no mandan la cuota en usage_update: la dice su comando
 ## local, que no gasta tokens. Se le pide al abrir la sesión y después de cada turno, sin que la
 ## pregunta ni la respuesta aparezcan en el chat; un prompt del usuario que llega en el medio espera.
+## Con Antigravity la respuesta tampoco queda en el contexto del modelo (medido, m11-101); con Claude sí,
+## por eso no se le pide (m12-55). El /status de Codex no se midió.
 func _query_agent_usage() -> void:
 	var command := adapter.quota_command(model)
 	if command.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
@@ -847,7 +869,7 @@ func logout() -> bool:
 ## Al terminar un turno de Construir o Auto, un aviso con lo que dejó: los archivos que cambió (si
 ## hay snapshot) con las acciones para verlos y volver atrás (m11-02), y «Guardar reporte» con eso y
 ## las capturas que tomó (m11-06). Sin cambios ni capturas, nada.
-func _report_turn_changes(turn_start: String, first_entry: int = -1) -> void:
+func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: float = -1.0, turn_msec: int = -1) -> void:
 	var data := {"session": session_key, "start": turn_start, "end": "", "files": [], "first_entry": first_entry}
 	var parts: PackedStringArray = []
 	var actions: Array[Dictionary] = []
@@ -856,14 +878,27 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1) -> void:
 		if not str(data.end).is_empty():
 			var changes: Dictionary = await snapshots.diff(turn_start, data.end)
 			data.files = changes.files
+			if turn_msec >= 0 and others_written.is_valid():
+				mark_authors(data.files, others_written.call(turn_msec), touched_paths(maxi(first_entry, 0)), snapshots.git.root)
 			if not changes.files.is_empty():
 				last_turn_changes = data
 				turn_changes_reported.emit(data)
-				var names := PackedStringArray(changes.files.slice(0, 4).map(func(file: Dictionary) -> String: return str(file.path).get_file()))
-				if changes.files.size() > 4:
+				var own: Array = changes.files.filter(func(file: Dictionary) -> bool: return str(file.get("author", "")).is_empty())
+				var added := 0
+				var removed := 0
+				for file: Dictionary in own:
+					added += int(file.get("added", 0))
+					removed += int(file.get("removed", 0))
+				var names := PackedStringArray(own.slice(0, 4).map(func(file: Dictionary) -> String: return str(file.path).get_file()))
+				if own.size() > 4:
 					names.append("…")
-				var summary := I18n.t("This turn changed 1 file (+%d −%d): %s") % [changes.added, changes.removed, ", ".join(names)] if changes.files.size() == 1 else I18n.t("This turn changed %d files (+%d −%d): %s") % [changes.files.size(), changes.added, changes.removed, ", ".join(names)]
-				parts.append(summary)
+				if own.size() == 1:
+					parts.append(I18n.t("This turn changed 1 file (+%d −%d): %s") % [added, removed, ", ".join(names)])
+				elif not own.is_empty():
+					parts.append(I18n.t("This turn changed %d files (+%d −%d): %s") % [own.size(), added, removed, ", ".join(names)])
+				var foreign: int = changes.files.size() - own.size()
+				if foreign > 0:
+					parts.append(I18n.t("Other sessions changed 1 file meanwhile.") if foreign == 1 else I18n.t("Other sessions changed %d files meanwhile.") % foreign)
 				actions.append({"id": ACTION_TURN_CHANGES, "label": I18n.t("View changes"), "data": data})
 				actions.append({"id": ACTION_TURN_RESTORE, "label": I18n.t("Undo turn"), "data": data, "tooltip": I18n.t("Go back to before this turn")})
 				actions.append({"id": ACTION_SECOND_OPINION, "label": I18n.t("Second opinion"), "data": {"session": session_key, "diff": true},
@@ -873,11 +908,82 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1) -> void:
 		parts.append(I18n.t("%d captures of the game or the editor.") % captures)
 	if parts.is_empty():
 		return
+	# El costo solo acompaña un pie que ya hay: no se agrega un aviso por él (m11-98).
+	var turn_cost := turn_cost_text(cost_from, model.cost_amount, model.cost_currency)
+	if not turn_cost.is_empty():
+		parts.append(I18n.t("Cost: %s.") % turn_cost)
 	if first_entry >= 0:
 		actions.append({"id": ACTION_TURN_REPORT, "label": I18n.t("Save report"), "data": data})
 	var entry := model.add_notice(" ".join(parts), ChatEntry.NoticeLevel.INFO, actions)
 	entry.footer = true
 	model.notify_entry_changed(entry)
+
+
+## Lo que cambió desde el primer turno de la conversación hasta ahora, como el aviso de un turno
+## (`data` para TurnChanges, con `whole_session`), con lo de otras sesiones marcado; {} si no hay
+## snapshot o no cambió nada. Un turno en curso cuenta hasta este momento.
+func session_changes() -> Dictionary:
+	if _session_changes_from.is_empty() or snapshots == null or not snapshots.available:
+		return {}
+	var start := str(_session_changes_from.sha)
+	# peek y no take: un snapshot nuevo en medio de un turno lo tomaría el contador vivo como el
+	# principio del turno (TurnSnapshots.latest_take), y sumaría refs que se podan.
+	var changes: Dictionary = await snapshots.peek(session_key, start)
+	if changes.is_empty() or changes.files.is_empty():
+		return {}
+	var end := str(changes.tree)
+	if others_written.is_valid():
+		mark_authors(changes.files, others_written.call(int(_session_changes_from.msec)), touched_paths(0), snapshots.git.root)
+	return {"session": session_key, "start": start, "end": end, "files": changes.files, "whole_session": true, "since_msec": int(_session_changes_from.msec)}
+
+
+## Los cambios de varias sesiones juntos (m11-96, las de un perfil o cuenta): de cada una, lo suyo
+## (sin `author`), una vez por archivo. Se lee desde el snapshot de la que empezó primero y es solo
+## para ver (`live`): volver un archivo a ese punto se llevaría lo que otras hicieron antes.
+## shortcut: el +/− de cada archivo es el de la sesión que lo nombró primero, no el de todo el grupo;
+## si hace falta exacto, rehacer el diff desde el inicio común.
+static func merge_session_changes(datas: Array) -> Dictionary:
+	var members := datas.filter(func(data: Variant) -> bool: return data is Dictionary and not data.is_empty())
+	if members.is_empty():
+		return {}
+	members.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("since_msec", 0)) < int(b.get("since_msec", 0)))
+	var files: Array = []
+	var seen := {}
+	for data: Dictionary in members:
+		for file: Dictionary in data.files:
+			if str(file.get("author", "")).is_empty() and not seen.has(file.path):
+				seen[file.path] = true
+				files.append(file)
+	if files.is_empty():
+		return {}
+	var first: Dictionary = members[0]
+	return {"session": first.session, "start": first.start, "end": first.end, "files": files, "whole_session": true, "live": true, "group": true}
+
+
+func has_session_changes() -> bool:
+	return not _session_changes_from.is_empty()
+
+
+## Marca en cada archivo del turno (`files`, rutas relativas a `root`) el nombre de la otra sesión que lo
+## escribió en el medio (`author`, m11-95): la que lo tomó (`others`, ruta absoluta -> nombre), salvo que
+## una tool de este turno también lo nombre (`touched`, relativas). Lo que nadie tomó (la terminal, el
+## usuario) queda de esta sesión: así se puede deshacer, como antes.
+static func mark_authors(files: Array, others: Dictionary, touched: PackedStringArray, root: String) -> void:
+	for file: Variant in files:
+		if not file is Dictionary:
+			continue
+		var path := str(file.path)
+		var author := str(others.get(SessionCoordinator.normalize(root.path_join(path)), ""))
+		if not author.is_empty() and not path in touched:
+			file["author"] = author
+
+
+## Lo que costó un turno: la diferencia del costo acumulado de la sesión entre el principio y el final
+## (el primer turno arranca sin dato: cuenta desde 0). "" si el agente no manda costo.
+static func turn_cost_text(from: float, to: float, currency: String) -> String:
+	if to < 0.0:
+		return ""
+	return SessionModel.format_cost(maxf(to - maxf(from, 0.0), 0.0), currency)
 
 
 # --- reglas por archivo (m11-25) -------------------------------------------------------------------

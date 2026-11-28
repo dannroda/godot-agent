@@ -88,6 +88,16 @@ func test_kind_mapping() -> void:
 	assert_false(PermissionPolicy.is_godot_mcp_tool(agy_blender), "Antigravity: una de terceros no es del addon")
 	assert_eq(PermissionPolicy.group_for_tool_call(agy_blender), PermissionPolicy.mcp_group("blender"), "va al grupo de su server")
 	assert_false(PermissionPolicy.is_godot_mcp_tool({"title": "godot_thing", "kind": "other"}), "sin _meta no se adivina por el título")
+	# claude-agent-acp 0.113: el título es `godot: project_map`; el nombre real, el del tool_call de antes.
+	var claude_godot := {"toolCallId": "t1", "title": "godot: project_map", "kind": "other"}
+	assert_false(PermissionPolicy.is_godot_mcp_tool(claude_godot), "por el título solo no (un Bash se titula con su comando)")
+	assert_true(PermissionPolicy.is_godot_mcp_tool(PermissionPolicy.with_tool_name(claude_godot, "mcp__godot__project_map")), "con el toolName, del addon")
+	var claude_blender := PermissionPolicy.with_tool_name({"title": "blender: get_scene", "kind": "other"}, "mcp__blender__get_scene")
+	assert_eq(PermissionPolicy.group_for_tool_call(claude_blender), PermissionPolicy.mcp_group("blender"), "uno de terceros, a su grupo")
+	assert_eq(PermissionPolicy.with_tool_name({"title": "ls"}, "Bash"), {"title": "ls"}, "una que no es MCP queda igual")
+	var new_title := preload("res://addons/godot_agent/session/tool_call.gd").new()
+	new_title.apply({"toolCallId": "t1", "title": "godot: project_map", "kind": "other", "_meta": {"claudeCode": {"toolName": "mcp__godot__project_map"}}})
+	assert_eq([new_title.is_godot_tool(), new_title.godot_tool_name(), new_title.display_name()], [true, "project_map", "godot.project_map"], "el ToolCall la reconoce por el toolName")
 	assert_eq(PermissionPolicy.group_for_tool_call({"kind": "execute"}), "shell", "execute")
 	assert_eq(PermissionPolicy.group_for_tool_call({"kind": "fetch"}), "other", "fetch → other")
 	assert_true(PermissionPolicy.is_godot_mcp_tool({"title": "mcp__godot__scene_tree"}), "tool del server godot")

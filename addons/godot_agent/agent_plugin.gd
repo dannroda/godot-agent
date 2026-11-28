@@ -337,6 +337,11 @@ func _enter_tree() -> void:
 	_turn_dialog.hunks_requested.connect(_turn_changes.show_hunks)
 	_turn_dialog.hunk_action.connect(_turn_changes.on_hunk_action)
 	_turn_dialog.reject_file_requested.connect(_turn_changes.on_reject_file)
+	# Los comentarios sobre el diff van al agente de esa sesión, a la cola si está en un turno (m11-97).
+	_turn_dialog.comments_submitted.connect(func(data: Dictionary, comments: Array) -> void:
+		var dock := _tabs.dock(str(data.get("session", PRIMARY_SESSION))) as AgentDock if _tabs else null
+		if dock:
+			dock.send_text(TurnChangesDialog.comments_prompt(comments)))
 	_turn_counter = TurnCounter.new()
 	_turn_counter.snapshots_of = _turn_changes._snapshots_of
 	_turn_counter.model_of = _model_of
@@ -2246,6 +2251,7 @@ func _make_controller(model: SessionModel, id: String, copy: WorktreeSession = n
 		controller.snapshots = snapshots if _project_config.turn_snapshots else null
 		return _finish_controller(controller, model, id)
 	controller.file_guard = func(paths: PackedStringArray) -> String: return _coordinator.claim_label(id, paths) if _coordinator else ""
+	controller.others_written = func(since_msec: int) -> Dictionary: return _coordinator.written_by_others(id, since_msec) if _coordinator else {}
 	controller.snapshots = _turn_snapshots if _project_config.turn_snapshots else null
 	controller.turn_verifier = func(since_unix: int) -> String:
 		if _diagnostics == null or not _project_config.verify_after_turn:

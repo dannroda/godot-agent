@@ -14,6 +14,10 @@ signal hunks_requested(data: Dictionary, path: String)
 signal hunk_action(data: Dictionary, path: String, index: int, action: String)
 ## Rechazar todos los trozos que se puede de un archivo.
 signal reject_file_requested(data: Dictionary, path: String)
+## «Mandar comentarios» (m11-97): `comments` es [{path, line, quote, text}], en el orden en que se escribieron.
+signal comments_submitted(data: Dictionary, comments: Array)
+
+const SEND_COMMENTS_ACTION := "send_comments"
 
 const I18n := preload("../core/i18n.gd")
 const AgentTheme := preload("agent_theme.gd")
@@ -42,6 +46,17 @@ var findings_for: Callable
 ## El recorrido guiado (m11-93): {file, hunk} del paso a la vista, o {} con la lista de siempre.
 var _guide: Dictionary = {}
 var _guide_button: Button
+## Los comentarios sobre trozos (m11-97): "ruta:índice" -> {path, line, quote, text}. Los que tienen el
+## campo abierto sin texto están en `_commenting`.
+var _comments: Dictionary = {}
+var _commenting: Dictionary = {}
+var _send_comments: Button
+## Los comentarios sin mandar de lo que se cerró: "sesión|inicio" -> los `_comments` de entonces.
+var _drafts: Dictionary = {}
+
+
+static func _draft_key(data: Dictionary) -> String:
+	return "%s|%s" % [data.get("session", ""), data.get("start", "")]
 
 
 func _init() -> void:
@@ -62,7 +77,15 @@ func _init() -> void:
 
 
 func show_turn(data: Dictionary) -> void:
+	# Los comentarios sin mandar quedan para cuando se vuelva a abrir lo mismo (la sesión y el inicio).
+	if not _data.is_empty() and not _comments.is_empty():
+		_drafts[_draft_key(_data)] = _comments
+	_comments = _drafts.get(_draft_key(data), {})
+	_drafts.erase(_draft_key(data))
 	_data = data
+	_commenting = {}
+	_update_send_comments()
+	title = I18n.t("Changes of the session") if data.get("whole_session", false) else I18n.t("Changes of the turn")
 	_reverted.clear()
 	_expanded.clear()
 	_errors.clear()
@@ -255,6 +278,14 @@ func _file_row(file: Dictionary) -> HBoxContainer:
 	label.tooltip_text = path
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(label)
+	var author := str(file.get("author", ""))
+	if not author.is_empty():
+		# De otra sesión (m11-95): se ve, pero Deshacer turno no lo toca.
+		label.add_theme_color_override(&"font_color", AgentTheme.MUTED)
+		label.tooltip_text = I18n.t("%s · changed by «%s» during this turn") % [path, author]
+		var by := ExtensionsUi.muted(I18n.t("by «%s»") % author)
+		by.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(by)
 	var counts := ExtensionsUi.muted("+%d −%d" % [file.added, file.removed])
 	counts.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(counts)
@@ -360,6 +391,18 @@ func _hunk_card(path: String, item: Dictionary, enabled: bool) -> VBoxContainer:
 		reject.disabled = true
 		hunk_action.emit(_data, path, index, "undo" if rejected else "reject"))
 	head.add_child(reject)
+	var key := "%s:%d" % [path, index]
+	var comment_button := Button.new()
+	comment_button.name = "Comment"
+	comment_button.flat = true
+	comment_button.text = I18n.t("Comment")
+	comment_button.tooltip_text = I18n.t("Write what to change here: the comments go to the agent together, with the file, the line and this change.")
+	# Los cambios de varias sesiones juntas (m11-96) no tienen un agente a quien mandárselos.
+	comment_button.visible = not _data.get("group", false)
+	comment_button.pressed.connect(func() -> void:
+		_commenting[key] = true
+		_rebuild())
+	head.add_child(comment_button)
 	var text := RichTextLabel.new()
 	text.name = "Lines"
 	text.bbcode_enabled = true
@@ -372,7 +415,58 @@ func _hunk_card(path: String, item: Dictionary, enabled: bool) -> VBoxContainer:
 	if rejected:
 		text.modulate.a = 0.5
 	card.add_child(text)
+	if _commenting.has(key) or _comments.has(key):
+		var field := LineEdit.new()
+		field.name = "CommentField"
+		field.placeholder_text = I18n.t("Comment for the agent…")
+		field.text = str(_comments.get(key, {}).get("text", ""))
+		var line := int(TurnSnapshots.changed_lines(item.hunk).new_first) if scene.is_empty() else 0
+		var quote := first_changed_line(item.hunk) if scene.is_empty() else str(scene.label)
+		field.text_changed.connect(func(value: String) -> void:
+			if value.strip_edges().is_empty():
+				_comments.erase(key)
+			else:
+				_comments[key] = {"path": path, "line": line, "quote": quote, "text": value.strip_edges()}
+			_update_send_comments())
+		card.add_child(field)
+		if _commenting.has(key) and not _comments.has(key):
+			# Diferido y mirando: si se vuelve a armar antes, este campo ya salió del árbol.
+			(func() -> void: if is_instance_valid(field) and field.is_inside_tree(): field.grab_focus()).call_deferred()
 	return card
+
+
+## «Mandar N comentarios al agente», abajo del diálogo; solo con comentarios escritos.
+func _update_send_comments() -> void:
+	if _send_comments == null:
+		_send_comments = add_button("", true, SEND_COMMENTS_ACTION)
+		custom_action.connect(func(action: StringName) -> void:
+			if action == SEND_COMMENTS_ACTION and not _comments.is_empty():
+				comments_submitted.emit(_data, _comments.values())
+				_comments.clear()
+				_commenting.clear()
+				hide())
+	_send_comments.visible = not _comments.is_empty()
+	_send_comments.text = I18n.t("Send 1 comment to the agent") if _comments.size() == 1 else I18n.t("Send %d comments to the agent") % _comments.size()
+
+
+## La primera línea que agrega o saca un trozo, para citarla en un comentario (m11-97).
+static func first_changed_line(hunk: Dictionary) -> String:
+	for line: String in hunk.get("lines", PackedStringArray()):
+		if (line.begins_with("+") or line.begins_with("-")) and not line.substr(1).strip_edges().is_empty():
+			var text := line.substr(1).strip_edges()
+			return "%s %s" % [line.left(1), text if text.length() <= 80 else text.left(79) + "…"]
+	return ""
+
+
+## El prompt con los comentarios (m11-97): en inglés, como todo lo que lee el agente; lo que escribió
+## el usuario va tal cual.
+static func comments_prompt(comments: Array) -> String:
+	var lines: PackedStringArray = ["Comments on your changes, written next to each change in the diff. Address each one:", ""]
+	for comment: Dictionary in comments:
+		var where := str(comment.path) if int(comment.get("line", 0)) <= 0 else "%s:%d" % [comment.path, comment.line]
+		var quote := str(comment.get("quote", ""))
+		lines.append("- %s%s: %s" % [where, (" (`%s`)" % quote) if not quote.is_empty() else "", comment.text])
+	return "\n".join(lines)
 
 
 func _state_text(item: Dictionary) -> String:

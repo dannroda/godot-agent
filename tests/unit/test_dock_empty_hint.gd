@@ -20,3 +20,4 @@ func test_context_text() -> void:
 	assert_eq(AgentDock.context_text(38, 100, 4), "Context 38 % · turn 4", "los dos")
 	assert_eq(AgentDock.context_text(0, 0, 2), "turn 2", "sin dato de contexto")
 	assert_eq(AgentDock.context_text(0, 0, 0), "", "nada")
+	assert_eq(AgentDock.context_text(38, 100, 4, "$1.20"), "Context 38 % · turn 4 · $1.20", "con costo")

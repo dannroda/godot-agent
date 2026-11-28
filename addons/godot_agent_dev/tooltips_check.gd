@@ -61,11 +61,13 @@ func run(tree: SceneTree, _plugin: Object, dock: Control, _shot_path: String) ->
 	]
 	for target: Array in targets:
 		await _check_hold(str(target[0]), target[1] as Control)
+	_expect_state_line_visible(dock, "dock ancho")
 	# Lo mismo con el dock angosto, donde el medidor que cambia de ancho puede recompactar la fila.
 	await LayoutCheck.set_dock_width(dock, NARROW_WIDTH)
 	await _tree.create_timer(0.5).timeout
 	for target: Array in targets.slice(1, 4):
 		await _check_hold(str(target[0]) + " (dock angosto)", target[1] as Control)
+	_expect_state_line_visible(dock, "dock angosto")
 	await LayoutCheck.set_dock_width(dock, int(width))
 	# Al salir, el tooltip tiene lo último (lo que llegó con el mouse encima).
 	await _tree.create_timer(0.8).timeout
@@ -146,3 +148,11 @@ static func _row_dump(control: Control) -> String:
 		if child is Control and (child as Control).visible:
 			parts.append("%s:%d+%d" % [child.name, (child as Control).position.x, (child as Control).size.x])
 	return " ".join(parts)
+
+
+## «Trabajando…» con ancho de verdad: con clip_text la fila la dejaba en 1 px, visible pero sin verse.
+func _expect_state_line_visible(dock: Control, where: String) -> void:
+	var line: Label = dock.get(&"_state_line")
+	var font := line.get_theme_font(&"font")
+	var wanted := minf(font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size(&"font_size")).x, 60.0)
+	_expect(line.is_visible_in_tree() and line.size.x >= wanted, "la línea de estado no se ve (%s): «%s», %.0f px de ancho" % [where, line.text, line.size.x])

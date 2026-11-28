@@ -176,6 +176,9 @@ static func mode_refusal_text(mode: Dictionary, shown: String) -> String:
 func on_request_permission(params: Dictionary) -> Variant:
 	var acp_id: Variant = client.handling_id
 	var tool_call: Dictionary = params.get("toolCall", {}) if params.get("toolCall") is Dictionary else {}
+	# El nombre real de la tool lo dio el tool_call de antes; el pedido puede traer solo el título.
+	var known := model.tool_call(str(tool_call.get("toolCallId", "")))
+	tool_call = PermissionPolicy.with_tool_name(tool_call, known.tool_name if known else "")
 	var options: Array = params.get("options", []) if params.get("options") is Array else []
 	# Lo que se muestra (el tool call del modelo, el título, la descripción, el diff) sin los secretos
 	# del harness (m13-25); los chequeos de abajo y la respuesta al agente usan el original.
@@ -571,7 +574,7 @@ static func _describe_tool_call(tool_call: Dictionary, call: Variant) -> String:
 		for key: String in ["file_path", "path", "url", "pattern", "description"]:
 			if input.get(key) is String and not str(input[key]).is_empty():
 				return str(input[key])
-	return str(tool_call.get("kind", call.kind if call else ""))
+	return ""  # el kind («other», «execute») no le dice nada al usuario: la tarjeta ya muestra el grupo
 
 
 static func _first_diff(tool_call: Dictionary, call: Variant) -> Dictionary:

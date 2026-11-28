@@ -17,6 +17,7 @@ const ModeModels := preload("../core/mode_models.gd")
 const ProjectConfig := preload("../config/project_config.gd")
 const SessionModel := preload("../session/session_model.gd")
 const SessionController := preload("../session/session_controller.gd")
+const AgentProfile := preload("../core/agent_profile.gd")
 const SessionCoordinator := preload("../session/session_coordinator.gd")
 const SessionHistory := preload("../session/session_history.gd")
 const PermissionPolicy := preload("../session/permission_policy.gd")
@@ -125,6 +126,7 @@ func _ready() -> void:
 	_sidebar = SessionSidebar.new()
 	_sidebar.describe = _describe_session
 	_sidebar.accounts = _account_usage
+	_sidebar.account_changes_requested.connect(_open_account_changes)
 	_sidebar.setup(_tabs)
 	_sidebar.new_requested.connect(open_tab)
 	_sidebar.close_requested.connect(close_tab)
@@ -344,7 +346,9 @@ func open_tab() -> String:
 	controller.turn_changes_reported.connect(func(_data: Dictionary) -> void: _turn_panel.refresh())
 	for changed: Signal in [model.harness_mode_changed, model.project_mode_changed, model.account_changed]:
 		changed.connect(func(_value: Variant = null) -> void: _sidebar.refresh())
-	model.turn_finished.connect(func(_stop_reason: String) -> void: _coordinator.release_files(id))
+	model.turn_finished.connect(func(_stop_reason: String) -> void:
+		_coordinator.release_files(id)
+		_sidebar.refresh())  # el costo y «Cambios» de la cuenta (m11-96)
 	model.tool_call_changed.connect(func(call: ToolCall, _group: Variant) -> void:
 		if call.status == ToolCall.STATUS_COMPLETED:
 			_turn_counter.note_activity(id))
@@ -390,11 +394,44 @@ func _account_usage() -> Array:
 	for choice: Dictionary in AccountChoices.list(_settings, null, book):
 		var seen := book.lookup(str(choice.profile_id), str(choice.account_dir))
 		var text := str(choice.quota)
-		if seen.is_empty() or text.is_empty():
+		var ids := _sessions_of_account(str(choice.profile_id), str(choice.account_dir))
+		# Una cuenta con sesiones abiertas se lista aunque no tenga cuota anotada (m11-96).
+		if (seen.is_empty() or text.is_empty()) and ids.is_empty():
 			continue
 		var name := str(choice.name) if str(choice.account).is_empty() else "%s · %s" % [choice.name, choice.account]
-		result.append({"label": name, "used": float(seen.get("used", -1.0)), "limited": bool(seen.get("limited", false)), "text": text})
+		var cost := 0.0
+		var currency := ""
+		var changed := false
+		for id: String in ids:
+			var model: SessionModel = _sessions[id].model
+			if model.cost_amount >= 0.0:
+				cost += model.cost_amount
+				currency = model.cost_currency
+			changed = changed or (_sessions[id].controller as SessionController).has_session_changes()
+		result.append({"label": name, "used": float(seen.get("used", -1.0)), "limited": bool(seen.get("limited", false)), "text": text,
+			"sessions": ids, "changed": changed, "cost": SessionModel.format_cost(cost, currency) if not currency.is_empty() or cost > 0.0 else ""})
 	return result
+
+
+## Las sesiones abiertas con ese perfil y carpeta de cuenta.
+func _sessions_of_account(profile_id: String, account_dir: String) -> PackedStringArray:
+	var ids: PackedStringArray = []
+	for id: String in _tabs.ids():
+		var profile: AgentProfile = (_sessions[id].controller as SessionController).profile() if _sessions.has(id) else null
+		if profile and profile.id == profile_id and profile.account_dir == account_dir:
+			ids.append(id)
+	return ids
+
+
+## Lo que cambiaron juntas las sesiones de una cuenta (m11-96), en el diálogo de cambios.
+func _open_account_changes(ids: PackedStringArray) -> void:
+	var datas: Array = []
+	for id: String in ids:
+		if _sessions.has(id):
+			datas.append(await (_sessions[id].controller as SessionController).session_changes())
+	var data := SessionController.merge_session_changes(datas)
+	if not data.is_empty():
+		_turn_changes.dialog.show_turn(data)
 
 
 func close_tab(id: String) -> void:
@@ -432,6 +469,7 @@ func _make_controller(model: SessionModel, id: String) -> SessionController:
 	controller.approve_command = _settings.approve_command
 	# Dos pestañas sobre la misma carpeta no editan el mismo archivo a la vez (como en el editor).
 	controller.file_guard = func(paths: PackedStringArray) -> String: return _coordinator.claim_label(id, paths)
+	controller.others_written = func(since_msec: int) -> Dictionary: return _coordinator.written_by_others(id, since_msec)
 	controller.snapshots = _snapshots if _config.turn_snapshots else null
 	var fs := FsHandler.new()
 	fs.setup(root, _log)
@@ -532,6 +570,10 @@ func _build_turn_changes() -> void:
 	dialog.hunks_requested.connect(_turn_changes.show_hunks)
 	dialog.hunk_action.connect(_turn_changes.on_hunk_action)
 	dialog.reject_file_requested.connect(_turn_changes.on_reject_file)
+	dialog.comments_submitted.connect(func(data: Dictionary, comments: Array) -> void:
+		var dock := _tabs.dock(str(data.get("session", ""))) as AgentDock
+		if dock:
+			dock.send_text(TurnChangesDialog.comments_prompt(comments)))
 	_turn_changes.hunks_changed.connect(dialog.refresh_file)
 	_turn_counter = TurnCounter.new()
 	_turn_counter.snapshots_of = _turn_changes._snapshots_of

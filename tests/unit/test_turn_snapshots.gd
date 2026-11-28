@@ -7,6 +7,8 @@ const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const TurnChanges := preload("res://addons/godot_agent/ui/turn_changes.gd")
+const SessionCoordinator := preload("res://addons/godot_agent/session/session_coordinator.gd")
 
 
 func test_parse_diff() -> void:
@@ -82,6 +84,38 @@ func test_snapshots_in_a_repo() -> void:
 	await controller.call(&"_report_turn_changes", await snapshots.take("s2"))
 	assert_eq(controller.model.entries().size(), count, "un turno sin cambios no avisa")
 
+	# De quién es cada archivo (m11-95): lo que otra sesión tomó en el medio no es de este turno.
+	controller.others_written = func(_since: int) -> Dictionary: return {SessionCoordinator.normalize(root.path_join("d.gd")): "Session 2", SessionCoordinator.normalize(root.path_join("e.gd")): "Session 2"}
+	var mixed_start := await snapshots.take("s2")
+	var mark := controller.model.entry_mark()
+	_write(root.path_join("c.gd"), "c2\n")
+	_write(root.path_join("d.gd"), "d\n")
+	_write(root.path_join("e.gd"), "e\n")
+	controller.model.apply_update({"sessionUpdate": "tool_call", "toolCallId": "t2", "title": "Edit e.gd", "kind": "edit", "status": "completed", "locations": [{"path": root.path_join("e.gd")}]})
+	await controller.call(&"_report_turn_changes", mixed_start, mark, -1.0, 0)
+	var mixed: Variant = controller.model.entries()[-1]
+	assert_true(str(mixed.text).contains("2 files") and str(mixed.text).contains("Other sessions changed 1 file"), "cuenta lo propio y avisa lo ajeno: %s" % mixed.text)
+	var data: Dictionary = mixed.actions[0].data
+	var authors := {}
+	for file: Dictionary in data.files:
+		authors[file.path] = str(file.get("author", ""))
+	assert_eq(authors, {"c.gd": "", "d.gd": "Session 2", "e.gd": ""}, "d.gd es de la otra; e.gd lo nombró una tool de este turno; c.gd nadie lo tomó")
+	assert_eq(TurnChanges.turn_paths(data), PackedStringArray(["c.gd", "e.gd"]), "deshacer el turno toca solo lo propio")
+	assert_eq(TurnChanges.others_paths(data), PackedStringArray(["d.gd"]), "y avisa lo ajeno")
+
+	# Ver cambios de la sesión: desde el primer turno con snapshot, con lo ajeno marcado.
+	assert_false(controller.has_session_changes(), "sin turnos por prompt(), nada")
+	controller.set(&"_session_changes_from", {"sha": turn_start, "msec": 0})
+	var whole: Dictionary = await controller.session_changes()
+	assert_true(whole.get("whole_session", false), "marcado como de la sesión")
+	var whole_authors := {}
+	for file: Dictionary in whole.files:
+		whole_authors[file.path] = str(file.get("author", ""))
+	assert_eq(whole_authors, {"c.gd": "", "d.gd": "Session 2", "e.gd": ""}, "lo de toda la sesión, d.gd de la otra")
+	var refs_before := _git(root, ["for-each-ref", "refs/godot-agent/turns/s2/"]).split("\n", false).size()
+	await controller.session_changes()
+	assert_eq(_git(root, ["for-each-ref", "refs/godot-agent/turns/s2/"]).split("\n", false).size(), refs_before, "mirar los cambios de la sesión no toma un snapshot (el contador vivo lo tomaría como inicio del turno)")
+
 
 func _git(root: String, args: Array) -> String:
 	var output := []
@@ -93,3 +127,14 @@ func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+## m11-96: lo de varias sesiones de una cuenta, juntas: lo suyo de cada una, una vez, solo para ver.
+func test_merge_session_changes() -> void:
+	var a := {"session": "s1", "start": "aaa", "end": "a2", "since_msec": 200, "files": [{"path": "x.gd", "added": 1, "removed": 0}, {"path": "y.gd", "added": 2, "removed": 0, "author": "Session 2"}]}
+	var b := {"session": "s2", "start": "bbb", "end": "b2", "since_msec": 100, "files": [{"path": "y.gd", "added": 3, "removed": 1}, {"path": "x.gd", "added": 1, "removed": 0, "author": "Session 1"}]}
+	var merged := SessionController.merge_session_changes([a, {}, b])
+	assert_eq(merged.start, "bbb", "desde la que empezó primero")
+	assert_eq(merged.files.map(func(file: Dictionary) -> String: return file.path), ["y.gd", "x.gd"], "lo de cada una, sin repetir")
+	assert_true(merged.live and merged.group, "solo para ver, sin un agente a quien comentarle")
+	assert_eq(SessionController.merge_session_changes([{}, {}]), {}, "sin cambios, nada")

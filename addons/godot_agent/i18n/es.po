@@ -6999,3 +6999,66 @@ msgstr "Buscar un ajuste…"
 
 msgid "1 open"
 msgstr "1 abierta"
+
+msgid "Cost: %s."
+msgstr "Costo: %s."
+
+msgid "Last seen %s ago: at least this much is used now. The agent updates it with the first message."
+msgstr "Vista hace %s: ahora hay al menos esto usado. El agente la actualiza con el primer mensaje."
+
+msgid "Other sessions changed 1 file meanwhile."
+msgstr "Otras sesiones cambiaron 1 archivo mientras tanto."
+
+msgid "Other sessions changed %d files meanwhile."
+msgstr "Otras sesiones cambiaron %d archivos mientras tanto."
+
+msgid "Not touched, another session changed them during the turn: %s"
+msgstr "No se tocan, los cambió otra sesión durante el turno: %s"
+
+msgid "Nothing to undo: another session changed every file of this turn."
+msgstr "Nada que deshacer: otra sesión cambió todos los archivos de este turno."
+
+msgid "%s · changed by «%s» during this turn"
+msgstr "%s · lo cambió «%s» durante este turno"
+
+msgid "by «%s»"
+msgstr "de «%s»"
+
+msgid "Changes of the session"
+msgstr "Cambios de la sesión"
+
+msgid "View this session's changes"
+msgstr "Ver los cambios de esta sesión"
+
+msgid "Everything this conversation changed in the project since its first turn, without what other sessions changed meanwhile."
+msgstr "Todo lo que esta conversación cambió en el proyecto desde su primer turno, sin lo que cambiaron otras sesiones mientras tanto."
+
+msgid "This session hasn't changed any project file."
+msgstr "Esta sesión no cambió ningún archivo del proyecto."
+
+msgid "Changes"
+msgstr "Cambios"
+
+msgid "What the open sessions of this account changed together (%d)"
+msgstr "Lo que cambiaron juntas las sesiones abiertas de esta cuenta (%d)"
+
+msgid "Comment"
+msgstr "Comentar"
+
+msgid "Write what to change here: the comments go to the agent together, with the file, the line and this change."
+msgstr "Escribí qué cambiar acá: los comentarios van juntos al agente, con el archivo, la línea y este cambio."
+
+msgid "Comment for the agent…"
+msgstr "Comentario para el agente…"
+
+msgid "Send 1 comment to the agent"
+msgstr "Mandar 1 comentario al agente"
+
+msgid "Send %d comments to the agent"
+msgstr "Mandar %d comentarios al agente"
+
+msgid "the uncommitted changes of the project"
+msgstr "los cambios sin commitear del proyecto"
+
+msgid "the output of the agent's terminal"
+msgstr "la salida de la terminal del agente"

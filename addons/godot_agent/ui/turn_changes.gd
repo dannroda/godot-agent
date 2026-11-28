@@ -290,6 +290,9 @@ func confirm_restore(data: Dictionary) -> void:
 	confirm.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	confirm.title = I18n.t("Go back to before this turn")
 	confirm.dialog_text = I18n.t("This turn's files go back to how they were before it; the rest of the project is not touched. You can undo it from the chat.")
+	var others := others_paths(data)
+	if not others.is_empty():
+		confirm.dialog_text += "\n\n" + I18n.t("Not touched, another session changed them during the turn: %s") % ", ".join(others)
 	var later := await changed_after(data)
 	if not later.is_empty():
 		confirm.dialog_text += "\n\n" + I18n.t("Changed after this turn (by another tab, the agent or you), those changes are lost too: %s") % ", ".join(later)
@@ -304,11 +307,21 @@ func confirm_restore(data: Dictionary) -> void:
 	confirm.popup_centered()
 
 
-## Las rutas que cambió el turno (relativas al proyecto); vacío, todo el proyecto (datos viejos sin files).
+## Las rutas que cambió el turno (relativas al proyecto), sin las que escribió otra sesión en el medio
+## (`author`, m11-95); vacío, todo el proyecto (datos viejos sin files).
 static func turn_paths(data: Dictionary) -> PackedStringArray:
 	var paths: PackedStringArray = []
 	for file: Variant in data.get("files", []):
-		if file is Dictionary:
+		if file is Dictionary and str(file.get("author", "")).is_empty():
+			paths.append(str(file.path))
+	return paths
+
+
+## Las que cambió otra sesión durante el turno: Deshacer turno no las toca.
+static func others_paths(data: Dictionary) -> PackedStringArray:
+	var paths: PackedStringArray = []
+	for file: Variant in data.get("files", []):
+		if file is Dictionary and not str(file.get("author", "")).is_empty():
 			paths.append(str(file.path))
 	return paths
 
@@ -338,6 +351,11 @@ func restore(data: Dictionary, paths: PackedStringArray = []) -> void:
 	# Solo lo del turno (m20-10): otra pestaña sobre la misma carpeta pudo cambiar otros archivos después.
 	if paths.is_empty():
 		paths = turn_paths(data)
+		# Todo lo del turno era de otra sesión (m11-95): sin rutas, restore volvería el proyecto entero.
+		if paths.is_empty() and not others_paths(data).is_empty():
+			if model:
+				model.add_notice(I18n.t("Nothing to undo: another session changed every file of this turn."))
+			return
 	var result: Dictionary = await snapshots.restore(session, str(data.start), paths)
 	if result.is_empty():
 		if model:

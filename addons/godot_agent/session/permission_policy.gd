@@ -253,9 +253,31 @@ static func group_label(group: String) -> String:
 
 
 ## true si el tool call es una tool del server MCP del addon: el permiso lo decide el server.
+## El título no alcanza: claude-agent-acp 0.113 titula `godot: project_map` (y el de un Bash es el
+## comando, que cualquiera escribe), así que se mira también `_meta.claudeCode.toolName`.
 static func is_godot_mcp_tool(tool_call: Dictionary) -> bool:
 	var title := str(tool_call.get("title", ""))
-	return title.begins_with("mcp__godot__") or title.begins_with("godot.") or _meta_mcp_server(tool_call) == ExternalMcpServers.RESERVED_NAME
+	return title.begins_with("mcp__godot__") or title.begins_with("godot.") or _meta_tool_name(tool_call).begins_with("mcp__godot__") or _meta_mcp_server(tool_call) == ExternalMcpServers.RESERVED_NAME
+
+
+## `tool_call` con `_meta.claudeCode.toolName = tool_name` si es una tool MCP y no lo traía.
+static func with_tool_name(tool_call: Dictionary, tool_name: String) -> Dictionary:
+	if not tool_name.begins_with(ExternalMcpServers.TOOL_PREFIX) or not _meta_tool_name(tool_call).is_empty():
+		return tool_call
+	var result := tool_call.duplicate()
+	var meta: Dictionary = (result.get("_meta") as Dictionary).duplicate() if result.get("_meta") is Dictionary else {}
+	var claude_code: Dictionary = (meta.get("claudeCode") as Dictionary).duplicate() if meta.get("claudeCode") is Dictionary else {}
+	claude_code["toolName"] = tool_name
+	meta["claudeCode"] = claude_code
+	result["_meta"] = meta
+	return result
+
+
+static func _meta_tool_name(tool_call: Dictionary) -> String:
+	var meta: Variant = tool_call.get("_meta")
+	if meta is Dictionary and meta.get("claudeCode") is Dictionary and meta.claudeCode.get("toolName") is String:
+		return meta.claudeCode.toolName
+	return ""
 
 
 ## Un mensaje de una sesión en `from_mode` a otra en `to_mode` le daría más permisos de los que tiene
