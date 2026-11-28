@@ -63,4 +63,6 @@ func test_hint_rows_are_bars() -> void:
 	assert_true(ring.is_hint_visible(), "el panel se abre")
 	var panel: Control = ring.get(&"_hint_panel")
 	assert_eq(panel.find_children("Bar", "ProgressBar", true, false).size(), 3, "una barra por fila")
+	var style := panel.get_theme_stylebox(&"panel")
+	assert_true(style.content_margin_left >= AgentTheme.px(QuotaRing.HINT_MARGIN_X_PX) and style.content_margin_top >= AgentTheme.px(QuotaRing.HINT_MARGIN_Y_PX), "con margen: el contenido no queda pegado al borde")
 	ring.queue_free()

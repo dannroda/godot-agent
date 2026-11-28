@@ -16,6 +16,7 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 ### Fixed
 
 - With Claude Code (claude-agent-acp 0.113 or later), the addon's own `godot.*` tools no longer ask for permission as "Other" in every mode: the adapter now titles them `godot: project_map`, and the harness recognizes them by the tool name it reports.
+- The quota popup (hovering the ring next to the mode) has margins again: the text and bars no longer touch its edges.
 - The "Working…" line above the composer is visible again while the agent works (it was laid out 1 px wide), now in orange and pulsing.
 
 ## [0.4.0] - 2026-11-27

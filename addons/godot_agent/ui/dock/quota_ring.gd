@@ -20,6 +20,9 @@ const TRACK_COLOR := Color(1, 1, 1, 0.14)
 const HOVER_DELAY_S := 0.35
 const HOVER_GAP_PX := 6
 const HINT_WIDTH_PX := 280
+## Márgenes del panel: los del tooltip del tema dejan el contenido pegado al borde.
+const HINT_MARGIN_X_PX := 12
+const HINT_MARGIN_Y_PX := 10
 const BAR_HEIGHT_PX := 6
 
 var _quota: QuotaMonitor
@@ -75,11 +78,17 @@ func _show_hint() -> void:
 		_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := get_theme_stylebox(&"panel", &"TooltipPanel")
 		if style:
+			# El del tema trae márgenes casi en cero: el texto y las barras quedaban pegados al borde.
+			style = style.duplicate()
+			style.content_margin_left = AgentTheme.px(HINT_MARGIN_X_PX)
+			style.content_margin_right = AgentTheme.px(HINT_MARGIN_X_PX)
+			style.content_margin_top = AgentTheme.px(HINT_MARGIN_Y_PX)
+			style.content_margin_bottom = AgentTheme.px(HINT_MARGIN_Y_PX)
 			_hint_panel.add_theme_stylebox_override(&"panel", style)
 		_hint_rows = VBoxContainer.new()
 		_hint_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hint_rows.custom_minimum_size.x = AgentTheme.px(HINT_WIDTH_PX)
-		_hint_rows.add_theme_constant_override(&"separation", AgentTheme.px(4))
+		_hint_rows.add_theme_constant_override(&"separation", AgentTheme.px(6))
 		_hint_panel.add_child(_hint_rows)
 		add_child(_hint_panel)
 	_fill_hint()
