@@ -2032,7 +2032,7 @@ func _refresh_git_mentions() -> void:
 	var git := GitCheckpoints.new(_controller.cwd)
 	var log: Dictionary = await git.run(["log", "-n", str(COMMIT_MENTIONS), "--format=%h%x09%s"])
 	_git_mentions_running = false
-	if not is_inside_tree():
+	if is_queued_for_deletion():  # fuera del árbol sí: la primera carga llega antes de entrar
 		return
 	var commits: Array = []
 	if int(log.get("code", 1)) == 0:

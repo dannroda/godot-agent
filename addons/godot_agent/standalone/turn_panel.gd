@@ -8,6 +8,7 @@ const AgentTheme := preload("../ui/agent_theme.gd")
 const I18n := preload("../core/i18n.gd")
 const TurnCounter := preload("../ui/turn_counter.gd")
 const SessionCoordinator := preload("../session/session_coordinator.gd")
+const SessionController := preload("../session/session_controller.gd")
 
 const WIDTH := 280
 const BUSY_COLOR := Color("#4fc1a6")
@@ -134,12 +135,12 @@ func _rebuild() -> void:
 		_column.add_child(_note(I18n.t("None: a file another session edits in its turn shows here, and is off limits to this one until that turn ends.")))
 	_last = last
 	_view.visible = not files.is_empty()
-	var session_controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
+	var session_controller: SessionController = controller_of.call(_session) if controller_of.is_valid() else null
 	_session_view.visible = session_controller != null and session_controller.has_session_changes()
 
 
 func _open_session_changes() -> void:
-	var controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
+	var controller: SessionController = controller_of.call(_session) if controller_of.is_valid() else null
 	if controller == null or not open_turn.is_valid():
 		return
 	var data: Dictionary = await controller.session_changes()

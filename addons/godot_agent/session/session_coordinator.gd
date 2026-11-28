@@ -30,6 +30,8 @@ var _game_owner: String = ""
 ## sesión, con su nombre en `_written_labels`, porque el turno de otra puede terminar después.
 var _written: Dictionary = {}
 var _written_labels: Dictionary = {}
+## id -> msec de register: ninguna sesión abierta pregunta por lo anterior a eso.
+var _registered_at: Dictionary = {}
 var now_msec: Callable = func() -> int: return Time.get_ticks_msec()
 ## Las sesiones que trabajan en una copia aparte (m11-09): godot.sessions lo dice aunque el usuario
 ## les cambie el nombre (antes solo lo decía el sufijo «(copy)» del nombre por defecto; m12-45).
@@ -40,6 +42,7 @@ var is_game_running: Callable = func() -> bool: return AgentTheme.editor().is_pl
 
 func register(session: String, label: String) -> void:
 	_labels[session] = label
+	_registered_at.get_or_add(session, int(now_msec.call()))
 	changed.emit()
 
 
@@ -56,7 +59,9 @@ func is_copy(session: String) -> bool:
 func unregister(session: String) -> void:
 	_labels.erase(session)
 	_copies.erase(session)
+	_registered_at.erase(session)
 	release_files(session)
+	_prune_written()
 	if _game_owner == session:
 		_game_owner = ""
 	changed.emit()
@@ -123,6 +128,22 @@ func written_by_others(session: String, since_msec: int) -> Dictionary:
 			if int(written[key]) >= since_msec:
 				result[key] = str(_written_labels.get(other, other))
 	return result
+
+
+## Borra lo escrito antes de que se abriera la sesión abierta más vieja: nadie va a preguntar por eso.
+func _prune_written() -> void:
+	var oldest := -1
+	for session: String in _registered_at:
+		var at := int(_registered_at[session])
+		oldest = at if oldest < 0 else mini(oldest, at)
+	for session: String in _written.keys():
+		var written: Dictionary = _written[session]
+		for key: String in written.keys():
+			if oldest < 0 or int(written[key]) < oldest:
+				written.erase(key)
+		if written.is_empty() and not _labels.has(session):
+			_written.erase(session)
+			_written_labels.erase(session)
 
 
 ## Archivos que tiene `session`, como rutas normalizadas.

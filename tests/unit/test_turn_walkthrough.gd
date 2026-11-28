@@ -67,6 +67,9 @@ func test_hunk_comments() -> void:
 	var field := dialog.find_child("Hunk1", true, false).find_child("CommentField", true, false) as LineEdit
 	assert_true(field != null, "el campo aparece en el trozo")
 	field.text_changed.emit("use a constant here")
+	dialog.show_turn({"session": "s1", "files": []})
+	dialog.show_turn({"session": "s2", "files": [{"path": "a.gd", "status": "M", "added": 2, "removed": 2}]})
+	assert_true(dialog._send_comments.visible, "cerrar y volver a abrir el turno no pierde el comentario")
 	dialog.custom_action.emit(TurnChangesDialog.SEND_COMMENTS_ACTION)
 	assert_eq(sent.size(), 1, "se mandan juntos")
 	assert_eq(sent[0][0], "s2", "a la sesión del turno")

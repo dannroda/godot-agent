@@ -209,3 +209,7 @@ func test_written_by_others() -> void:
 	var enemy := ProjectSettings.globalize_path("res://enemy.gd")
 	assert_eq(coordinator.written_by_others("s1", 150), {enemy: "Session 2"}, "desde el turno, de la otra aunque ya se cerró")
 	assert_eq(coordinator.written_by_others("s2", 0).keys(), [ProjectSettings.globalize_path("res://player.gd")], "lo de s1, para s2")
+	clock[0] = 300
+	coordinator.register("s3", "Session 3")
+	coordinator.unregister("s1")
+	assert_eq(coordinator.written_by_others("s3", 0), {}, "al cerrar, se borra lo anterior a la sesión abierta más vieja")

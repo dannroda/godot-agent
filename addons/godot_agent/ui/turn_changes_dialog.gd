@@ -51,6 +51,12 @@ var _guide_button: Button
 var _comments: Dictionary = {}
 var _commenting: Dictionary = {}
 var _send_comments: Button
+## Los comentarios sin mandar de lo que se cerró: "sesión|inicio" -> los `_comments` de entonces.
+var _drafts: Dictionary = {}
+
+
+static func _draft_key(data: Dictionary) -> String:
+	return "%s|%s" % [data.get("session", ""), data.get("start", "")]
 
 
 func _init() -> void:
@@ -71,9 +77,13 @@ func _init() -> void:
 
 
 func show_turn(data: Dictionary) -> void:
+	# Los comentarios sin mandar quedan para cuando se vuelva a abrir lo mismo (la sesión y el inicio).
+	if not _data.is_empty() and not _comments.is_empty():
+		_drafts[_draft_key(_data)] = _comments
+	_comments = _drafts.get(_draft_key(data), {})
+	_drafts.erase(_draft_key(data))
 	_data = data
-	_comments.clear()
-	_commenting.clear()
+	_commenting = {}
 	_update_send_comments()
 	title = I18n.t("Changes of the session") if data.get("whole_session", false) else I18n.t("Changes of the turn")
 	_reverted.clear()
@@ -420,7 +430,8 @@ func _hunk_card(path: String, item: Dictionary, enabled: bool) -> VBoxContainer:
 			_update_send_comments())
 		card.add_child(field)
 		if _commenting.has(key) and not _comments.has(key):
-			field.grab_focus.call_deferred()
+			# Diferido y mirando: si se vuelve a armar antes, este campo ya salió del árbol.
+			(func() -> void: if is_instance_valid(field) and field.is_inside_tree(): field.grab_focus()).call_deferred()
 	return card
 
 
