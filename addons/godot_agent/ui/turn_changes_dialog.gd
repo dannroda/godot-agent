@@ -255,6 +255,14 @@ func _file_row(file: Dictionary) -> HBoxContainer:
 	label.tooltip_text = path
 	label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(label)
+	var author := str(file.get("author", ""))
+	if not author.is_empty():
+		# De otra sesión (m11-95): se ve, pero Deshacer turno no lo toca.
+		label.add_theme_color_override(&"font_color", AgentTheme.MUTED)
+		label.tooltip_text = I18n.t("%s · changed by «%s» during this turn") % [path, author]
+		var by := ExtensionsUi.muted(I18n.t("by «%s»") % author)
+		by.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(by)
 	var counts := ExtensionsUi.muted("+%d −%d" % [file.added, file.removed])
 	counts.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(counts)

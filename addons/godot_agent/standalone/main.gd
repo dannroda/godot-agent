@@ -432,6 +432,7 @@ func _make_controller(model: SessionModel, id: String) -> SessionController:
 	controller.approve_command = _settings.approve_command
 	# Dos pestañas sobre la misma carpeta no editan el mismo archivo a la vez (como en el editor).
 	controller.file_guard = func(paths: PackedStringArray) -> String: return _coordinator.claim_label(id, paths)
+	controller.others_written = func(since_msec: int) -> Dictionary: return _coordinator.written_by_others(id, since_msec)
 	controller.snapshots = _snapshots if _config.turn_snapshots else null
 	var fs := FsHandler.new()
 	fs.setup(root, _log)

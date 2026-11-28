@@ -253,6 +253,9 @@ var mode_rules_override: String = ""
 var after_login: Callable
 ## Con varias sesiones abiertas (m7-44): `(paths: PackedStringArray) -> String`, "" si esta sesión
 ## puede escribirlas (y quedan suyas en el turno) o el nombre de la sesión que las está editando.
+## `(since_msec: int) -> Dictionary`: los archivos que otras sesiones abiertas tomaron desde entonces,
+## ruta absoluta -> nombre de la sesión (SessionCoordinator.written_by_others, m11-95). Sin él, nada es ajeno.
+var others_written: Callable
 var file_guard: Callable:
 	get: return permissions.file_guard
 	set(value): permissions.file_guard = value
@@ -700,6 +703,7 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	model.set_state(SessionModel.SessionState.PROMPTING)
 	var first_new_entry := model.entry_mark()
 	var cost_from := model.cost_amount
+	var turn_msec := Time.get_ticks_msec()
 	var turn_start := ""
 	if not is_command and snapshots and snapshots.available and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
 		turn_start = await snapshots.take(session_key)
@@ -797,7 +801,7 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	model.finish_turn(stop_reason)
 	_record_turn_end(stop_reason)
 	if not is_command and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
-		_report_turn_changes.call_deferred(turn_start, first_new_entry, cost_from)
+		_report_turn_changes.call_deferred(turn_start, first_new_entry, cost_from, turn_msec)
 	if stop_reason == "end_turn" and not is_command:
 		_verify_turn.call_deferred(turn_started)
 	if not _recipe_run.is_empty() and _recipe_run.get("playtest_pending", false) and not _sending_fix:
@@ -856,7 +860,7 @@ func logout() -> bool:
 ## Al terminar un turno de Construir o Auto, un aviso con lo que dejó: los archivos que cambió (si
 ## hay snapshot) con las acciones para verlos y volver atrás (m11-02), y «Guardar reporte» con eso y
 ## las capturas que tomó (m11-06). Sin cambios ni capturas, nada.
-func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: float = -1.0) -> void:
+func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: float = -1.0, turn_msec: int = -1) -> void:
 	var data := {"session": session_key, "start": turn_start, "end": "", "files": [], "first_entry": first_entry}
 	var parts: PackedStringArray = []
 	var actions: Array[Dictionary] = []
@@ -865,14 +869,27 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: 
 		if not str(data.end).is_empty():
 			var changes: Dictionary = await snapshots.diff(turn_start, data.end)
 			data.files = changes.files
+			if turn_msec >= 0 and others_written.is_valid():
+				mark_authors(data.files, others_written.call(turn_msec), touched_paths(maxi(first_entry, 0)), snapshots.git.root)
 			if not changes.files.is_empty():
 				last_turn_changes = data
 				turn_changes_reported.emit(data)
-				var names := PackedStringArray(changes.files.slice(0, 4).map(func(file: Dictionary) -> String: return str(file.path).get_file()))
-				if changes.files.size() > 4:
+				var own: Array = changes.files.filter(func(file: Dictionary) -> bool: return str(file.get("author", "")).is_empty())
+				var added := 0
+				var removed := 0
+				for file: Dictionary in own:
+					added += int(file.get("added", 0))
+					removed += int(file.get("removed", 0))
+				var names := PackedStringArray(own.slice(0, 4).map(func(file: Dictionary) -> String: return str(file.path).get_file()))
+				if own.size() > 4:
 					names.append("…")
-				var summary := I18n.t("This turn changed 1 file (+%d −%d): %s") % [changes.added, changes.removed, ", ".join(names)] if changes.files.size() == 1 else I18n.t("This turn changed %d files (+%d −%d): %s") % [changes.files.size(), changes.added, changes.removed, ", ".join(names)]
-				parts.append(summary)
+				if own.size() == 1:
+					parts.append(I18n.t("This turn changed 1 file (+%d −%d): %s") % [added, removed, ", ".join(names)])
+				elif not own.is_empty():
+					parts.append(I18n.t("This turn changed %d files (+%d −%d): %s") % [own.size(), added, removed, ", ".join(names)])
+				var foreign: int = changes.files.size() - own.size()
+				if foreign > 0:
+					parts.append(I18n.t("Other sessions changed 1 file meanwhile.") if foreign == 1 else I18n.t("Other sessions changed %d files meanwhile.") % foreign)
 				actions.append({"id": ACTION_TURN_CHANGES, "label": I18n.t("View changes"), "data": data})
 				actions.append({"id": ACTION_TURN_RESTORE, "label": I18n.t("Undo turn"), "data": data, "tooltip": I18n.t("Go back to before this turn")})
 				actions.append({"id": ACTION_SECOND_OPINION, "label": I18n.t("Second opinion"), "data": {"session": session_key, "diff": true},
@@ -891,6 +908,20 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: 
 	var entry := model.add_notice(" ".join(parts), ChatEntry.NoticeLevel.INFO, actions)
 	entry.footer = true
 	model.notify_entry_changed(entry)
+
+
+## Marca en cada archivo del turno (`files`, rutas relativas a `root`) el nombre de la otra sesión que lo
+## escribió en el medio (`author`, m11-95): la que lo tomó (`others`, ruta absoluta -> nombre), salvo que
+## una tool de este turno también lo nombre (`touched`, relativas). Lo que nadie tomó (la terminal, el
+## usuario) queda de esta sesión: así se puede deshacer, como antes.
+static func mark_authors(files: Array, others: Dictionary, touched: PackedStringArray, root: String) -> void:
+	for file: Variant in files:
+		if not file is Dictionary:
+			continue
+		var path := str(file.path)
+		var author := str(others.get(SessionCoordinator.normalize(root.path_join(path)), ""))
+		if not author.is_empty() and not path in touched:
+			file["author"] = author
 
 
 ## Lo que costó un turno: la diferencia del costo acumulado de la sesión entre el principio y el final

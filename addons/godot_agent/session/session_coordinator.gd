@@ -25,6 +25,12 @@ var _labels: Dictionary = {}
 ## ruta normalizada -> id de la sesión que la está editando.
 var _claims: Dictionary = {}
 var _game_owner: String = ""
+## Lo que tomó cada sesión mientras estuvo abierta (m11-95), para saber de quién es cada archivo que
+## cambió en el turno de otra: id -> {ruta normalizada: msec de la última vez}. Queda al cerrarse la
+## sesión, con su nombre en `_written_labels`, porque el turno de otra puede terminar después.
+var _written: Dictionary = {}
+var _written_labels: Dictionary = {}
+var now_msec: Callable = func() -> int: return Time.get_ticks_msec()
 ## Las sesiones que trabajan en una copia aparte (m11-09): godot.sessions lo dice aunque el usuario
 ## les cambie el nombre (antes solo lo decía el sufijo «(copy)» del nombre por defecto; m12-45).
 var _copies: Dictionary = {}  # id -> rama
@@ -81,9 +87,14 @@ func claim_files(session: String, paths: PackedStringArray) -> Dictionary:
 	if not taken.is_empty() or not _labels.has(session):
 		return taken
 	var added := false
+	var written: Dictionary = _written.get_or_add(session, {})
+	_written_labels[session] = label(session)
 	for path: String in paths:
 		var key := normalize(path)
-		if not key.is_empty() and _claims.get(key) != session:
+		if key.is_empty():
+			continue
+		written[key] = int(now_msec.call())
+		if _claims.get(key) != session:
 			_claims[key] = session
 			added = true
 	if added:
@@ -98,6 +109,20 @@ func holder_label(session: String, path: String) -> String:
 	if owner.is_empty() or owner == session or not _labels.has(owner):
 		return ""
 	return label(owner)
+
+
+## Los archivos que otras sesiones (no `session`) tomaron desde `since_msec`: ruta normalizada -> nombre
+## de la sesión (m11-95). Incluye las que ya se cerraron.
+func written_by_others(session: String, since_msec: int) -> Dictionary:
+	var result: Dictionary = {}
+	for other: String in _written:
+		if other == session:
+			continue
+		var written: Dictionary = _written[other]
+		for key: String in written:
+			if int(written[key]) >= since_msec:
+				result[key] = str(_written_labels.get(other, other))
+	return result
 
 
 ## Archivos que tiene `session`, como rutas normalizadas.

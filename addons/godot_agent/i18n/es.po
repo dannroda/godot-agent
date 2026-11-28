@@ -7005,3 +7005,21 @@ msgstr "Costo: %s."
 
 msgid "Last seen %s ago: at least this much is used now. The agent updates it with the first message."
 msgstr "Vista hace %s: ahora hay al menos esto usado. El agente la actualiza con el primer mensaje."
+
+msgid "Other sessions changed 1 file meanwhile."
+msgstr "Otras sesiones cambiaron 1 archivo mientras tanto."
+
+msgid "Other sessions changed %d files meanwhile."
+msgstr "Otras sesiones cambiaron %d archivos mientras tanto."
+
+msgid "Not touched, another session changed them during the turn: %s"
+msgstr "No se tocan, los cambió otra sesión durante el turno: %s"
+
+msgid "Nothing to undo: another session changed every file of this turn."
+msgstr "Nada que deshacer: otra sesión cambió todos los archivos de este turno."
+
+msgid "%s · changed by «%s» during this turn"
+msgstr "%s · lo cambió «%s» durante este turno"
+
+msgid "by «%s»"
+msgstr "de «%s»"

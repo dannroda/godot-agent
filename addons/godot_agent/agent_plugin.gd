@@ -2246,6 +2246,7 @@ func _make_controller(model: SessionModel, id: String, copy: WorktreeSession = n
 		controller.snapshots = snapshots if _project_config.turn_snapshots else null
 		return _finish_controller(controller, model, id)
 	controller.file_guard = func(paths: PackedStringArray) -> String: return _coordinator.claim_label(id, paths) if _coordinator else ""
+	controller.others_written = func(since_msec: int) -> Dictionary: return _coordinator.written_by_others(id, since_msec) if _coordinator else {}
 	controller.snapshots = _turn_snapshots if _project_config.turn_snapshots else null
 	controller.turn_verifier = func(since_unix: int) -> String:
 		if _diagnostics == null or not _project_config.verify_after_turn:
