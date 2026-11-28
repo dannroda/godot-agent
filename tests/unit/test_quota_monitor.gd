@@ -323,3 +323,44 @@ func test_codex_status_locale_and_spend() -> void:
 	assert_true(int(week.get("resets_at", 0)) - NOW > 86400, "3 dic. es una fecha, no una hora de hoy")
 	var current: Dictionary = groups.get("codex", {}).get(QuotaMonitor.WINDOW_CURRENT, {})
 	assert_true(int(current.get("resets_at", 0)) > NOW, "24:05 se lee como 00:05")
+
+
+## m11-100: al abrir, la cuota que se vio la vez anterior, vieja hasta que el agente informa.
+func test_restore_saved_quota() -> void:
+	const AccountQuotaBook := preload("res://addons/godot_agent/core/account_quota_book.gd")
+	var book := AccountQuotaBook.new()
+	book.path = "user://test_account_quota_restore.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(book.path))
+	book.now_provider = func() -> int: return _clock[0]
+	var seen := _monitor()
+	seen.observe_update(_update(0.5, 0.6))
+	book.record("claude", "", seen)
+	var saved := book.lookup("claude", "")
+	assert_eq(float(saved.windows.seven_day.utilization), 0.6, "guarda las ventanas")
+
+	_clock[0] = NOW + 2 * 3600  # la de 5 h ya se reinició; la semanal no
+	var monitor := _monitor()
+	monitor.restore_saved(saved.windows, int(saved.at))
+	assert_true(monitor.has_data() and monitor.is_stale(), "la muestra, como vieja")
+	assert_eq(monitor.utilization("five_hour"), 0.0, "la ventana reiniciada va en 0 %")
+	assert_eq(monitor.utilization("seven_day"), 0.6, "la semanal, como se vio")
+	assert_eq(monitor.stale_for(), 2 * 3600, "de hace 2 h")
+	assert_eq(monitor.state, QuotaMonitor.QuotaState.UNKNOWN, "vieja: no avisa ni pausa")
+	assert_true(QuotaRing.stale_text(monitor).contains("2 h"), "el anillo dice de cuándo es: " + QuotaRing.stale_text(monitor))
+	book.record("claude", "", monitor)
+	assert_eq(int(book.lookup("claude", "").at), NOW, "lo restaurado no se anota como visto ahora")
+
+	var high := _monitor()
+	high.restore_saved({"seven_day": {"utilization": 0.95, "resets_at": NOW + 5 * 86400}}, NOW)
+	assert_eq(high.state, QuotaMonitor.QuotaState.UNKNOWN, "vieja al 95 %: tampoco pausa")
+	high.observe_update(_update(0.1, 0.2))
+	assert_false(high.is_stale(), "el dato del agente la reemplaza")
+	assert_eq(high.utilization("seven_day"), 0.2, "con lo que informó")
+	assert_eq(high.state, QuotaMonitor.QuotaState.NORMAL, "y vuelve a contar")
+
+	var live := _monitor()
+	live.observe_update(_update(0.3, 0.3))
+	live.restore_saved({"seven_day": {"utilization": 0.9, "resets_at": 0}}, NOW)
+	assert_eq(live.utilization("seven_day"), 0.3, "con datos de esta sesión no se restaura nada")
+	_clock[0] = NOW
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(book.path))

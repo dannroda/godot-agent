@@ -22,7 +22,8 @@ static func key(profile_id: String, account_dir: String) -> String:
 
 ## Anota lo que mide `quota` para la cuenta. Sin datos ni límite, no pisa lo anterior.
 func record(profile_id: String, account_dir: String, quota: QuotaMonitor) -> void:
-	if profile_id.is_empty() or quota == null or (not quota.has_data() and not quota.is_limited()):
+	# Lo restaurado de la vez anterior no se vuelve a anotar como visto ahora (m11-100).
+	if profile_id.is_empty() or quota == null or quota.is_stale() or (not quota.has_data() and not quota.is_limited()):
 		return
 	var until := quota.limited_until if quota.is_limited() else quota.pause_resets_at()
 	var entry := {
@@ -30,13 +31,14 @@ func record(profile_id: String, account_dir: String, quota: QuotaMonitor) -> voi
 		"limited": quota.is_limited(),
 		"until": until,
 		"at": _now(),
+		"windows": quota.windows.duplicate(true),
 	}
 	var data := _read()
 	data[key(profile_id, account_dir)] = entry
 	_write(data)
 
 
-## Lo último anotado de la cuenta: {used (0..1, -1 sin dato), limited, until, at}, o {} si nada.
+## Lo último anotado de la cuenta: {used (0..1, -1 sin dato), limited, until, at, windows}, o {} si nada.
 ## Un límite cuyo reinicio ya pasó se da como no agotado y sin uso conocido.
 func lookup(profile_id: String, account_dir: String) -> Dictionary:
 	var entry: Variant = _read().get(key(profile_id, account_dir))

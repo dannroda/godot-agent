@@ -234,6 +234,8 @@ func hint_rows() -> Array[Dictionary]:
 		if not _quota.is_limited():
 			rows.append({"kind": "text", "text": I18n.t("No data yet: Claude Code reports it with the first message of each session. Other agents may not report it.")})
 		return rows
+	if _quota.is_stale():
+		rows.append({"kind": "text", "text": stale_text(_quota)})
 	# Afuera la actual; adentro la semanal más llena que limita al modelo en uso (m12-55). Las
 	# semanas de otros modelos van en gris: se ven, pero no pausan.
 	var inner := _quota.weekly_window()
@@ -262,6 +264,11 @@ func hint_rows() -> Array[Dictionary]:
 	return rows
 
 
+## La cuota guardada de la vez anterior (m11-100): de cuándo es y que ahora puede ser más.
+static func stale_text(quota: QuotaMonitor) -> String:
+	return I18n.t("Last seen %s ago: at least this much is used now. The agent updates it with the first message.") % QuotaMonitor.format_duration(quota.stale_for())
+
+
 func _window_row(label: String, data: Dictionary) -> Dictionary:
 	var used := float(data.get("utilization", 0.0))
 	var detail := "%d %%" % roundi(used * 100.0)
@@ -286,6 +293,8 @@ func describe() -> String:
 		if not _quota.is_limited():
 			lines.append(I18n.t("No data yet: Claude Code reports it with the first message of each session. Other agents may not report it."))
 		return "\n".join(lines)
+	if _quota.is_stale():
+		lines.append(stale_text(_quota))
 	if _quota.utilization(QuotaMonitor.WINDOW_CURRENT) >= 0.0:
 		lines.append(I18n.t("Outer ring: %s") % _quota.describe_window(QuotaMonitor.WINDOW_CURRENT))
 	var inner := _quota.weekly_window()

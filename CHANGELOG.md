@@ -7,6 +7,7 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 ### Added
 
 - **What a session costs.** When the agent reports cost (usually with an API key, not a subscription), the header shows the session's total next to the context, and a turn's footer says what that turn cost.
+- **Plan quota before the first message.** A new session shows the quota last seen for that account, saying how long ago it was seen (windows that have reset since show 0 %). It only informs: it doesn't warn or pause One-shot until the agent reports the quota again.
 
 ## [0.4.0] - 2026-11-27
 

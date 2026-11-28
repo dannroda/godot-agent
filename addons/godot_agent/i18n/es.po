@@ -7002,3 +7002,6 @@ msgstr "1 abierta"
 
 msgid "Cost: %s."
 msgstr "Costo: %s."
+
+msgid "Last seen %s ago: at least this much is used now. The agent updates it with the first message."
+msgstr "Vista hace %s: ahora hay al menos esto usado. El agente la actualiza con el primer mensaje."

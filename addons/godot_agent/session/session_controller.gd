@@ -421,6 +421,13 @@ func _record_account_quota() -> void:
 		account_quota.record(_profile.id, _profile.account_dir, quota)
 
 
+## Sin cuota medida todavía, la que se vio de la cuenta la vez anterior, marcada como vieja (m11-100).
+func _restore_account_quota() -> void:
+	if account_quota and _profile and not quota.has_data():
+		var saved := account_quota.lookup(_profile.id, _profile.account_dir)
+		quota.restore_saved(saved.get("windows", {}), int(saved.get("at", 0)))
+
+
 func is_connected_to_agent() -> bool:
 	return _process != null and _process.is_running() and not model.session_id.is_empty()
 
@@ -434,6 +441,7 @@ func start(agent_profile: AgentProfile, resume: Dictionary = {}) -> bool:
 	if _profile and (_profile.id != agent_profile.id or _profile.account_dir != agent_profile.account_dir):
 		quota.forget_account()  # lo medido era de la otra cuenta (m6-22)
 	_profile = agent_profile
+	_restore_account_quota()
 	adapter = AgentAdapters.for_profile(agent_profile.command, agent_profile.args, agent_profile.id)
 	_agent_account = {}  # el proceso nuevo la vuelve a mandar después de initialize
 	model.reset()

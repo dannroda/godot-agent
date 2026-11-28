@@ -89,6 +89,10 @@ var last_limit_event: Dictionary = {}
 var limited_since: int = 0
 var limited_until: int = 0
 var next_retry_at: int = 0
+## Unix de cuando se vio la cuota que muestran `windows` si viene guardada de la sesión anterior de la
+## cuenta (m11-100, restore_saved); 0 = la informó el agente en esta sesión. Mientras es vieja, el
+## estado queda «desconocido»: se ve, pero no avisa ni pausa.
+var stale_since: int = 0
 
 var _patterns: Array[RegEx] = []
 var _retries: int = 0
@@ -135,6 +139,7 @@ func observe_update(update: Dictionary) -> void:
 		return
 	last_rate_limit = info
 	groups.clear()
+	_drop_stale()
 	_log("plan quota: %s" % describe_rate_limit(info), raw)
 	_read_windows(info)
 	if str(info.get("status", "")) == "rejected":
@@ -226,6 +231,7 @@ func observe_windows(new_windows: Dictionary, raw: String, new_groups: Dictionar
 	if new_windows.is_empty():
 		_log("/usage: no quota windows in the agent's answer", raw)
 		return
+	stale_since = 0
 	windows = new_windows.duplicate(true)
 	groups = new_groups.duplicate(true)
 	var parts: PackedStringArray = []
@@ -259,8 +265,49 @@ func _set_model(model_name: String) -> bool:
 	return true
 
 
+## Al abrir la sesión, sin datos todavía: las ventanas que se vieron de la cuenta la vez anterior
+## (`saved`, como `windows`) y cuándo (`at`, unix). Una ventana cuyo reinicio ya pasó vuelve a 0 %.
+## Quedan marcadas como viejas hasta que el agente informe (m11-100).
+func restore_saved(saved: Dictionary, at: int) -> void:
+	if has_data() or saved.is_empty() or at <= 0:
+		return
+	var restored := {}
+	for window_name: Variant in saved:
+		var data: Variant = saved[window_name]
+		if not data is Dictionary or _number(data.get("utilization"), -1) < 0:
+			continue
+		var reset := _number(data.get("resets_at"))
+		if reset > 0 and reset <= _now():
+			restored[window_name] = {"utilization": 0.0, "resets_at": 0}
+		else:
+			restored[window_name] = {"utilization": float(data.utilization), "resets_at": reset}
+	if restored.is_empty():
+		return
+	windows = restored
+	stale_since = at
+	_log("plan quota restored from %s ago (stale until the agent reports it)" % format_duration(_now() - at), "")
+	_recompute()
+
+
+func is_stale() -> bool:
+	return stale_since > 0
+
+
+## Segundos desde que se vio la cuota guardada (0 si es de esta sesión).
+func stale_for() -> int:
+	return maxi(_now() - stale_since, 0) if stale_since > 0 else 0
+
+
+## Llega cuota del agente: lo guardado deja de valer entero (no se mezcla una ventana nueva con viejas).
+func _drop_stale() -> void:
+	if stale_since > 0:
+		stale_since = 0
+		windows.clear()
+
+
 ## Se cambió de cuenta: lo medido era de la anterior. Queda sin datos hasta que el agente informe.
 func forget_account() -> void:
+	stale_since = 0
 	windows.clear()
 	groups.clear()
 	last_rate_limit = {}
@@ -649,6 +696,8 @@ func _recompute() -> void:
 	var previous := state
 	if _limited:
 		state = QuotaState.LIMITED
+	elif stale_since > 0:
+		state = QuotaState.UNKNOWN
 	else:
 		var used := max_utilization()
 		if used < 0.0:
