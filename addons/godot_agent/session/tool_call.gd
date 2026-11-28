@@ -147,15 +147,15 @@ func display_name() -> String:
 		return mcp_display
 	if title.is_empty():
 		return kind
-	return ExternalMcpServers.short_tool_name(title)
+	return ExternalMcpServers.short_tool_name(_mcp_name())
 
 
 ## Nombre de la tool godot.* sin prefijo ("add_node"), o "" si no es del addon.
 ## Nombre de la tool `godot.*`; por `godot.run` (D56), el del método que corrió.
 func godot_tool_name() -> String:
 	for prefix: String in ["mcp__godot__", "godot."]:
-		if title.begins_with(prefix):
-			var name := title.trim_prefix(prefix)
+		if _mcp_name().begins_with(prefix):
+			var name := _mcp_name().trim_prefix(prefix)
 			if name == "run" and raw_input is Dictionary and raw_input.get("method") is String:
 				return raw_input.method
 			return name
@@ -164,9 +164,15 @@ func godot_tool_name() -> String:
 
 ## Argumentos de la tool `godot.*`: por `godot.run`, los `params` del método.
 func godot_arguments() -> Variant:
-	if title.trim_prefix("mcp__godot__").trim_prefix("godot.") == "run" and raw_input is Dictionary and raw_input.get("method") is String:
+	if _mcp_name().trim_prefix("mcp__godot__").trim_prefix("godot.") == "run" and raw_input is Dictionary and raw_input.get("method") is String:
 		return raw_input.get("params", {}) if raw_input.get("params") is Dictionary else {}
 	return raw_input
+
+
+## `mcp__<server>__<tool>`: el toolName de Claude Code si es una tool MCP (desde claude-agent-acp 0.113
+## el título es `server: tool`), si no el título.
+func _mcp_name() -> String:
+	return tool_name if tool_name.begins_with("mcp__") else title
 
 
 func can_undo() -> bool:
@@ -174,6 +180,6 @@ func can_undo() -> bool:
 
 
 func is_godot_tool() -> bool:
-	return title.begins_with("mcp__godot__") or title.begins_with("godot.") or (
+	return _mcp_name().begins_with("mcp__godot__") or title.begins_with("godot.") or (
 		raw_input is Dictionary and str(raw_input.get("server", "")) == "godot"
 	)

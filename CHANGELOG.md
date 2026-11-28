@@ -13,6 +13,11 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 - **Mention git and terminals.** `@changes` attaches the project's uncommitted diff, `@commit:<sha>` a commit's message and diff (the `@` menu lists the last ones), and `@terminal:<id>` the output of one of the agent's terminals. Long texts are cut.
 - **Plan quota before the first message.** A new session shows the quota last seen for that account, saying how long ago it was seen (windows that have reset since show 0 %). It only informs: it doesn't warn or pause One-shot until the agent reports the quota again.
 
+### Fixed
+
+- With Claude Code (claude-agent-acp 0.113 or later), the addon's own `godot.*` tools no longer ask for permission as "Other" in every mode: the adapter now titles them `godot: project_map`, and the harness recognizes them by the tool name it reports.
+- The "Working…" line above the composer is visible again while the agent works (it was laid out 1 px wide), now in orange and pulsing.
+
 ## [0.4.0] - 2026-11-27
 
 ### Added

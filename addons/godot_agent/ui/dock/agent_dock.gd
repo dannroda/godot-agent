@@ -98,6 +98,8 @@ const MORE_SEPARATE_WINDOW := 9
 const MORE_SESSION_CHANGES := 10
 ## Conectando más de esto, la línea de estado explica que la primera vez se descarga el agente.
 const CONNECTING_HINT_AFTER_S := 4
+## «Trabajando…» en naranja, como el indicador de un agente en la terminal.
+const WORKING_COLOR := Color("#e07a5f")
 ## Sesiones anteriores en el dock vacío (m12-12).
 const RECENT_SESSIONS := 5
 const AgentProfile := preload("../../core/agent_profile.gd")
@@ -298,6 +300,7 @@ var _quota_ring: QuotaRing
 var _agent_chip: Button
 ## Estado de la sesión (listo, trabajando, esperándote…) arriba del composer (m17-25).
 var _state_line: Label
+var _state_pulse: Tween
 ## La línea de estado y, a su lado, un chip por máquina en marcha (m12-47): el juego de run_scene y
 ## el One-shot, leídos de `machine_states` como el tooltip del encabezado.
 var _state_row: HFlowContainer
@@ -452,6 +455,8 @@ func _ready() -> void:
 	_state_line.mouse_filter = Control.MOUSE_FILTER_PASS
 	_state_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_state_line.clip_text = true
+	# Con clip_text el mínimo es ~0 y la fila (HFlowContainer) la dejaba en 1 px: «Trabajando…» no se veía.
+	_state_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_state_row.add_child(_state_line)
 	_subagents_button = MenuButton.new()
 	_subagents_button.name = "SubagentsButton"
@@ -1230,7 +1235,8 @@ func _refresh_state_line(color: Color) -> void:
 		SessionModel.SessionState.READY:
 			text = "● " + I18n.t("Ready")
 		SessionModel.SessionState.PROMPTING:
-			text = "● " + I18n.t("Working…")
+			text = I18n.t("Working…")
+			color = WORKING_COLOR
 		SessionModel.SessionState.CANCELLING:
 			text = "● " + I18n.t("Cancelling…")
 		SessionModel.SessionState.FAILED:
@@ -1245,8 +1251,23 @@ func _refresh_state_line(color: Color) -> void:
 	_state_line.text = text
 	HoverTooltip.set_text(_state_line, HoverTooltip.text_of(_status_label))
 	_state_line.add_theme_color_override(&"font_color", color)
+	_pulse_state_line(_model.state == SessionModel.SessionState.PROMPTING and not _waiting_for_user())
 	_refresh_subagents_button()
 	_refresh_machine_chips()
+
+
+## «Trabajando…» late mientras el agente trabaja: se ve vivo sin mover el layout (solo la opacidad).
+func _pulse_state_line(on: bool) -> void:
+	if on == (_state_pulse != null and _state_pulse.is_valid()):
+		return
+	if _state_pulse:
+		_state_pulse.kill()
+		_state_pulse = null
+	_state_line.modulate.a = 1.0
+	if on and is_inside_tree():
+		_state_pulse = create_tween().set_loops()
+		_state_pulse.tween_property(_state_line, "modulate:a", 0.4, 0.9).set_trans(Tween.TRANS_SINE)
+		_state_pulse.tween_property(_state_line, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 ## El botón de subagentes cuenta los que trabajan en cualquier estado de la sesión: los de segundo
@@ -1354,6 +1375,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE and _state_row:
 		_refresh_machine_chips()
 		_refresh_state_row()
+		_pulse_state_line.call_deferred(_model != null and _model.state == SessionModel.SessionState.PROMPTING and not _waiting_for_user())
 
 
 ## La pista del tooltip de un chip que hace algo al clic (m12-56).
