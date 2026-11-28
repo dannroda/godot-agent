@@ -63,6 +63,7 @@ func _init() -> void:
 
 func show_turn(data: Dictionary) -> void:
 	_data = data
+	title = I18n.t("Changes of the session") if data.get("whole_session", false) else I18n.t("Changes of the turn")
 	_reverted.clear()
 	_expanded.clear()
 	_errors.clear()

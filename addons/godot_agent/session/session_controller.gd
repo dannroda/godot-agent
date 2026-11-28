@@ -229,6 +229,9 @@ var last_turn_usage: Dictionary = {}
 ## El snapshot del principio del turno en curso ("" sin turno o sin snapshots) y lo que dejó el último
 ## turno con cambios ({session, start, end, files}): de ahí sale el diff de la segunda opinión (m11-28).
 var current_turn_start: String = ""
+## El snapshot del principio del primer turno con snapshot de la conversación y cuándo fue
+## ({sha, msec}): de ahí sale «Ver cambios de la sesión» (m11-95). Se vacía con una sesión nueva.
+var _session_changes_from: Dictionary = {}
 var last_turn_changes: Dictionary = {}
 ## La tarjeta del plan aprobado cuyo seguimiento se está mirando (m18-05), o null.
 var _plan_progress_card: PermissionRequest
@@ -448,6 +451,7 @@ func start(agent_profile: AgentProfile, resume: Dictionary = {}) -> bool:
 	adapter = AgentAdapters.for_profile(agent_profile.command, agent_profile.args, agent_profile.id)
 	_agent_account = {}  # el proceso nuevo la vuelve a mandar después de initialize
 	model.reset()
+	_session_changes_from = {}
 	model.failure_message = ""
 	_note_failure("none")
 	_stderr_tail.clear()
@@ -536,6 +540,7 @@ func _open_session(generation: int, close_previous: bool) -> bool:
 	# Antes del await del close: así ningún prompt va a la sesión que se cierra.
 	if model.state != SessionModel.SessionState.STARTING:
 		model.reset()
+		_session_changes_from = {}
 		model.set_state(SessionModel.SessionState.STARTING)
 	if close_previous and not previous_id.is_empty() and model.supports_close_session():
 		_closing_previous = true
@@ -707,6 +712,8 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	var turn_start := ""
 	if not is_command and snapshots and snapshots.available and model.harness_mode in [SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO]:
 		turn_start = await snapshots.take(session_key)
+	if not turn_start.is_empty() and _session_changes_from.is_empty():
+		_session_changes_from = {"sha": turn_start, "msec": turn_msec}
 	current_turn_start = turn_start
 	# Un playtest en Revisar tiene que jugar: en plan el agente no corre nada y se queda esperando que
 	# aprueben un plan (m16-03). Lo que no puede hacer lo sigue frenando la matriz de permisos de Revisar.
@@ -908,6 +915,28 @@ func _report_turn_changes(turn_start: String, first_entry: int = -1, cost_from: 
 	var entry := model.add_notice(" ".join(parts), ChatEntry.NoticeLevel.INFO, actions)
 	entry.footer = true
 	model.notify_entry_changed(entry)
+
+
+## Lo que cambió desde el primer turno de la conversación hasta ahora, como el aviso de un turno
+## (`data` para TurnChanges, con `whole_session`), con lo de otras sesiones marcado; {} si no hay
+## snapshot o no cambió nada. Un turno en curso cuenta hasta este momento.
+func session_changes() -> Dictionary:
+	if _session_changes_from.is_empty() or snapshots == null or not snapshots.available:
+		return {}
+	var start := str(_session_changes_from.sha)
+	var end := await snapshots.take(session_key)
+	if end.is_empty():
+		return {}
+	var changes: Dictionary = await snapshots.diff(start, end)
+	if changes.files.is_empty():
+		return {}
+	if others_written.is_valid():
+		mark_authors(changes.files, others_written.call(int(_session_changes_from.msec)), touched_paths(0), snapshots.git.root)
+	return {"session": session_key, "start": start, "end": end, "files": changes.files, "whole_session": true}
+
+
+func has_session_changes() -> bool:
+	return not _session_changes_from.is_empty()
 
 
 ## Marca en cada archivo del turno (`files`, rutas relativas a `root`) el nombre de la otra sesión que lo

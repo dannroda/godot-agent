@@ -29,6 +29,7 @@ var _session := ""
 var _column: VBoxContainer
 var _refresh_queued := false
 var _view: Button
+var _session_view: Button
 var _last: Dictionary = {}
 
 
@@ -48,6 +49,13 @@ func _ready() -> void:
 	_view.custom_minimum_size.y = AgentTheme.px(38)
 	_view.pressed.connect(_open_changes)
 	outer.add_child(_view)
+	# Todo lo de la conversación, sin lo de otras sesiones (m11-95).
+	_session_view = Button.new()
+	_session_view.name = "SessionChangesButton"
+	_session_view.flat = true
+	_session_view.text = I18n.t("View this session's changes")
+	_session_view.pressed.connect(_open_session_changes)
+	outer.add_child(_session_view)
 	_column = VBoxContainer.new()
 	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_column.add_theme_constant_override(&"separation", AgentTheme.px(6))
@@ -126,6 +134,17 @@ func _rebuild() -> void:
 		_column.add_child(_note(I18n.t("None: a file another session edits in its turn shows here, and is off limits to this one until that turn ends.")))
 	_last = last
 	_view.visible = not files.is_empty()
+	var controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
+	_session_view.visible = controller != null and controller.has_session_changes()
+
+
+func _open_session_changes() -> void:
+	var controller: Variant = controller_of.call(_session) if controller_of.is_valid() else null
+	if controller == null or not open_turn.is_valid():
+		return
+	var data: Dictionary = await controller.session_changes()
+	if not data.is_empty():
+		open_turn.call(data)
 
 
 func _open_changes() -> void:

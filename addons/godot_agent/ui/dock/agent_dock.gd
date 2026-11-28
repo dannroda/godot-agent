@@ -95,6 +95,7 @@ const MORE_RESTART := 6
 const MORE_DIAGNOSTIC := 7
 const MORE_UPDATES := 8
 const MORE_SEPARATE_WINDOW := 9
+const MORE_SESSION_CHANGES := 10
 ## Conectando más de esto, la línea de estado explica que la primera vez se descarga el agente.
 const CONNECTING_HINT_AFTER_S := 4
 ## Sesiones anteriores en el dock vacío (m12-12).
@@ -807,6 +808,10 @@ func _fill_more_menu() -> void:
 	popup.add_icon_item(AgentTheme.icon(&"Save"), I18n.t("Export session…"), MORE_EXPORT)
 	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves this conversation as Markdown with its game captures, to share. You see a preview and choose what to take out first."))
 	popup.set_item_disabled(popup.item_count - 1, _model.entries().is_empty())
+	if _controller and _controller.snapshots:
+		popup.add_icon_item(AgentTheme.icon(&"FileList"), I18n.t("View this session's changes"), MORE_SESSION_CHANGES)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Everything this conversation changed in the project since its first turn, without what other sessions changed meanwhile."))
+		popup.set_item_disabled(popup.item_count - 1, not _controller.has_session_changes())
 	popup.add_icon_item(AgentTheme.icon(&"Reload"), I18n.t("Restart and resume"), MORE_RESTART)
 	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves the scenes, restarts the editor and reopens these tabs with their sessions. For a plugin or a setting that only applies after a restart."))
 	if _remote_banner.can_turn_on():
@@ -855,6 +860,17 @@ func _on_more_selected(id: int) -> void:
 			updates_requested.emit()
 		MORE_SEPARATE_WINDOW:
 			open_separate_window()
+		MORE_SESSION_CHANGES:
+			open_session_changes()
+
+
+## «Ver cambios de la sesión» (m11-95): el mismo diálogo que un turno, desde el primero.
+func open_session_changes() -> void:
+	var data: Dictionary = await _controller.session_changes()
+	if data.is_empty():
+		_model.add_notice(I18n.t("This session hasn't changed any project file."))
+		return
+	action_forwarded.emit(SessionController.ACTION_TURN_CHANGES, data)
 
 
 

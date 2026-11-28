@@ -7023,3 +7023,15 @@ msgstr "%s · lo cambió «%s» durante este turno"
 
 msgid "by «%s»"
 msgstr "de «%s»"
+
+msgid "Changes of the session"
+msgstr "Cambios de la sesión"
+
+msgid "View this session's changes"
+msgstr "Ver los cambios de esta sesión"
+
+msgid "Everything this conversation changed in the project since its first turn, without what other sessions changed meanwhile."
+msgstr "Todo lo que esta conversación cambió en el proyecto desde su primer turno, sin lo que cambiaron otras sesiones mientras tanto."
+
+msgid "This session hasn't changed any project file."
+msgstr "Esta sesión no cambió ningún archivo del proyecto."

@@ -103,6 +103,16 @@ func test_snapshots_in_a_repo() -> void:
 	assert_eq(TurnChanges.turn_paths(data), PackedStringArray(["c.gd", "e.gd"]), "deshacer el turno toca solo lo propio")
 	assert_eq(TurnChanges.others_paths(data), PackedStringArray(["d.gd"]), "y avisa lo ajeno")
 
+	# Ver cambios de la sesión: desde el primer turno con snapshot, con lo ajeno marcado.
+	assert_false(controller.has_session_changes(), "sin turnos por prompt(), nada")
+	controller.set(&"_session_changes_from", {"sha": turn_start, "msec": 0})
+	var whole: Dictionary = await controller.session_changes()
+	assert_true(whole.get("whole_session", false), "marcado como de la sesión")
+	var whole_authors := {}
+	for file: Dictionary in whole.files:
+		whole_authors[file.path] = str(file.get("author", ""))
+	assert_eq(whole_authors, {"c.gd": "", "d.gd": "Session 2", "e.gd": ""}, "lo de toda la sesión, d.gd de la otra")
+
 
 func _git(root: String, args: Array) -> String:
 	var output := []
