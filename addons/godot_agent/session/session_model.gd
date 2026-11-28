@@ -917,6 +917,16 @@ func _apply_tool_call(data: Dictionary, is_new: bool, parent: String = "") -> vo
 	_emit_tool_call_changed(call)
 
 
+## Los terminales del agente en esta sesión (m11-99), en el orden en que se abrieron.
+func terminal_ids() -> PackedStringArray:
+	return PackedStringArray(_terminal_outputs.keys())
+
+
+## {output, exit_code} de un terminal, o {}.
+func terminal_info(terminal_id: String) -> Dictionary:
+	return _terminal_outputs.get(terminal_id, {})
+
+
 ## Actualiza la salida de un terminal ACP (m11-15) y refresca los tool calls que lo muestran.
 func set_terminal_output(terminal_id: String, output: String, exit_code: Variant = null) -> void:
 	if terminal_id.is_empty():

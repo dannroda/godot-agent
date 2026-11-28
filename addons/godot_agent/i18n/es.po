@@ -7056,3 +7056,9 @@ msgstr "Mandar 1 comentario al agente"
 
 msgid "Send %d comments to the agent"
 msgstr "Mandar %d comentarios al agente"
+
+msgid "the uncommitted changes of the project"
+msgstr "los cambios sin commitear del proyecto"
+
+msgid "the output of the agent's terminal"
+msgstr "la salida de la terminal del agente"

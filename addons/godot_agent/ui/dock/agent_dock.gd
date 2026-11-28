@@ -142,6 +142,12 @@ const POINT_MARK_RADIUS := 12
 ## Menciones que se convierten en contexto al enviar (m11-08): `@errors`, `@output`, `@game` y
 ## `@docs:Clase`. El texto lo trae `context_provider`.
 const SPECIAL_MENTIONS: PackedStringArray = ["errors", "output", "game", "docs:"]
+## Tope del texto de @changes, @commit: y @terminal: (m11-99): un diff grande llenaría el contexto.
+const GIT_MENTION_MAX_CHARS := 20000
+const TERMINAL_MENTION_MAX_CHARS := 8000
+## Commits recientes en el menú de @.
+const COMMIT_MENTIONS := 8
+const GitCheckpoints := preload("../../oneshot/git_checkpoints.gd")
 ## Imágenes adjuntas por prompt.
 const MAX_IMAGES := 6
 const IMAGE_EXTENSIONS: PackedStringArray = ["png", "jpg", "jpeg", "webp", "bmp", "tga", "svg"]
@@ -347,6 +353,7 @@ var _suggested_box: FirstRunGuide
 func setup(model: SessionModel, controller: SessionController, settings: HarnessSettings) -> void:
 	_model = model
 	_controller = controller
+	_refresh_git_mentions.call_deferred()
 	_settings = settings
 	_accent = settings.accent_color()
 	# La pestaña arranca con el último agente y la última cuenta elegidos, y después se queda con los
@@ -392,6 +399,8 @@ func _ready() -> void:
 	_composer.history_path = PROMPT_HISTORY_PATH
 	_composer.mention_provider = func() -> Array[Dictionary]:
 		var options := special_mention_options()
+		options.append_array(_git_mention_options())
+		_refresh_git_mentions()  # para la próxima vez: el menú no espera a git
 		options.append_array(_session_mention_options())
 		options.append_array(EditorContext.mention_options())
 		options.append_array(ScopeCompass.mention_options(EditorContext.project_path()))
@@ -1956,6 +1965,8 @@ func _with_mentions(text: String, blocks: Array) -> Array:
 		var found := ""
 		if mention.kind == "session":
 			found = _session_context(str(mention.arg))
+		elif mention.kind in ["changes", "commit", "terminal"]:
+			found = await _git_or_terminal_context(mention.kind, str(mention.arg))
 		elif context_provider.is_valid():
 			found = await context_provider.call(mention.kind, mention.arg)
 		if not is_inside_tree():  # se cerró la pestaña o el plugin mientras esperaba: quien llama lo mira
@@ -1976,7 +1987,7 @@ static func mentions_to_expand(text: String, harness_label: String) -> Array[Dic
 ## Las menciones especiales de `text`, sin repetir: `[{token, kind, arg}]` (`arg`: la clase de @docs:).
 static func special_mentions_in(text: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var regex := RegEx.create_from_string("(?<![\\w@])@(errors|output|game|docs:([A-Za-z_@][A-Za-z0-9_]*)|session:([0-9A-Za-z_-]+))(?![\\w:])")
+	var regex := RegEx.create_from_string("(?<![\\w@])@(errors|output|game|changes|docs:([A-Za-z_@][A-Za-z0-9_]*)|session:([0-9A-Za-z_-]+)|commit:([0-9a-f]{4,40})|terminal:([0-9A-Za-z_-]+))(?![\\w:])")
 	var seen := {}
 	for found: RegExMatch in regex.search_all(text):
 		var token := found.get_string(1)
@@ -1985,6 +1996,12 @@ static func special_mentions_in(text: String) -> Array[Dictionary]:
 		seen[token] = true
 		if token.begins_with("session:"):
 			result.append({"token": token, "kind": "session", "arg": found.get_string(3)})
+			continue
+		if token.begins_with("commit:"):
+			result.append({"token": token, "kind": "commit", "arg": found.get_string(4)})
+			continue
+		if token.begins_with("terminal:"):
+			result.append({"token": token, "kind": "terminal", "arg": found.get_string(5)})
 			continue
 		result.append({"token": token, "kind": "docs" if token.begins_with("docs:") else token, "arg": found.get_string(2)})
 	return result
@@ -1998,6 +2015,69 @@ static func special_mention_options() -> Array[Dictionary]:
 		{"label": "@game · " + I18n.t("the running game's node tree"), "insert": "game"},
 		{"label": "@docs:Class · " + I18n.t("the API reference of a class"), "insert": "docs:"},
 	]
+
+
+## Lo que el menú de @ sabe de git (m11-99): si hay repo con commits y los últimos commits. Lo llena
+## _refresh_git_mentions en segundo plano.
+var _git_mentions: Dictionary = {}
+var _git_mentions_running := false
+
+
+func _refresh_git_mentions() -> void:
+	if _git_mentions_running or _controller == null or _controller.cwd.is_empty():
+		return
+	_git_mentions_running = true
+	var git := GitCheckpoints.new(_controller.cwd)
+	var log: Dictionary = await git.run(["log", "-n", str(COMMIT_MENTIONS), "--format=%h%x09%s"])
+	_git_mentions_running = false
+	if not is_inside_tree():
+		return
+	var commits: Array = []
+	if int(log.get("code", 1)) == 0:
+		for line: String in str(log.output).split("\n", false):
+			commits.append({"sha": line.get_slice("\t", 0), "subject": line.get_slice("\t", 1)})
+	_git_mentions = {"repo": int(log.get("code", 1)) == 0, "commits": commits}
+
+
+## @changes, los últimos @commit: y los terminales de la sesión, para el menú de @.
+func _git_mention_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	if _git_mentions.get("repo", false):
+		options.append({"label": "@changes · " + I18n.t("the uncommitted changes of the project"), "insert": "changes"})
+		for commit: Dictionary in _git_mentions.get("commits", []):
+			options.append({"label": "@commit:%s · %s" % [commit.sha, str(commit.subject).left(60)], "insert": "commit:" + str(commit.sha)})
+	for terminal_id: String in _model.terminal_ids():
+		options.append({"label": "@terminal:%s · %s" % [terminal_id, I18n.t("the output of the agent's terminal")], "insert": "terminal:" + terminal_id})
+	return options
+
+
+## El texto de @changes, @commit:<sha> o @terminal:<id> (m11-99), recortado.
+func _git_or_terminal_context(kind: String, arg: String) -> String:
+	if kind == "terminal":
+		var info := _model.terminal_info(arg)
+		if info.is_empty():
+			return "(this session has no terminal %s)" % arg
+		var output := str(info.get("output", ""))
+		if output.length() > TERMINAL_MENTION_MAX_CHARS:
+			output = "[…earlier output cut]\n" + output.right(TERMINAL_MENTION_MAX_CHARS)
+		var code: Variant = info.get("exit_code")
+		return output + ("\n[exit code %s]" % str(code) if code != null else "\n[still running]")
+	var git := GitCheckpoints.new(_controller.cwd)
+	var result: Dictionary
+	if kind == "commit":
+		# `arg` solo puede ser hexadecimal (special_mentions_in): no llega como opción de git.
+		result = await git.run(["show", "--stat", "--patch", "--format=commit %H%nAuthor: %an%nDate: %ad%n%n%B", arg], false)
+	else:
+		result = await git.run(["diff", "HEAD", "--stat", "--patch"], false)
+		var untracked: Dictionary = await git.run(["ls-files", "--others", "--exclude-standard"])
+		if int(untracked.get("code", 1)) == 0 and not str(untracked.output).is_empty():
+			result.output = str(result.get("output", "")) + "\nUntracked files (content not included):\n" + str(untracked.output)
+	if int(result.get("code", 1)) != 0:
+		return "(git failed: %s)" % str(result.get("output", "")).strip_edges().left(300)
+	var text := str(result.get("output", ""))
+	if text.length() > GIT_MENTION_MAX_CHARS:
+		text = text.left(GIT_MENTION_MAX_CHARS) + "\n[…cut at %d characters: ask for specific files if you need more]" % GIT_MENTION_MAX_CHARS
+	return text if not text.strip_edges().is_empty() else "(no changes)"
 
 
 ## Las otras sesiones del historial del proyecto para el menú de @ (m11-29): `@session:<id corto>`.

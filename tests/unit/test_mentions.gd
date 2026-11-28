@@ -45,3 +45,43 @@ func test_run_for_user() -> void:
 	registry.authorizer = func(_group: String, _title: String, _description: String) -> bool: return false
 	assert_eq(await registry.run_for_user("probe", {}), "3 errors", "sin pedir permiso")
 	assert_eq(await registry.run_for_user("missing", {}), "", "una tool que no existe")
+
+
+## m11-99: @changes, @commit:<sha> y @terminal:<id>.
+func test_git_and_terminal_mentions() -> void:
+	var found := AgentDock.special_mentions_in("see @changes, @commit:3f2a91b and @terminal:term-1; not @commit:--exec or @commit:xyz")
+	assert_eq(found.map(func(m: Dictionary) -> String: return "%s|%s" % [m.kind, m.arg]), ["changes|", "commit|3f2a91b", "terminal|term-1"], "solo un sha hexadecimal llega a git")
+	if OS.execute("git", ["--version"]) != 0:
+		return
+	const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+	const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+	const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+	var root := ProjectSettings.globalize_path("user://unit_tests/git_mentions")
+	AddonUpdater._remove_tree(root)
+	DirAccess.make_dir_recursive_absolute(root)
+	var file := FileAccess.open(root.path_join("a.gd"), FileAccess.WRITE)
+	file.store_string("one\n")
+	file.close()
+	for args: Array in [["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "First commit"]]:
+		OS.execute("git", PackedStringArray(["-C", root]) + PackedStringArray(args))
+	file = FileAccess.open(root.path_join("a.gd"), FileAccess.WRITE)
+	file.store_string("two\n")
+	file.close()
+	var dock := AgentDock.new()
+	var model := SessionModel.new()
+	var controller := SessionController.new()
+	controller.cwd = root
+	dock.set(&"_model", model)
+	dock.set(&"_controller", controller)
+	var changes: String = await dock.call(&"_git_or_terminal_context", "changes", "")
+	assert_true(changes.contains("-one") and changes.contains("+two"), "@changes trae el diff sin commitear: " + changes.left(200))
+	var output := []
+	OS.execute("git", ["-C", root, "rev-parse", "--short", "HEAD"], output)
+	var commit: String = await dock.call(&"_git_or_terminal_context", "commit", str(output[0]).strip_edges())
+	assert_true(commit.contains("First commit") and commit.contains("+one"), "@commit trae mensaje y diff: " + commit.left(200))
+	model.set_terminal_output("t1", "built ok", 0)
+	assert_eq(model.terminal_ids(), PackedStringArray(["t1"]), "los terminales de la sesión")
+	var terminal: String = await dock.call(&"_git_or_terminal_context", "terminal", "t1")
+	assert_true(terminal.contains("built ok") and terminal.contains("exit code 0"), "@terminal trae la salida: " + terminal)
+	dock.free()
+	AddonUpdater._remove_tree(root)
