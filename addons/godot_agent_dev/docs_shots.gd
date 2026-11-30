@@ -16,6 +16,7 @@ const PLAN_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/plan_approva
 ## Modos del proyecto de la captura (m16-20), en la carpeta por defecto para que los vean el dock y
 ## godot.request_mode (el proyecto es una copia: tests/docs_shots.sh). Se borran al final.
 const MODES_DIR := "res://agent_modes"
+const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
 ## El script que cambia en el último turno para la captura de las marcas por turno (m16-20).
 const MARKS_SCRIPT := "res://tests/docs_demo/spawner.gd"
 const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
@@ -183,8 +184,8 @@ func run(tree: SceneTree, dir: String, hide_bottom_panel: Callable) -> PackedStr
 	for node: Node in EditorInterface.get_base_control().get_children():
 		if node is ConfirmationDialog and node.has_method(&"matrix_overrides"):
 			var nav: ItemList = node.get(&"_nav")
-			nav.select(1)
-			nav.item_selected.emit(1)
+			nav.select(SettingsDialog.SettingsSection.PERMISSIONS)
+			nav.item_selected.emit(SettingsDialog.SettingsSection.PERMISSIONS)
 			await _frames(10)
 			_save((node as Window).get_texture().get_image(), dir.path_join("settings.png"))
 			(node as Window).hide()

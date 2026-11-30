@@ -15,6 +15,7 @@ const ProjectConfig := preload("res://addons/godot_agent/config/project_config.g
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const PERMISSION_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/permission_view.gd"
 const AUTO_RULES_SCRIPT := "res://addons/godot_agent/ui/settings/auto_rules_page.gd"
+const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
 const TURN_TIMEOUT_S := 40.0
 const CARD_RULE := "npm test *"
 
@@ -167,8 +168,9 @@ func _check_settings(shot_prefix: String) -> void:
 		failures.append("el botón de Settings no abrió el diálogo")
 		return
 	var nav: ItemList = dialog.get(&"_nav")
-	nav.select(1)
-	nav.item_selected.emit(1)
+	# Por nombre y no por posición: con las secciones nuevas la 1 pasó a ser Agentes y la página quedaba oculta.
+	nav.select(SettingsDialog.SettingsSection.PERMISSIONS)
+	nav.item_selected.emit(SettingsDialog.SettingsSection.PERMISSIONS)
 	await _tree.create_timer(0.3).timeout
 	var matrix: Dictionary = dialog.get(&"_matrix")
 	if not (matrix.get("shell", {}) as Dictionary).has(SessionModel.HarnessMode.AUTO):
