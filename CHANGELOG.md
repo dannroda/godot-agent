@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Fixed
+
+- In a narrow dock, a new session no longer makes the bottom row of the composer wider than the dock (cutting off **Send**): the empty context meter kept the width of «100 %» without being counted.
+
 ## [0.4.1] - 2026-11-28
 
 ### Added

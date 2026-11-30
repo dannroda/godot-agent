@@ -371,6 +371,12 @@ func test_add_menu_and_meter() -> void:
 		widths.append((composer.get(&"_meter") as Label).get_combined_minimum_size().x)
 	assert_eq(widths[0], widths[2], "«1 %» pide lo mismo que «100 %»: " + str(widths))
 	assert_eq(widths[1], widths[2], "y «10 %» también")
+	# Sesión nueva, sin contexto: el medidor vacío no guarda el ancho de «100 %» y la fila mide lo que ocupa.
+	composer.call(&"set_usage", 0, 0)
+	await tree.process_frame
+	assert_eq((composer.get(&"_meter") as Label).custom_minimum_size.x, 0.0, "vacío, sin ancho reservado")
+	var row: Control = composer.get(&"_row")
+	assert_eq(composer.call(&"_row_width", 0), row.get_combined_minimum_size().x, "la medida de la fila es la real")
 	composer.call(&"set_screenshot_available", false)
 	assert_true(menu.get_popup().is_item_disabled(1), "sin imágenes, la imagen apagada")
 	composer.free()

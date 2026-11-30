@@ -585,6 +585,8 @@ func set_screenshot_available(available: bool) -> void:
 func set_usage(used: int, total: int) -> void:
 	_queue_fit()
 	if total <= 0:
+		# Sin el ancho reservado: vacío y con los 61 px de «100 %», la fila creía que entraba y ensanchaba el dock.
+		_meter.custom_minimum_size.x = 0.0
 		_meter.text = ""
 		return
 	var ratio := float(used) / float(total)
@@ -1302,8 +1304,6 @@ func _row_width(level: int) -> float:
 		if control == _plan_button and not _plan_available:
 			continue
 		if control == null or control == _mode_strip or control in hidden or (not control.visible and not control in compactable and control != _plan_button):
-			continue
-		if control == _meter and _meter.text.is_empty():
 			continue
 		if control == _send_button:
 			width += _send_width(level >= 2)
