@@ -9,6 +9,7 @@ An editor addon for Godot 4 (GDScript and C# projects) that connects a coding ag
 - read scenes and scripts, the selection and the errors, and get a ranked map of the files related to what it's working on;
 - edit nodes and properties, each change one undo step;
 - run the game with simulated input, by time or by physics frame so a test plays the same every time, on a simulated device (a phone, a Steam Deck, another locale) or as several instances at once for multiplayer, and look at captured frames, also from another camera or angle (click one in the chat to see it full size);
+- import 3D models (`.glb`, or `.gltf` with its files, such as a Blender export) after checking them, look at them in a 3D card in the chat you can orbit and zoom, and place them in the scene;
 - bake navigation, lightmaps and occluders, and export with the project's own presets in a separate headless Godot;
 - check its own work: each tool result brings the editor errors that appeared since the last call, validators check physics and TileMaps, and a **Playtest** answers passed, failed or could not test, with evidence the harness checks against what the agent really did (and a video if you want). A playtest that passes leaves a regression you can rerun without the agent (several times each, to catch flaky ones), with invariants checked on every frame and performance budgets; **Measure regressions** tells you how many small bugs they would catch, and a generated GitHub Actions workflow runs them on every push. In-game detectors catch NaN transforms, bodies out of the world, long falls, long frames and a HUD past its maximum, and the agent can use the game's menus, play turn by turn or run a script inside the game to react in the same frame;
 - find the hottest GDScript functions of a run (calls, times, and whether they're typed) to pick what to optimize and measure the change. Godot doesn't give this data to plugins, so it's read through an internal editor API that a future Godot version may change (the tool then says so). The profiler also slows every call, so the times are for comparing functions with each other. For a game that is slow because of rendering or physics, or that leaks nodes, it measures frame time, draw calls, physics and orphan nodes instead;
@@ -20,9 +21,13 @@ An editor addon for Godot 4 (GDScript and C# projects) that connects a coding ag
 - use the MCP servers of other programs (Blender, a database…), set up in Settings with their own permissions;
 - find, install and enable Godot addons from the [Asset Store](https://store.godotengine.org) (the agent can suggest them too);
 - manage Claude Code's plugins, marketplaces, MCP servers and skills from the **Extensions** window, with Godot skills one click away, and share a skill with every agent (Google Antigravity, Codex…) in one click;
-- work in several sessions at once, one per dock tab, each with its own agent and account: for example Claude Code with your personal account in one tab and your work account in another, or Google Antigravity next to Claude Code. Sessions don't step on each other: a file one is editing in its turn is off limits to the rest, and the game runs for one at a time. When a plugin or a setting needs an editor restart, the agent can ask for one with a reason you see first, and the tabs come back with their sessions.
+- start from a GitHub issue: a new tab works on it in a separate copy of the project, and when you close it you can push, open a pull request and have the agent keep fixing it (failing checks, conflicts, review comments) until it can be merged. It never merges;
+- try variants in parallel ("three versions of the jump"): each one works in its own tab and copy of the project, and the project's saved regressions judge them;
+- review a turn's changes one at a time with **Keep** and **Reject**, or comment on any line and send the comments to the agent; mention `@changes`, `@commit:<sha>` or `@terminal:<id>` to give it the uncommitted diff, a commit or a terminal's output;
+- work in several sessions at once, one per dock tab, each with its own agent and account: for example Claude Code with your personal account in one tab and your work account in another, or Google Antigravity next to Claude Code. Sessions don't step on each other: a file one is editing in its turn is off limits to the rest, and the game runs for one at a time. When a plugin or a setting needs an editor restart, the agent can ask for one with a reason you see first, and the tabs come back with their sessions. A colored dot on each tab says which one is waiting for you, working or finished, each turn's changes tell apart what another session wrote meanwhile, and the header shows what the session costs when the agent reports it;
+- open the same sessions in a separate window outside the editor (experimental, **⋯ → Open in a separate window**), with a sidebar of sessions, their agent, account, mode and state, and what each account changed and cost.
 
-It has five modes: **Ask**, **Review**, **Build**, **Auto** (Build that runs the shell commands your rules allow without asking) and **One-shot**, plus the [project modes](docs/wiki/en/Modes-and-permissions.md#project-modes) a project defines. One-shot pursues a whole goal ("a 2-player Pong with score") with a plan, budgets, git checkpoints and playtests.
+It has five modes: **Ask**, **Review**, **Build**, **Auto** (Build that runs the shell commands your rules allow without asking) and **One-shot**, plus **Plan** to get a plan to approve before building. Plan, Build and Auto are buttons in the composer; the rest are under **More ▾**, plus the [project modes](docs/wiki/en/Modes-and-permissions.md#project-modes) a project defines. One-shot pursues a whole goal ("a 2-player Pong with score") with a plan, budgets, git checkpoints and playtests.
 
 - 100 % statically typed GDScript: no GDExtension, no dependencies.
 - Editor-only: nothing from the addon ends up in an exported game.
@@ -48,7 +53,7 @@ The [wiki](docs/wiki/en/Home.md) explains how the harness works and how to use e
 
 ## Requirements
 
-- **Godot 4.7 or newer.** Tested on 4.7.2, 4.8-beta3 and Godot .NET 4.7.2.
+- **Godot 4.7 or newer.** Tested on 4.7.2, 4.8-rc1 and Godot .NET 4.7.2. The dock supports Godot 4.7.x and 4.8.x; the separate window targets the newest stable Godot.
   Known issue on Godot 4.7.2: saving a scene with preview (Ctrl+S) can make the engine print `Condition "p_I->data != this" is true` (`list.h`); in a project without the addon it appeared on every save. In sessions where an agent was changing the project, the editor sometimes crashed right after such a save. That crash was never seen without the addon; that it comes from the same engine error is likely but not confirmed. The addon's own saves skip the preview, but Ctrl+S belongs to the editor. Godot 4.8-beta2 and 4.8-beta3 still print the error; 4.8-beta2 didn't crash in 12 runs.
 - **For C# projects**, the .NET version of Godot and the .NET SDK (`dotnet`).
 - **An ACP agent.** For Claude Code:
@@ -73,7 +78,7 @@ The addon writes nothing to `project.godot`. The one exception is a temporary pl
 
 ## Quick start
 
-Open the **Agent** dock (the session starts after **Add**, or with **Start session** once you have an agent) and pick a mode in the composer (bottom right of the dock).
+Open the **Agent** dock (the session starts after **Add**, or with **Start session** once you have an agent) and pick a mode with the buttons at the left of the composer (**Plan**, **Build**, **Auto**, and **More ▾** for the rest).
 
 ### Ask and Build
 
@@ -105,7 +110,7 @@ Each action that changes something asks first, in a card in the chat: allow it o
 
 A project mode is a `.json` file in `res://agent_modes/` that names a way of working ("Level design", "Shaders", "Tests only") on top of a fixed mode, and can only take permissions away: which files the agent may write, and the shell. It shows in the composer's mode selector under **Project modes**. The agent can also propose a switch with `godot.request_mode`; you decide with a card that warns when the target can do more without asking. See [Project modes](docs/wiki/en/Modes-and-permissions.md#project-modes).
 
-<img src="docs/images/en/modes.png" alt="The composer's mode selector open: Ask, Review, Build, Auto and One-shot, then under Project modes Level design (Build), Shaders (Build) and Tests only (Auto), with Level design picked" width="360"> <img src="docs/images/en/mode-request.png" alt="The agent asks to switch from Ask to Level design (Build): the card says what the mode edits, warns with More permissions that it can edit files, quotes the agent's reason and offers Switch to Level design (Build) and Stay in Ask" width="360">
+<img src="docs/images/en/modes.png" alt="The composer's mode buttons Plan, Build and Auto, with More ▾ open: Ask, Review and One-shot, then under Project modes Level design (Build), Shaders (Build) and Tests only (Auto), with Level design picked" width="360"> <img src="docs/images/en/mode-request.png" alt="The agent asks to switch from Ask to Level design (Build): the card says what the mode edits, warns with More permissions that it can edit files, quotes the agent's reason and offers Switch to Level design (Build) and Stay in Ask" width="360">
 
 ### Review
 
@@ -134,7 +139,7 @@ The interface text is written in English in the code, wrapped in `I18n.t("…")`
 
 ### CI and releases
 
-- **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request, the unit tests, the ACP check, the One-shot check, the saved playtest regressions (from the command line) and the plugin enable/disable cycle run headless on Godot 4.7.2 and 4.8-beta3. On the same versions, an editor under Xvfb runs the game checks (`--godot-agent-run-test`), Review (`--godot-agent-review-test`), the notice for an error in a game you run by hand (`--godot-agent-run-error-test`), the script debugger tools (`--godot-agent-debug-test`) and editor ↔ disk sync (`--godot-agent-external-test`). The C# tests run on Godot .NET 4.7.2.
+- **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request, the unit tests, the ACP check, the One-shot check, the saved playtest regressions (from the command line) and the plugin enable/disable cycle run headless on Godot 4.7.2 and 4.8-rc1. On the same versions, an editor under Xvfb runs the game checks (`--godot-agent-run-test`), Review (`--godot-agent-review-test`), the notice for an error in a game you run by hand (`--godot-agent-run-error-test`), the script debugger tools (`--godot-agent-debug-test`) and editor ↔ disk sync (`--godot-agent-external-test`). The C# tests run on Godot .NET 4.7.2.
 - **Release** (`.github/workflows/release.yml`): run it by hand from **Actions → Release → Run workflow**, choosing `patch`, `minor`, `major` or an exact `X.Y.Z`. It runs the CI, bumps `version` in `addons/godot_agent/plugin.cfg`, commits "Release vX.Y.Z" to `main` with the tag `vX.Y.Z`, moves the **Unreleased** section of [`CHANGELOG.md`](CHANGELOG.md) under the new version, and publishes a GitHub release with the zip of the addon and that section as notes. The changelog and the release are in English: add an entry under **Unreleased** with each change (the release fails if it's empty).
 - The version lives only in `plugin.cfg`: the ACP `clientInfo` and the MCP `serverInfo` read it from there.
 

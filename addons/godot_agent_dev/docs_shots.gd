@@ -27,6 +27,9 @@ const ONESHOT_REPO := "user://docs_oneshot"
 const DOCK_WIDTH := 480
 ## Dock angosto para la captura extra del veredicto (m12-42), si la pide `playtest_narrow_path`.
 const NARROW_DOCK_WIDTH := 320
+## modes.png: con 480 px el composer compacta y muestra el desplegable; acá se quieren los botones y «Más ▾»
+## (en español, con «Diseño de niveles (Construir) ▾», 640 no alcanza).
+const MODES_DOCK_WIDTH := 780
 const TURN_TIMEOUT_S := 30.0
 ## Prompts por idioma (GODOT_AGENT_LANGUAGE); los escenarios en español terminan en _es.
 const PROMPTS := {
@@ -309,6 +312,7 @@ func _remove_modes() -> void:
 ## El menú es una ventana aparte: se pega encima del dock donde se ve.
 func _modes_shot(dir: String) -> void:
 	_write_modes()
+	await _widen_dock(MODES_DOCK_WIDTH)
 	if not bool(_dock.call(&"choose_project_mode", "Diseño de niveles" if _language == "es" else "Level design")):
 		failures.append("modes: no se pudo elegir Level design")
 		return
@@ -319,10 +323,19 @@ func _modes_shot(dir: String) -> void:
 		failures.append("modes: el selector muestra «%s», no «%s»" % [button.get_item_text(button.selected), label])
 	_hide_bottom_panel.call()
 	await _frames(10)
-	# El menú es una ventana aparte. Sin gestor de ventanas (Xvfb) se cierra en el cuadro siguiente al
-	# no recibir el foco: si pasa, se vuelve a mostrar sin la marca de popup. Su imagen se pega encima.
-	button.show_popup()
-	var popup := button.get_popup()
+	# Con lugar, Plan/Build/Auto son botones y el resto está en «Más ▾»: se abre ese menú; si no, el desplegable.
+	var more: MenuButton = composer.get(&"_mode_more")
+	var strip: Control = composer.get(&"_mode_strip")
+	if not strip.visible:
+		failures.append("modes: con %d px el composer sigue con el desplegable" % MODES_DOCK_WIDTH)
+	var opener: Button = more if strip.visible else button
+	if strip.visible and not more.text.begins_with(label):
+		failures.append("modes: «Más» muestra «%s», no «%s ▾»" % [more.text, label])
+	var popup: PopupMenu = more.get_popup() if strip.visible else button.get_popup()
+	if strip.visible:
+		more.show_popup()
+	else:
+		button.show_popup()
 	await _tree.process_frame
 	if not popup.visible:
 		var at := popup.position
@@ -340,14 +353,20 @@ func _modes_shot(dir: String) -> void:
 		menu.convert(image.get_format())
 		# Donde lo abre Godot: arriba del botón, alineado a su izquierda (sin gestor de ventanas, la
 		# posición de la ventana no es confiable).
-		var button_rect := Rect2i(button.get_global_rect())
+		var button_rect := Rect2i(opener.get_global_rect())
 		var at := Vector2i(button_rect.position.x, button_rect.position.y - menu.get_height()) - dock_rect.position
 		at.x = clampi(at.x, 0, image.get_width() - menu.get_width())
 		image.blit_rect(menu, Rect2i(Vector2i.ZERO, menu.get_size()), at)
 	_save(image, dir.path_join("modes.png"))
 	popup.hide()
 	popup.set_flag(Window.FLAG_POPUP, true)
-	await _frames(5)
+	await _widen_dock()
+	# El composer no vuelve a compactar enseguida de haberse ensanchado (FIT_SETTLE_MS, contra el vaivén):
+	# se espera su reintento para que las capturas siguientes no salgan con la fila ancha.
+	await _tree.create_timer(0.5).timeout
+	await _frames(10)
+	if strip.visible:
+		failures.append("modes: de vuelta en %d px, el composer quedó con los botones" % DOCK_WIDTH)
 
 
 ## godot.request_mode (m11-68) desde Preguntar a «Level design»: la tarjeta con el aviso de más permisos.
