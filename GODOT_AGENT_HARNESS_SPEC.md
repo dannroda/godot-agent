@@ -36,7 +36,8 @@ No hay daemon, ni server en Python, ni binarios nativos. El único proceso exter
 - **Solo GDScript.** Sin GDExtension, sin Rust, sin C#, sin Python.
   - Runtime externo permitido: el proceso del agente y lo que ese agente ya necesite (por ejemplo Node para el adapter de Claude).
   - Las herramientas de test también son GDScript (ver sección 13).
-- **Versión de Godot**: el desarrollo es en 4.8 beta.
+- **Versión de Godot**: el dock soporta 4.7.x y 4.8.x; CI prueba 4.7.2-stable y 4.8-rc1. La ventana aparte (standalone) usa siempre la estable más reciente.
+  - Cuando salga 4.8-stable se define el ciclo: desarrollo sobre la estable y tests contra la dev más nueva para asegurar compatibilidad.
   - Mínimo soportado: 4.7 (antes 4.6 y antes 4.4; docs/decisions.md D59, que reemplaza a D34).
   - Verificá la firma real de `OS.execute_with_pipe` en la versión mínima. Si algo requiere una versión mayor, documentalo.
 - **Tipado estático** en todo el código (`var x: int`, retornos tipados, `class_name` donde la skill lo indique).
