@@ -198,6 +198,16 @@ jobs:
       - name: Check docs/wiki links
         run: python3 .github/scripts/wiki.py --check
 
+  # CONSTRAINTS.md: lo que ya estaba mal vive en .github/health_baseline.json y no puede crecer.
+  health:
+    name: Code health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check CONSTRAINTS.md rules
+        run: python3 .github/scripts/health.py --check
+
   # C# (m14-07): validate_scripts compila con dotnet build; el test compila un proyecto de verdad.
   csharp:
     name: C# (Godot .NET 4.7.2)
