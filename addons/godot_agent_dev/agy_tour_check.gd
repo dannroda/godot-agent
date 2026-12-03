@@ -1,6 +1,6 @@
 @tool
 extends "plan_check.gd"
-## m18-02: recorrido de una sesión con Antigravity (antigravity-acp del registro de ACP; gasta tokens,
+## m18-02: recorrido de una sesión con Antigravity (`agy acp`, el ACP de su CLI; gasta tokens,
 ## pedidos chicos sobre tests/docs_demo). Imprime lo que pasa en cada paso con [agy-tour] para anotar
 ## en la tarea qué anda, qué no y qué difiere de Claude Code. Con AGY_TOUR_WRAP=<script> el agente
 ## corre envuelto (python3 <script> <log> <comando>): así se registra el tráfico ACP y el MCP.
@@ -16,17 +16,17 @@ func run_tour(tree: SceneTree, dock: Control) -> PackedStringArray:
 	_controller = dock.get(&"_controller")
 	var command := _antigravity_command()
 	if command.is_empty():
-		return PackedStringArray(["antigravity-acp no está instalado (registro de ACP)"])
+		return PackedStringArray(["agy no está instalado (el CLI de Antigravity)"])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TOUR_TARGET.get_base_dir()))
 	var file := FileAccess.open(TOUR_TARGET, FileAccess.WRITE)
 	file.store_string(FileAccess.get_file_as_string("res://tests/docs_demo/player.gd"))
 	file.close()
-	var args: Array = []
+	var args: Array = ["acp"]
 	var wrap := OS.get_environment("AGY_TOUR_WRAP")
 	if not wrap.is_empty():
-		args = [wrap, OS.get_environment("AGY_TOUR_LOG"), command]
+		args = [wrap, OS.get_environment("AGY_TOUR_LOG"), command, "acp"]
 		command = "python3"
-	var profile := AgentProfile.from_dict({"id": "antigravity-acp", "display_name": "Google Antigravity", "command": command, "args": args})
+	var profile := AgentProfile.from_dict(AgentProfile.ANTIGRAVITY.merged({"command": command, "args": args}, true))
 	_model.connect(&"permission_requested", func(r: Object) -> void:
 		print("[agy-tour] tarjeta: %s · grupo %s · opciones %s" % [r.get(&"title"), r.get(&"group"), (r.get(&"options") as Array).map(func(o: Dictionary) -> String: return str(o.get("kind", "")) + ":" + str(o.get("optionId", "")))]))
 	_model.connect(&"agent_modes_changed", func(current: String, _modes: Array) -> void: print("[agy-tour] modo del agente → %s" % current))

@@ -120,6 +120,25 @@ static func approved_prompt(plan_path: String) -> String:
 		+ "If something in the plan turns out to be wrong, tell me before changing course.") % saved
 
 
+## El plan que el agente dejó en `text`: su último bloque ```plan o, si no, el archivo de plan que enlaza.
+static func presented_plan(text: String) -> String:
+	var plan := plan_block(text)
+	return plan if not plan.is_empty() else linked_plan(text)
+
+
+## Antigravity (`agy acp`) en su modo plan escribe el plan en un archivo y lo enlaza en vez de un bloque:
+## «[implementation_plan.md](file:///…/brain/<sesión>/implementation_plan.md)». El texto de ese archivo
+## (un link `file://` a un `…plan.md`), o "" si no hay link o no se lee.
+static func linked_plan(text: String) -> String:
+	var found := RegEx.create_from_string("\\(file://(/[^)\\s]*plan\\.md)\\)").search(text)
+	if found == null:
+		return ""
+	var path := found.get_string(1).uri_decode()
+	if RegEx.create_from_string("^/[A-Za-z]:/").search(path):
+		path = path.substr(1)  # file:///C:/… en Windows
+	return FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+
+
 ## El plan del último bloque ```plan de `text` ("" si no hay). Un bloque sin cerrar no cuenta: el
 ## agente pudo cortarse a mitad del plan.
 static func plan_block(text: String) -> String:

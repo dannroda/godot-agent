@@ -153,6 +153,17 @@ static func parse(data: Dictionary, platform: String) -> Array[Dictionary]:
 	return result
 
 
+## El perfil guardado (`profile`, Dictionary de AgentProfile) usa otra versión que la del registro:
+## un binario bajado de otra carpeta `<id>/<versión>/`, o npx/uvx con otro paquete. Un perfil hecho a
+## mano con el mismo id (otro comando) no cuenta.
+static func is_outdated(agent: Dictionary, profile: Dictionary, root: String) -> bool:
+	var command := str(profile.get("command", ""))
+	if agent.kind == KIND_BINARY:
+		var current: String = profile_for(agent, root.path_join(agent.id).path_join(agent.version)).command
+		return command.replace("\\", "/").contains("/godot_agent/agents/%s/" % agent.id) and command != current
+	return command == agent.kind and not Array(profile.get("args", [])).has(agent.package)
+
+
 ## El perfil (Dictionary de AgentProfile) de un agente; `install_dir` es donde quedó su binario.
 static func profile_for(agent: Dictionary, install_dir: String) -> Dictionary:
 	var command := ""
@@ -235,6 +246,9 @@ func _fetch(url: String, download_file: String = "") -> Dictionary:
 	# timeout es el del pedido entero: un binario de ~900 MB no entra en TIMEOUT_S.
 	http.timeout = TIMEOUT_S if download_file.is_empty() else 0.0
 	http.download_file = download_file
+	# Sin hilo lee un pedazo por frame: con el editor sin foco (10 fps) eran ~640 KB/s.
+	http.use_threads = true
+	http.download_chunk_size = 1 << 20
 	add_child(http)
 	if not download_file.is_empty():
 		_download = http

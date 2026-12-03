@@ -9,12 +9,16 @@ signal done
 
 const AcpClient := preload("../acp/acp_client.gd")
 const AgentLog := preload("../core/agent_log.gd")
+const TurnChecks := preload("../core/turn_checks.gd")
+const CommandResolver := preload("../transport/command_resolver.gd")
+const EditorBinary := preload("../transport/editor_binary.gd")
 
 const TIMEOUT_S := 20
 ## Lo que manda el agente mientras corre el comando y no va al chat.
 const SWALLOWED_UPDATES: PackedStringArray = ["agent_message_chunk", "agent_thought_chunk", "user_message_chunk"]
 
 var running: bool = false
+var _process_running: bool = false
 var _client: AcpClient
 var _agent_log: AgentLog
 var _request_id: int = 0
@@ -51,6 +55,22 @@ func run(command: String, session_id: String, alive: Callable) -> Variant:
 			_agent_log.add(AgentLog.CH_QUOTA, "%s failed: %s" % [command, result.error_message()])
 		return null
 	return _text
+
+
+## La cuota por un programa aparte (`how` = `{program, args}`, `agy usage --json`): no pasa por la
+## sesión, así que no frena los prompts; corre con el entorno del agente de `profile` (su cuenta).
+## Devuelve su salida (String), o null si falló o ya corre otro.
+func run_process(how: Dictionary, profile: RefCounted) -> Variant:
+	if _process_running:
+		return null
+	_process_running = true
+	var env := EditorBinary.child_env(profile.call(&"resolved_env"), CommandResolver.child_path_for(CommandResolver.resolve(str(how.program))))
+	var result: Dictionary = await TurnChecks.run_process(how, TIMEOUT_S, env)
+	_process_running = false
+	if int(result.code) != 0:
+		_agent_log.add(AgentLog.CH_QUOTA, "%s %s failed: %s" % [how.program, " ".join(how.args), result.output])
+		return null
+	return result.output
 
 
 ## true si el update es parte de la respuesta al comando: se guarda y no va al chat.

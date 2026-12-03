@@ -84,6 +84,11 @@ func test_kind_mapping() -> void:
 	var agy_godot := {"title": "godot_run_scene", "kind": "other", "_meta": {"mcp": {"tool": "run_scene", "server": "godot"}, "is_mcp_tool_call": true}}
 	assert_true(PermissionPolicy.is_godot_mcp_tool(agy_godot), "Antigravity: una tool del addon")
 	assert_eq(PermissionPolicy.mcp_server_of(agy_godot), "", "el addon no es un server de terceros")
+	# `agy acp`: sin _meta, `name` mcp_godot_<tool>; cuenta solo si la tool es del addon.
+	PermissionPolicy.godot_tool_names["validate_scripts"] = true
+	assert_true(PermissionPolicy.is_godot_mcp_tool({"name": "mcp_godot_validate_scripts", "title": "Run mcp_godot_validate_scripts", "kind": "other"}), "agy acp: tool del addon")
+	assert_true(PermissionPolicy.is_godot_mcp_tool({"title": "Run mcp_godot_validate_scripts", "kind": "other"}), "agy acp: por el título si no trae name")
+	assert_false(PermissionPolicy.is_godot_mcp_tool({"name": "mcp_godot_docs_search", "title": "Run mcp_godot_docs_search", "kind": "other"}), "agy acp: un server de terceros godot_docs no")
 	var agy_blender := {"title": "blender_get_scene", "kind": "other", "_meta": {"mcp": {"tool": "get_scene", "server": "blender"}}}
 	assert_false(PermissionPolicy.is_godot_mcp_tool(agy_blender), "Antigravity: una de terceros no es del addon")
 	assert_eq(PermissionPolicy.group_for_tool_call(agy_blender), PermissionPolicy.mcp_group("blender"), "va al grupo de su server")

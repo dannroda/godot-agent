@@ -68,6 +68,21 @@ func _frames(n: int = 2) -> void:
 		await Engine.get_main_loop().process_frame
 
 
+## Antigravity (`agy acp`) en modo plan enlaza el plan en un archivo en vez del bloque.
+func test_linked_plan_file() -> void:
+	var dir := ProjectSettings.globalize_path("user://linked plan")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var file := FileAccess.open(dir.path_join("implementation_plan.md"), FileAccess.WRITE)
+	file.store_string("# Plan: jumps\n1. Count presses\n")
+	file.close()
+	var message := "I have created the implementation plan in [implementation_plan.md](file:///%s/implementation_plan.md). Please review it." % dir.trim_prefix("/").uri_encode()
+	assert_eq(PlanApproval.linked_plan(message), "# Plan: jumps\n1. Count presses", "lee el archivo enlazado (ruta codificada: espacios y paréntesis)")
+	assert_eq(PlanApproval.linked_plan("[player.gd](file://%s/player.gd)" % dir), "", "un link que no es un plan no cuenta")
+	assert_eq(PlanApproval.linked_plan("[implementation_plan.md](file:///no/existe/implementation_plan.md)"), "", "archivo que no está: vacío")
+	DirAccess.remove_absolute(dir.path_join("implementation_plan.md"))
+	DirAccess.remove_absolute(dir)
+
+
 func test_plan_block_parsing() -> void:
 	assert_eq(PlanApproval.plan_block("Here it is.\n\n```plan\n%s```\n" % PLAN), PLAN.strip_edges(), "el contenido del bloque")
 	assert_eq(PlanApproval.plan_block("```plan\nold\n```\nthen\n```plan\nnew one\n```"), "new one", "el último bloque")

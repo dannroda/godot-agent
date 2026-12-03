@@ -2,8 +2,10 @@
 extends AcceptDialog
 ## Agentes del registro de ACP (m11-12): la lista con buscador y «Agregar», que arma el perfil
 ## (npx o uvx) o baja e instala el binario de esta plataforma. Un binario sin sha256 en el
-## registro pide un segundo clic, porque no hay cómo verificar lo que se baja.
+## registro pide un segundo clic, porque no hay cómo verificar lo que se baja. Un agente agregado
+## con otra versión que la del registro ofrece «Actualizar»: cambia el comando, no el resto del perfil.
 
+## Al actualizar, es el perfil que ya estaba con el `command` y los `args` nuevos.
 signal profile_added(profile: Dictionary)
 
 const I18n := preload("../../core/i18n.gd")
@@ -12,8 +14,8 @@ const AcpRegistry := preload("../../core/acp_registry.gd")
 const ExtensionsUi := preload("../extensions/extensions_ui.gd")
 const SuggestedAgents := preload("../../core/suggested_agents.gd")
 
-## `() -> PackedStringArray`: los ids de los perfiles que ya están en Ajustes. Lo pone Ajustes.
-var added_ids: Callable
+## `() -> Array`: los perfiles (Dictionary de AgentProfile) que ya están en Ajustes. Lo pone Ajustes.
+var added_profiles: Callable
 
 var registry: AcpRegistry
 var _agents: Array[Dictionary] = []
@@ -134,16 +136,22 @@ static func install_summary(agent: Dictionary) -> String:
 
 func _rebuild() -> void:
 	ExtensionsUi.clear(_box)
-	var added: PackedStringArray = added_ids.call() if added_ids.is_valid() else PackedStringArray()
+	var profiles := {}
+	for profile: Dictionary in added_profiles.call() if added_profiles.is_valid() else []:
+		profiles[profile.id] = profile
+	var added := PackedStringArray(profiles.keys())
 	var titles := {"added": I18n.t("Already added"), "suggested": I18n.t("Suggested"), "other": I18n.t("All agents")}
 	for group: Dictionary in grouped(filter(_agents, _query.text), added):
 		var heading := ExtensionsUi.muted(titles[group.group])
 		_box.add_child(heading)
 		for agent: Dictionary in group.agents:
-			_box.add_child(_agent_card(agent, group.group == "added"))
+			_box.add_child(_agent_card(agent, profiles.get(agent.id, {})))
 
 
-func _agent_card(agent: Dictionary, added := false) -> Control:
+## `profile`: el perfil ya agregado con el id del agente, o vacío.
+func _agent_card(agent: Dictionary, profile: Dictionary) -> Control:
+	var added := not profile.is_empty()
+	var outdated := added and AcpRegistry.is_outdated(agent, profile, registry.install_root)
 	var card := ExtensionsUi.card()
 	var column := VBoxContainer.new()
 	card.add_child(column)
@@ -159,7 +167,10 @@ func _agent_card(agent: Dictionary, added := false) -> Control:
 	# Ya en disco: «Reinstalar» borra esa versión y la vuelve a bajar (m12-13).
 	var installed := registry.is_installed(agent)
 	add.text = I18n.t("Reinstall") if installed else (I18n.t("Add again") if added else I18n.t("Add"))
-	if added and not installed:
+	if outdated:
+		add.text = I18n.t("Update to %s") % agent.version
+		add.tooltip_text = I18n.t("Your profile uses another version. Updating changes only its command: environment, account and name stay.")
+	elif added and not installed:
 		add.tooltip_text = I18n.t("It's already in your agents: adding it again replaces its profile with the registry's.")
 	var unverified: bool = agent.kind == AcpRegistry.KIND_BINARY and str(agent.binary.sha256).is_empty()
 	if unverified:
@@ -168,7 +179,7 @@ func _agent_card(agent: Dictionary, added := false) -> Control:
 		if unverified and not installed and add.text != I18n.t("Add without checksum"):
 			add.text = I18n.t("Add without checksum")
 			return
-		_add(agent, add, installed))
+		_add(agent, add, installed and not outdated, profile if outdated else {}))
 	row.add_child(add)
 	var description := description_of(agent)
 	if not description.is_empty():
@@ -183,7 +194,8 @@ func _agent_card(agent: Dictionary, added := false) -> Control:
 	return card
 
 
-func _add(agent: Dictionary, button: Button, reinstall := false) -> void:
+## `update`: el perfil agregado que se actualiza (vacío al agregar).
+func _add(agent: Dictionary, button: Button, reinstall := false, update := {}) -> void:
 	if _busy:
 		return
 	_busy = true
@@ -204,6 +216,10 @@ func _add(agent: Dictionary, button: Button, reinstall := false) -> void:
 	if not result.ok:
 		_status.text = I18n.t("Could not add %s: %s") % [agent.name, result.error]
 		return
-	_status.text = I18n.t("%s added to the agents. Save the settings to keep it.") % agent.name
-	profile_added.emit(result.profile)
+	if update.is_empty():
+		_status.text = I18n.t("%s added to the agents. Save the settings to keep it.") % agent.name
+		profile_added.emit(result.profile)
+	else:
+		_status.text = I18n.t("%s updated to %s. Save the settings to keep it.") % [agent.name, agent.version]
+		profile_added.emit(update.merged({"command": result.profile.command, "args": result.profile.args}, true))
 	_rebuild()  # pasa a «Ya agregados»

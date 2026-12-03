@@ -18,7 +18,14 @@ func test_for_profile() -> void:
 func test_for_session_trusts_agent_info() -> void:
 	var adapter := AgentAdapters.for_session("/opt/agente", PackedStringArray(), "x", {"name": "antigravity-acp"})
 	assert_eq(adapter.kind, ClaudeExtensions.AGENT_ANTIGRAVITY, "el nombre del agente gana sobre el comando")
-	assert_eq(adapter.quota_command(SessionModel.new()), "/usage", "Antigravity pide /usage")
+	var agy_model := SessionModel.new()
+	assert_eq(adapter.quota_command(agy_model), "", "agy acp no publica /usage: no se manda (le llegaría al modelo)")
+	agy_model.commands = [{"name": "usage"}]
+	assert_eq(adapter.quota_command(agy_model), "/usage", "antigravity-acp lo publica: se pide")
+	assert_eq(adapter.quota_request(agy_model, "/x/agy_acp_server.par"), {"command": "/usage"}, "publicado: en la sesión")
+	agy_model.commands = []
+	assert_eq(adapter.quota_request(agy_model, "/usr/bin/agy"), {"program": "/usr/bin/agy", "args": ["usage", "--json"]}, "agy acp: su CLI aparte")
+	assert_eq(adapter.quota_request(agy_model, "/x/agy_acp_server.par"), {}, "sin /usage ni agy: nada")
 	var codex := AgentAdapters.for_session("npx", PackedStringArray(["codex"]), "", {"name": "@agentclientprotocol/codex-acp"})
 	var model := SessionModel.new()
 	assert_eq(codex.quota_command(model), "", "Codex sin /status anunciado: nada (se lo pasaría al modelo)")

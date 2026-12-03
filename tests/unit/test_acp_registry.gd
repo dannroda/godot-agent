@@ -84,11 +84,13 @@ func test_is_registry_binary() -> void:
 ## m12-27: agregados arriba, después los sugeridos y el resto; cómo se instala cada uno.
 func test_grouped_and_install_summary() -> void:
 	var agents := AcpRegistry.parse(DATA, "linux-x86_64")
-	var groups := AcpRegistryDialog.grouped(agents, PackedStringArray(["kilo"]))
+	var with_claude := agents.duplicate()
+	with_claude.append({"id": "claude-acp", "name": "Claude Agent", "description": "", "authors": []})
+	var groups := AcpRegistryDialog.grouped(with_claude, PackedStringArray(["kilo"]))
 	assert_eq(groups.map(func(group: Dictionary) -> String: return group.group), ["added", "suggested", "other"], "en ese orden")
 	assert_eq((groups[0].agents as Array).map(func(a: Dictionary) -> String: return a.id), ["kilo"], "el agregado")
-	assert_eq((groups[1].agents as Array).map(func(a: Dictionary) -> String: return a.id), ["antigravity-acp"], "Antigravity es sugerido")
-	assert_eq(AcpRegistryDialog.grouped(agents, PackedStringArray()).size(), 2, "sin agregados, sin ese grupo")
+	assert_eq((groups[1].agents as Array).map(func(a: Dictionary) -> String: return a.id), ["claude-acp"], "Claude es sugerido; el antigravity-acp del registro no (se sugiere agy acp)")
+	assert_eq(AcpRegistryDialog.grouped(agents, PackedStringArray()).size(), 1, "sin agregados ni sugeridos, solo el resto")
 	assert_eq(AcpRegistryDialog.install_summary(agents[2]), "npx @kilocode/cli@7.8 · Node.js downloads it the first time", "npx")
 	var big := agents[1].duplicate(true)
 	big.binary.size = 912 * 1024 * 1024
@@ -96,10 +98,26 @@ func test_grouped_and_install_summary() -> void:
 	assert_eq(AcpRegistryDialog.install_summary(agents[1]), "program for this platform: the harness downloads it", "sin tamaño")
 
 
+## «Actualizar a»: el perfil agregado usa otra versión que la del registro; uno hecho a mano no cuenta.
+func test_is_outdated() -> void:
+	var agents := AcpRegistry.parse(DATA, "linux-x86_64")
+	var root := "/d/godot_agent/agents"
+	var agy := agents[1]
+	assert_true(AcpRegistry.is_outdated(agy, {"command": root + "/antigravity-acp/1.4.2/agy_acp_server.par"}, root), "binario de otra versión")
+	assert_false(AcpRegistry.is_outdated(agy, AcpRegistry.profile_for(agy, root + "/antigravity-acp/1.4.3"), root), "la misma versión")
+	assert_false(AcpRegistry.is_outdated(agy, {"command": "agy", "args": ["acp"]}, root), "hecho a mano")
+	assert_true(AcpRegistry.is_outdated(agents[2], {"command": "npx", "args": ["-y", "@kilocode/cli@7.7", "acp"]}, root), "npx con otro paquete")
+	assert_false(AcpRegistry.is_outdated(agents[2], AcpRegistry.profile_for(agents[2], ""), root), "npx al día")
+	assert_false(AcpRegistry.is_outdated(agents[0], {"command": "fast-agent"}, root), "uvx hecho a mano")
+	const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+	assert_eq(AgentProfile.from_dict(AcpRegistry.profile_for(agy, root + "/antigravity-acp/1.5.2")).registry_version(), "1.5.2", "Ajustes muestra la versión")
+	assert_eq(AgentProfile.from_dict({"command": "agy", "args": ["acp"]}).registry_version(), "", "hecho a mano: sin versión")
+
+
 ## m12-28: los sugeridos usan una descripción propia, traducible; el resto, la del registro.
 func test_description_of() -> void:
 	var agents := AcpRegistry.parse(DATA, "linux-x86_64")
-	assert_eq(AcpRegistryDialog.description_of(agents[1]), "Google's coding agent, with Gemini, Claude and GPT models in its plan.", "Antigravity: la propia")
+	assert_eq(AcpRegistryDialog.description_of({"id": "claude-acp", "name": "Claude Agent", "description": "x"}), "Anthropic's coding agent: reads and edits the project, runs commands and uses the editor tools.", "Claude: la propia")
 	var other := {"id": "kilo", "name": "Kilo", "description": "Kilo's own text"}
 	assert_eq(AcpRegistryDialog.description_of(other), "Kilo's own text", "otro: la del registro")
 

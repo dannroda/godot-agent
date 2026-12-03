@@ -823,10 +823,10 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 ## Con Antigravity la respuesta tampoco queda en el contexto del modelo (medido, m11-101); con Claude sí,
 ## por eso no se le pide (m12-55). El /status de Codex no se midió.
 func _query_agent_usage() -> void:
-	var command := adapter.quota_command(model)
-	if command.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
+	var how := adapter.quota_request(model, _profile.command if _profile else "")
+	if how.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
 		return
-	var text: Variant = await usage_query.run(command, model.session_id, func() -> bool: return _process != null)
+	var text: Variant = (await usage_query.run(how.command, model.session_id, func() -> bool: return _process != null)) if how.has("command") else (await usage_query.run_process(how, _profile))
 	if text is String:
 		adapter.read_quota(text, quota, model, _current_model_name())
 
@@ -2338,9 +2338,9 @@ func _on_session_update(params: Dictionary) -> void:
 ## respuesta sin la pregunta. Al empezar un turno así se lee del transcript lo que lo arrancó y sale
 ## en el chat antes de la respuesta (m12-61, ver OutsideInput). Si no se puede (otro agente, no se
 ## encuentra el archivo), se avisa una vez hasta el próximo prompt. Un mensaje de Remote Control sí
-## llega (user_message_chunk) y no hace falta nada.
+## llega (user_message_chunk) y no hace falta nada. Antigravity no cuenta: lee sus skills al abrir la sesión.
 func _notice_outside_turn(update: Dictionary) -> void:
-	if model.state != SessionModel.SessionState.READY or not model.parent_tool_call_id(update).is_empty():
+	if model.state != SessionModel.SessionState.READY or not model.parent_tool_call_id(update).is_empty() or adapter.kind == AgentAdapter.ClaudeExtensions.AGENT_ANTIGRAVITY:
 		return
 	var kind := str(update.get("sessionUpdate", ""))
 	var now := Time.get_ticks_msec()
@@ -2644,7 +2644,7 @@ func agent_has_plan_mode() -> bool:
 func request_plan(what: String, extra_blocks: Array = []) -> String:
 	if what.strip_edges().is_empty() or model.state != SessionModel.SessionState.READY:
 		return ""
-	var text := label_prompt(PlanApproval.request_prompt(what, agent_has_plan_mode()), HarnessPrompts.PLAN_REQUEST)
+	var text := label_prompt(PlanApproval.request_prompt(what, agent_has_plan_mode() and adapter.kind == AgentAdapter.ClaudeExtensions.AGENT_CLAUDE), HarnessPrompts.PLAN_REQUEST)  # ExitPlanMode es solo de Claude Code
 	return await send_in_mode(SessionModel.HarnessMode.PLAN, text, extra_blocks)
 
 
@@ -2659,7 +2659,7 @@ func _offer_block_plan(first_entry: int) -> void:
 		var entry: ChatEntry = entries[i]
 		if entry.kind != ChatEntry.EntryKind.AGENT:
 			continue
-		var plan := PlanApproval.plan_block(entry.text)
+		var plan := PlanApproval.presented_plan(entry.text)
 		if plan.is_empty():
 			continue
 		entry.plan_folded = true
@@ -2667,7 +2667,7 @@ func _offer_block_plan(first_entry: int) -> void:
 		_block_plan = PlanApproval.block_request(plan)
 		_block_plan.resolved.connect(_on_block_plan_resolved, CONNECT_ONE_SHOT)
 		model.add_permission(_block_plan)
-		agent_log.add(AgentLog.CH_PERM, "plan presented in a ```plan block (%d lines)" % (plan.count("\n") + 1))
+		agent_log.add(AgentLog.CH_PERM, "plan presented in a ```plan block or a linked plan file (%d lines)" % (plan.count("\n") + 1))
 		return
 	agent_log.add(AgentLog.CH_PERM, "plan turn ended without a ```plan block or an ExitPlanMode card")
 

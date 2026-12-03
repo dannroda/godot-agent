@@ -262,8 +262,9 @@ func hint_rows() -> Array[Dictionary]:
 		if not _quota.applies(window):
 			row.color = AgentTheme.MUTED
 		rows.append(row)
-	for group_name: String in _quota.groups:
-		var group: Dictionary = _quota.groups[group_name]
+	var others := _quota.other_groups()
+	for group_name: String in others:
+		var group: Dictionary = others[group_name]
 		var windows := [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY].filter(func(window: String) -> bool: return group.get(window) is Dictionary)
 		if windows.is_empty():
 			continue
@@ -280,11 +281,12 @@ static func stale_text(quota: QuotaMonitor) -> String:
 
 func _window_row(label: String, data: Dictionary) -> Dictionary:
 	var used := float(data.get("utilization", 0.0))
-	var detail := "%d %%" % roundi(used * 100.0)
+	var detail := QuotaMonitor.left_text(used)
 	var reset := _quota.reset_in(data)
 	if not reset.is_empty():
-		detail = I18n.t("%d %% · resets in %s") % [roundi(used * 100.0), reset]
-	return {"kind": "bar", "label": label, "value": used, "detail": detail, "color": color_for(used)}
+		detail = I18n.t("%s · resets in %s") % [detail, reset]
+	# La barra es lo que queda: se vacía al gastarse; el color sigue lo gastado.
+	return {"kind": "bar", "label": label, "value": 1.0 - used, "detail": detail, "color": color_for(used)}
 
 
 ## Texto del tooltip: cada ventana con su porcentaje y reinicio, el límite si lo hay, o por qué no
@@ -335,10 +337,11 @@ func _ring(center: Vector2, radius: float, width: float, window: String) -> void
 	var used := _quota.utilization(window)
 	if _quota.is_limited() and used < 0.0:
 		used = 1.0
-	if used <= 0.0:
+	if used < 0.0:
 		return
-	# Desde arriba, en sentido horario.
-	draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * clampf(used, 0.0, 1.0), 32, color_for(used), width, true)
+	# Lo que queda, desde arriba en sentido horario; sin nada libre, el anillo entero en rojo.
+	var left := 1.0 - clampf(used, 0.0, 1.0)
+	draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * (left if left > 0.0 else 1.0), 32, color_for(used), width, true)
 
 
 ## El contexto no depende de la cuota: acento, amarillo desde el 80 % y rojo desde el 95 %.

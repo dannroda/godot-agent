@@ -424,7 +424,7 @@ func _run_claude(source: String) -> void:
 		_controller.call(&"cancel")  # cortar apenas se vio, para no gastar
 
 
-## m11-58 con Antigravity (antigravity-acp del registro de ACP, sin modo plan; gasta tokens):
+## m11-58 con Antigravity (`agy acp`, que publica su modo plan; gasta tokens):
 ## Planificar con un pedido chico → el agente termina con un bloque ```plan → tarjeta → Aprobar →
 ## pasa a Construir y sale PLAN_APPROVED. Corta apenas el agente empieza a construir.
 func run_antigravity(tree: SceneTree, dock: Control, shot_prefix: String = "") -> PackedStringArray:
@@ -435,7 +435,7 @@ func run_antigravity(tree: SceneTree, dock: Control, shot_prefix: String = "") -
 	_controller = dock.get(&"_controller")
 	var command := _antigravity_command()
 	if command.is_empty():
-		return PackedStringArray(["antigravity-acp no está instalado (registro de ACP)"])
+		return PackedStringArray(["agy no está instalado (el CLI de Antigravity)"])
 	var plans_dir := ProjectSettings.globalize_path("res://").path_join(PlanStore.DIR)
 	var before := _plan_files(plans_dir)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CLAUDE_TARGET.get_base_dir()))
@@ -452,19 +452,13 @@ func run_antigravity(tree: SceneTree, dock: Control, shot_prefix: String = "") -
 	return failures
 
 
-## El servidor ACP de la versión más nueva que bajó el registro, o "".
+## El CLI de Antigravity (`agy`, que se lanza con `acp`), o "" si no está instalado.
 static func _antigravity_command() -> String:
-	var root := EditorInterface.get_editor_paths().get_data_dir().path_join("godot_agent/agents/antigravity-acp")
-	var versions := Array(DirAccess.get_directories_at(root))
-	versions.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
-	if versions.is_empty():
-		return ""
-	var command := root.path_join(versions[-1]).path_join("agy_acp_server.par")
-	return command if FileAccess.file_exists(command) else ""
+	return preload("res://addons/godot_agent/transport/command_resolver.gd").resolve("agy")
 
 
 func _run_antigravity(command: String, source: String) -> void:
-	var profile := AgentProfile.from_dict({"id": "antigravity-acp", "display_name": "Google Antigravity", "command": command, "args": []})
+	var profile := AgentProfile.from_dict(AgentProfile.ANTIGRAVITY.merged({"command": command}, true))
 	if not await _controller.call(&"start", profile):
 		failures.append("no arrancó Antigravity: %s" % _model.get(&"failure_message"))
 		return

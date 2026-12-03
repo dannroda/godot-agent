@@ -89,6 +89,7 @@ func register(tool: McpTool) -> void:
 	if not _tools.has(tool.name):
 		_order.append(tool.name)
 	_tools[tool.name] = tool
+	PermissionPolicy.godot_tool_names[tool.name] = true
 
 
 ## Registra las tools de un proveedor (objeto con `tools() -> Array`) y lo mantiene vivo.

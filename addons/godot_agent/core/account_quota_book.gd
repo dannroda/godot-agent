@@ -60,7 +60,7 @@ func is_exhausted(profile_id: String, account_dir: String, pause_at: float = 2.0
 	return bool(entry.get("limited", false)) or float(entry.get("used", -1.0)) >= pause_at
 
 
-## Texto corto para el menú: «agotada, se libera en 2 h», «62 % usado», «» si no se sabe.
+## Texto corto para el menú: «agotada, se libera en 2 h», «38 % libre», «» si no se sabe.
 func describe(profile_id: String, account_dir: String) -> String:
 	var entry := lookup(profile_id, account_dir)
 	if entry.is_empty():
@@ -73,7 +73,7 @@ func describe(profile_id: String, account_dir: String) -> String:
 	var used := float(entry.get("used", -1.0))
 	if used < 0.0:
 		return I18n.t("quota reset") if bool(entry.get("reset", false)) else ""
-	return I18n.t("%d %% used") % roundi(used * 100.0)
+	return QuotaMonitor.left_text(used)
 
 
 func _now() -> int:

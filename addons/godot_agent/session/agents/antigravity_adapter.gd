@@ -1,6 +1,6 @@
 @tool
 extends "agent_adapter.gd"
-## Google Antigravity (antigravity-acp): no manda la cuota en usage_update; su `/usage` la dice por
+## Google Antigravity: no manda la cuota en usage_update; el `/usage` de antigravity-acp la dice por
 ## grupo de modelos, sin gastar tokens (m11-13).
 
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
@@ -15,12 +15,21 @@ func _init() -> void:
 	kind = ClaudeExtensions.AGENT_ANTIGRAVITY
 
 
-func quota_command(_model: RefCounted) -> String:
-	return "/usage"
+## Solo si lo publica: `agy acp` no tiene `/usage` y le llega al modelo como un pedido más (12–50 s y
+## tokens después de cada turno); el antigravity-acp del registro sí lo tiene, local y sin tokens.
+func quota_command(model: RefCounted) -> String:
+	var commands: Array = model.get(&"commands")
+	return "/usage" if commands.any(func(command: Variant) -> bool: return command is Dictionary and command.get("name") == "usage") else ""
 
 
+## `agy acp` no tiene `/usage`, pero su CLI sí: `agy usage --json`, local y sin tokens (~3 s).
+func quota_process(command: String) -> Dictionary:
+	return {"program": command, "args": ["usage", "--json"]} if command.get_file().get_basename() == "agy" else {}
+
+
+## El texto de `/usage` (antigravity-acp) o el JSON de `agy usage --json`.
 func read_quota(text: String, quota: RefCounted, _model: RefCounted, model_name: String) -> void:
-	var groups := QuotaMonitor.parse_antigravity_usage(text)
+	var groups := QuotaMonitor.parse_antigravity_json(text) if text.begins_with("{") else QuotaMonitor.parse_antigravity_usage(text)
 	quota.call(&"observe_windows", QuotaMonitor.antigravity_windows(groups, model_name), text, groups)
 
 

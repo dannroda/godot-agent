@@ -1304,7 +1304,7 @@ func _refresh_top_bar() -> void:
 	var quota := _run.quota
 	var window := quota.utilization(QuotaMonitor.WINDOW_CURRENT)
 	if window >= 0.0:
-		_set_bar(_quota_row, "%d %%" % roundi(window * 100.0), window, _quota_color(window))
+		_set_bar(_quota_row, QuotaMonitor.left_text(window), 1.0 - window, _quota_color(window))
 		HoverTooltip.set_text(_quota_row.label as Label, quota.describe_window(QuotaMonitor.WINDOW_CURRENT))  # «resets in» corre (m12-51)
 	else:
 		_set_bar(_quota_row, "—", 0.0, _accent)

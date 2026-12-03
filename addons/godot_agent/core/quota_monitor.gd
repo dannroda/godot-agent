@@ -419,8 +419,9 @@ func describe_window(window: String) -> String:
 ## Una línea por grupo de modelos ("Gemini Models: Window 0 % · resets in 1 h · Week 14 % · resets in 4 days").
 func describe_groups() -> PackedStringArray:
 	var lines: PackedStringArray = []
-	for group_name: String in groups:
-		var group: Dictionary = groups[group_name]
+	var others := other_groups()
+	for group_name: String in others:
+		var group: Dictionary = others[group_name]
 		var parts: PackedStringArray = []
 		for window: String in [WINDOW_CURRENT, WINDOW_WEEKLY]:
 			if group.get(window) is Dictionary:
@@ -428,6 +429,18 @@ func describe_groups() -> PackedStringArray:
 		if not parts.is_empty():
 			lines.append("%s: %s" % [group_name, " · ".join(parts)])
 	return lines
+
+
+## `groups` sin el del modelo en uso: ese ya son las `windows` (Antigravity), y no se muestra dos veces.
+func other_groups() -> Dictionary:
+	var result := {}
+	for group_name: String in groups:
+		var group: Dictionary = groups[group_name]
+		var shown := group.keys().all(func(window: String) -> bool:
+			return windows.get(window) is Dictionary and windows[window].get("utilization") == group[window].get("utilization") and windows[window].get("resets_at") == group[window].get("resets_at"))
+		if not shown:
+			result[group_name] = group
+	return result
 
 
 ## «en 1 h» hasta el reinicio de una ventana ({utilization, resets_at}), o "" si no lo informa.
@@ -438,11 +451,16 @@ func reset_in(data: Dictionary) -> String:
 
 func _describe_window_data(window: String, data: Dictionary) -> String:
 	var label := window_label(window)
-	var percent := roundi(float(data.get("utilization", 0.0)) * 100.0)
+	var left := left_text(float(data.get("utilization", 0.0)))
 	var reset := int(data.get("resets_at", 0))
 	if reset > 0:
-		return I18n.t("%s %d %% · resets in %s") % [label, percent, format_duration(reset - _now())]
-	return "%s %d %%" % [label, percent]
+		return I18n.t("%s %s · resets in %s") % [label, left, format_duration(reset - _now())]
+	return "%s %s" % [label, left]
+
+
+## Lo que queda de una ventana con `used` (0–1) gastado: «72 % left». La UI muestra lo libre; el log, lo gastado.
+static func left_text(used: float) -> String:
+	return I18n.t("%d %% left") % roundi(100.0 - clampf(used, 0.0, 1.0) * 100.0)
 
 
 func matching_line(text: String) -> String:
@@ -497,6 +515,27 @@ static func parse_antigravity_usage(text: String) -> Dictionary:
 
 ## Las ventanas del grupo del modelo en uso: Argon tiene su semana aparte y comparte las 5 h con el
 ## grupo de Gemini; Claude y GPT van juntos; el resto es el grupo de Gemini.
+## `agy usage --json`: `command.data.groups[]` con `buckets[]` ({window "5h"|"weekly",
+## remaining_fraction, reset_time ISO en UTC, disabled}). Devuelve lo mismo que parse_antigravity_usage.
+static func parse_antigravity_json(text: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(text)
+	var groups: Dictionary = {}
+	if not data is Dictionary or not data.get("command") is Dictionary or not data.command.get("data") is Dictionary:
+		return groups
+	for group: Variant in data.command.data.get("groups", []):
+		if not group is Dictionary:
+			continue
+		var windows: Dictionary = {}
+		for bucket: Variant in group.get("buckets", []):
+			var window: String = {"5h": WINDOW_CURRENT, "weekly": WINDOW_WEEKLY}.get(bucket.get("window", "") if bucket is Dictionary else "", "")
+			if window.is_empty() or bucket.get("disabled", false) or not bucket.get("remaining_fraction") is float:
+				continue
+			var reset := Time.get_unix_time_from_datetime_string(str(bucket.get("reset_time", "")).trim_suffix("Z")) if not str(bucket.get("reset_time", "")).is_empty() else 0
+			windows[window] = {"utilization": 1.0 - clampf(bucket.remaining_fraction, 0.0, 1.0), "resets_at": reset}
+		groups[str(group.get("name", ""))] = windows
+	return groups
+
+
 static func antigravity_windows(groups: Dictionary, model_name: String) -> Dictionary:
 	var name := model_name.to_lower()
 	var key := "argon" if "argon" in name else ("claude" if "claude" in name or "gpt" in name else "gemini")

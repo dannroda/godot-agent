@@ -127,6 +127,10 @@ const MODE_RANKS: Dictionary = {
 var overrides: Dictionary = {}
 ## Subagentes a la vez por modo (m7-43): mode_key -> int. 0 o ausente = sin límite del harness
 ## (Claude Code tiene el suyo, 20).
+## Las tools que registró el server MCP del addon (las anota ToolRegistry.register): `agy acp` las
+## nombra `mcp_godot_<tool>` sin _meta, y solo el nombre de una tool propia las separa de las de un
+## server de terceros `godot_<algo>`, que tienen el mismo prefijo.
+static var godot_tool_names: Dictionary = {"methods": true, "run": true}
 var subagent_limits: Dictionary = {}
 var _session_grants: Dictionary = {}  # grupo -> true
 ## Decisiones que pisan la matriz mientras dura un rol (el evaluador del One-shot, D55): grupo -> decisión.
@@ -257,7 +261,13 @@ static func group_label(group: String) -> String:
 ## comando, que cualquiera escribe), así que se mira también `_meta.claudeCode.toolName`.
 static func is_godot_mcp_tool(tool_call: Dictionary) -> bool:
 	var title := str(tool_call.get("title", ""))
-	return title.begins_with("mcp__godot__") or title.begins_with("godot.") or _meta_tool_name(tool_call).begins_with("mcp__godot__") or _meta_mcp_server(tool_call) == ExternalMcpServers.RESERVED_NAME
+	return title.begins_with("mcp__godot__") or title.begins_with("godot.") or _meta_tool_name(tool_call).begins_with("mcp__godot__") or _meta_mcp_server(tool_call) == ExternalMcpServers.RESERVED_NAME or _is_agy_godot_tool(tool_call)
+
+
+## `agy acp`: `name` (o el título «Run <name>») `mcp_godot_<tool>`, con <tool> registrada por el addon.
+static func _is_agy_godot_tool(tool_call: Dictionary) -> bool:
+	var name := str(tool_call.get("name", str(tool_call.get("title", "")).trim_prefix("Run ")))
+	return name.begins_with("mcp_godot_") and godot_tool_names.has(name.trim_prefix("mcp_godot_"))
 
 
 ## `tool_call` con `_meta.claudeCode.toolName = tool_name` si es una tool MCP y no lo traía.

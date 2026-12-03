@@ -176,6 +176,13 @@ func test_notice_for_work_outside_a_turn() -> void:
 	model.set_state(SessionModel.SessionState.PROMPTING)
 	chunk.call("agent_message_chunk", "in a turn")
 	assert_eq(notices.call(), 1, "dentro de un turno pedido, sin aviso")
+	# `agy acp` lee sus skills al abrir la sesión, sin turno: no es nada de afuera.
+	controller.set(&"_outside_turn_noticed", false)
+	controller.set(&"_outside_turn_open", false)
+	model.set_state(SessionModel.SessionState.READY)
+	controller.adapter.kind = controller.adapter.ClaudeExtensions.AGENT_ANTIGRAVITY
+	controller.call(&"_on_session_update", {"sessionId": "s", "update": {"sessionUpdate": "tool_call", "toolCallId": "k1", "title": "File ../.gemini/antigravity-cli/builtin/skills/x/SKILL.md"}})
+	assert_eq(notices.call(), 1, "Antigravity: sin aviso")
 
 
 ## m12-45: una sesión en una copia aparte se nombra «Session N» (sin «(copy)», que se cortaba en un

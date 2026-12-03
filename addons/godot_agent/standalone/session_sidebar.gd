@@ -10,6 +10,7 @@ signal account_changes_requested(ids: PackedStringArray)
 
 const AgentTheme := preload("../ui/agent_theme.gd")
 const I18n := preload("../core/i18n.gd")
+const QuotaMonitor := preload("../core/quota_monitor.gd")
 const SessionTabs := preload("../ui/dock/session_tabs.gd")
 
 const WIDTH := 250
@@ -150,7 +151,7 @@ func _fill_accounts() -> void:
 			line.add_child(changes)
 		# Solo el porcentaje, como en el diseño; el texto entero queda en el tooltip de la barra.
 		var used := float(account.used)
-		var amount := _label(I18n.t("Limited") if account.limited else ("%d %%" % roundi(used * 100.0) if used >= 0.0 else "—"), 0.65)
+		var amount := _label(I18n.t("Limited") if account.limited else (QuotaMonitor.left_text(used) if used >= 0.0 else "—"), 0.65)
 		amount.clip_text = false
 		amount.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING  # cortando, no pide ancho y no se ve
 		line.add_child(amount)
@@ -161,7 +162,7 @@ func _fill_accounts() -> void:
 		bar.show_percentage = false
 		bar.custom_minimum_size.y = AgentTheme.px(4)
 		bar.max_value = 1.0
-		bar.value = 1.0 if account.limited else maxf(0.0, float(account.used))
+		bar.value = 0.0 if account.limited else 1.0 - clampf(float(account.used), 0.0, 1.0)  # lo que queda
 		var fill := _tabs.accent if account.limited or float(account.used) >= 0.8 else SessionTabs.BUSY_COLOR
 		bar.add_theme_stylebox_override(&"background", AgentTheme.panel(Color(1, 1, 1, 0.1), Color.TRANSPARENT, 2.0, 0.0))
 		bar.add_theme_stylebox_override(&"fill", AgentTheme.panel(fill, Color.TRANSPARENT, 2.0, 0.0))

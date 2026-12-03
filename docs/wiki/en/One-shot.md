@@ -126,7 +126,7 @@ The thresholds apply to the fullest window that limits the model in use. A model
 
 ### Switching accounts
 
-If you have another account, you don't have to wait for the reset. Open **Switch account** in the top bar. It lists the accounts and agents you set up in **Settings** and in the dock's agent menu, with the one in use marked and the last quota seen for each (**62 % used**, **exhausted, resets in 2 h**):
+If you have another account, you don't have to wait for the reset. Open **Switch account** in the top bar. It lists the accounts and agents you set up in **Settings** and in the dock's agent menu, with the one in use marked and the last quota seen for each (**38 % left**, **exhausted, resets in 2 h**):
 
 - **another account of the same agent**: the harness restarts the agent with that account and resumes **the same session** (`session/load`), so the agent keeps its context. For Claude Code it first copies the session to that account's folder;
 - **another agent** (under **Another agent (new session)**): it asks first, because that agent can't load this conversation. The run continues in a new session with the plan summary;

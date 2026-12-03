@@ -74,8 +74,8 @@ msgstr "%d con error"
 msgid "%s\n\nWithout checkpoints you can't go back or review the One-shot's changes."
 msgstr "%s\n\nSin checkpoints no se puede volver atrás ni revisar los cambios del One-shot."
 
-msgid "%s %d %% · resets in %s"
-msgstr "%s %d %% · reinicia en %s"
+msgid "%s %s · resets in %s"
+msgstr "%s %s · reinicia en %s"
 
 msgid "%s (click to remove it)"
 msgstr "%s (tocá para quitarlo)"
@@ -3362,12 +3362,6 @@ msgstr "Un perfil que completás a mano: comando, argumentos y entorno."
 msgid "Node.js (npx) and a Claude account or an Anthropic API key"
 msgstr "Node.js (npx) y una cuenta de Claude o una API key de Anthropic"
 
-msgid "Node.js (npx) and a ChatGPT account or an OpenAI API key"
-msgstr "Node.js (npx) y una cuenta de ChatGPT o una API key de OpenAI"
-
-msgid "A Google account; its program is downloaded from the ACP registry"
-msgstr "Una cuenta de Google; su programa se baja del registro de ACP"
-
 msgid "Click to edit"
 msgstr "Clic para editar"
 
@@ -3506,9 +3500,6 @@ msgstr "✓ agregado"
 
 msgid "Anthropic's coding agent: reads and edits the project, runs commands and uses the editor tools."
 msgstr "El agente de código de Anthropic: lee y edita el proyecto, corre comandos y usa las herramientas del editor."
-
-msgid "OpenAI's coding agent, through its ACP adapter."
-msgstr "El agente de código de OpenAI, por su adaptador de ACP."
 
 msgid "Google's coding agent, with Gemini, Claude and GPT models in its plan."
 msgstr "El agente de código de Google, con modelos Gemini, Claude y GPT en su plan."
@@ -4047,8 +4038,8 @@ msgstr "%s · anillo de afuera"
 msgid "%s · inner ring"
 msgstr "%s · anillo de adentro"
 
-msgid "%d %% · resets in %s"
-msgstr "%d %% · reinicia en %s"
+msgid "%s · resets in %s"
+msgstr "%s · reinicia en %s"
 
 msgid "Show all (1 line)"
 msgstr "Ver todo (1 línea)"
@@ -6391,9 +6382,6 @@ msgstr "agotada"
 msgid "quota reset"
 msgstr "cuota liberada"
 
-msgid "%d %% used"
-msgstr "%d %% usado"
-
 msgid "Switching to %s: a new session with the plan summary (the conversation is not carried over)"
 msgstr "Paso a %s: una sesión nueva con el resumen del plan (la conversación no pasa)"
 
@@ -7062,3 +7050,15 @@ msgstr "los cambios sin commitear del proyecto"
 
 msgid "the output of the agent's terminal"
 msgstr "la salida de la terminal del agente"
+
+msgid "Your profile uses another version. Updating changes only its command: environment, account and name stay."
+msgstr "Tu perfil usa otra versión. Actualizar cambia solo su comando: el entorno, la cuenta y el nombre quedan."
+
+msgid "%s updated to %s. Save the settings to keep it."
+msgstr "%s actualizado a %s. Guardá los ajustes para conservarlo."
+
+msgid "%d %% left"
+msgstr "%d %% libre"
+
+msgid "The Antigravity CLI (agy) and a Google account"
+msgstr "El CLI de Antigravity (agy) y una cuenta de Google"

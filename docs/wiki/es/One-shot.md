@@ -126,7 +126,7 @@ Los umbrales se aplican a la ventana más llena que limita al modelo en uso. El 
 
 ### Cambiar de cuenta
 
-Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba. Lista las cuentas y los agentes que configuraste en **Ajustes** y en el menú del agente del dock, con la que está en uso marcada y la última cuota vista de cada una (**62 % usado**, **agotada, se libera en 2 h**):
+Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba. Lista las cuentas y los agentes que configuraste en **Ajustes** y en el menú del agente del dock, con la que está en uso marcada y la última cuota vista de cada una (**38 % libre**, **agotada, se libera en 2 h**):
 
 - **otra cuenta del mismo agente**: el harness relanza el agente con esa cuenta y retoma **la misma sesión** (`session/load`), así el agente conserva su contexto. Con Claude Code, antes copia la sesión a la carpeta de esa cuenta;
 - **otro agente** (bajo **Otro agente (sesión nueva)**): pregunta antes, porque ese agente no puede cargar esta conversación. El run sigue en una sesión nueva con el resumen del plan;

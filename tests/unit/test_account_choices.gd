@@ -25,7 +25,7 @@ func test_book_records_and_describes() -> void:
 	assert_eq(book.lookup("claude-code", ""), {}, "sin datos de cuota no anota")
 	quota.observe_windows({"five_hour": {"utilization": 0.62, "resets_at": _now + 7200}}, "")
 	book.record("claude-code", "", quota)
-	assert_eq(book.describe("claude-code", ""), "62 % used", "lo usado")
+	assert_eq(book.describe("claude-code", ""), "38 % left", "lo que queda")
 	assert_false(book.is_exhausted("claude-code", ""), "no agotada")
 	assert_true(book.is_exhausted("claude-code", "", 0.6), "en el umbral de pausa cuenta como agotada (m6-21)")
 	assert_false(book.is_exhausted("claude-code", "", 0.9), "debajo del umbral, no")
@@ -34,7 +34,7 @@ func test_book_records_and_describes() -> void:
 	book.record("claude-code", "/c/trabajo", quota)
 	assert_true(book.is_exhausted("claude-code", "/c/trabajo"), "agotada, por cuenta")
 	assert_eq(book.describe("claude-code", "/c/trabajo"), "exhausted, resets in %s" % QuotaMonitor.format_duration(7200), "agotada y cuándo se libera")
-	assert_eq(book.describe("claude-code", ""), "62 % used", "la otra cuenta no cambia")
+	assert_eq(book.describe("claude-code", ""), "38 % left", "la otra cuenta no cambia")
 	_now += 7201
 	assert_false(book.is_exhausted("claude-code", "/c/trabajo"), "pasado el reinicio, ya no está agotada")
 	assert_eq(book.describe("claude-code", "/c/trabajo"), "quota reset", "y lo dice")

@@ -17,6 +17,18 @@ func quota_command(_model: RefCounted) -> String:
 	return ""
 
 
+## Cómo pedir la cuota: `{command}` (en la sesión), `{program, args}` (aparte) o {} si no hay cómo.
+func quota_request(model: RefCounted, command: String) -> Dictionary:
+	var in_session := quota_command(model)
+	return {"command": in_session} if not in_session.is_empty() else quota_process(command)
+
+
+## Un programa que da la cuota sin pasar por la sesión (`{program, args}`), o {}: se usa cuando
+## `quota_command` no da nada. `command` es el del perfil.
+func quota_process(_command: String) -> Dictionary:
+	return {}
+
+
 ## Lee la respuesta de `quota_command` y la pasa a `quota` (QuotaMonitor); puede completar la cuenta
 ## en `model` si el agente no la informó por otro lado.
 func read_quota(_text: String, _quota: RefCounted, _model: RefCounted, _model_name: String) -> void:

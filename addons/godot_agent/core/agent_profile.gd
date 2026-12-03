@@ -8,6 +8,7 @@ const SecretNames := preload("secret_names.gd")
 
 ## Claude Code por ACP, para las pruebas contra el agente real: al usuario no se le presetea ninguno.
 const CLAUDE_CODE := {"id": "claude-code", "display_name": "Claude Code", "command": "npx", "args": ["-y", "@agentclientprotocol/claude-agent-acp"]}
+const ANTIGRAVITY := {"id": "antigravity", "display_name": "Google Antigravity", "command": "agy", "args": ["acp"]}
 
 var id: String = ""
 var display_name: String = ""
@@ -110,6 +111,13 @@ func label() -> String:
 static func home_dir() -> String:
 	var home := OS.get_environment("HOME")
 	return home if not home.is_empty() else OS.get_environment("USERPROFILE")
+
+
+## La versión de un binario bajado del registro de ACP (`…/godot_agent/agents/<id>/<versión>/<cmd>`),
+## o "" para el resto: npx, uvx y los hechos a mano no la dicen en el comando.
+func registry_version() -> String:
+	var path := command.replace("\\", "/")
+	return path.get_base_dir().get_file() if path.get_base_dir().get_base_dir().get_base_dir().ends_with("/godot_agent/agents") else ""
 
 
 ## Línea de comando legible para la UI.

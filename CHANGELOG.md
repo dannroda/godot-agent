@@ -4,8 +4,19 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **Update agents from the ACP registry.** When the registry has a newer version of an agent you added, its card offers **Update to …**: it changes only the profile's command and keeps its environment, account and name. Settings → Agents shows the installed version of a downloaded agent next to its name.
+
+### Changed
+
+- **Supported agents: Claude Code and Google Antigravity.** The dock suggests these two, the ones tested with each release. Google Antigravity now runs through its CLI (`agy acp`), which brings the orchestrator models and plan mode and needs no 900 MB download; its quota comes from `agy usage`, without spending tokens. Codex is no longer suggested; it and any other agent can still be added from the ACP registry, unverified.
+- **The quota shows what's left.** Rings, bars and texts say how much of each window remains («72 % left») and empty as you use it; with no quota left, the ring turns fully red. With Google Antigravity, the popup no longer repeats the model group already shown in the rings.
+
 ### Fixed
 
+- Downloading an agent from the ACP registry no longer takes minutes when the editor isn't focused (it read one chunk per frame).
+- With Google Antigravity through `agy acp`: the plan in Plan mode becomes the plan card, the addon's `godot.*` tools no longer ask for permission as "Other", and no notice claims the agent is answering something from outside the chat when the session opens.
 - In a narrow dock, a new session no longer makes the bottom row of the composer wider than the dock (cutting off **Send**): the empty context meter kept the width of «100 %» without being counted.
 
 ## [0.4.1] - 2026-11-28

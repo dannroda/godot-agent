@@ -419,9 +419,10 @@ func open_registry(query: String = "") -> void:
 	if _registry_dialog == null:
 		_registry_dialog = AcpRegistryDialog.new()
 		_registry_dialog.profile_added.connect(_add_registry_profile)
-		_registry_dialog.added_ids = func() -> PackedStringArray:
-			return PackedStringArray(_profiles.map(func(profile: AgentProfile) -> String: return profile.id))
+		_registry_dialog.added_profiles = func() -> Array:
+			return _profiles.map(func(profile: AgentProfile) -> Dictionary: return profile.to_dict())
 		add_child(_registry_dialog)
+	_apply_profile_form()  # «Actualizar» y «Agregar de nuevo» parten del perfil guardado: el formulario abierto lo pisaría después
 	_registry_dialog.open(query)
 
 
@@ -1241,7 +1242,7 @@ func _rebuild_profiles() -> void:
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(info)
 		var name_label := Label.new()
-		name_label.text = profile.display_name
+		name_label.text = " · ".join(PackedStringArray([profile.display_name, profile.registry_version()])).trim_suffix(" · ")
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(name_label)
@@ -1266,13 +1267,12 @@ func _rebuild_profiles() -> void:
 ## Un perfil del registro de ACP: reemplaza al de su mismo id (una versión nueva) o se agrega.
 func _add_registry_profile(data: Dictionary) -> void:
 	var profile: AgentProfile = AgentProfile.from_dict(data)
-	for i in _profiles.size():
-		if _profiles[i].id == profile.id:
-			profile.is_default = _profiles[i].is_default
-			_profiles[i] = profile
-			_rebuild_profiles()
-			return
-	_profiles.append(profile)
+	var index := _profiles.map(func(other: AgentProfile) -> String: return other.id).find(profile.id)
+	if index >= 0:
+		profile.is_default = _profiles[index].is_default
+		_profiles[index] = profile
+	else:
+		_profiles.append(profile)
 	_rebuild_profiles()
 
 

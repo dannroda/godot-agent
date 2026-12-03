@@ -4,7 +4,7 @@
 
 ![The Agent dock next to a 2D scene: the agent read the scene, edited a script and connected a signal through the editor tools](docs/images/en/overview.png)
 
-An editor addon for Godot 4 (GDScript and C# projects) that connects a coding agent (Claude Code, Google Antigravity, Codex, or any agent that speaks [ACP](https://agentclientprotocol.com)) to the editor. Claude Code is tested end to end and Google Antigravity with a real session walkthrough; Codex hasn't been verified yet. You chat with the agent in a dock, and it can see and change your project through the editor's own tools:
+An editor addon for Godot 4 (GDScript and C# projects) that connects a coding agent (Claude Code, Google Antigravity, or any agent that speaks [ACP](https://agentclientprotocol.com)) to the editor. Claude Code and Google Antigravity (through its CLI, `agy acp`) are the supported agents, tested with each release; any other agent from the ACP registry can be added, but isn't verified. You chat with the agent in a dock, and it can see and change your project through the editor's own tools:
 
 - read scenes and scripts, the selection and the errors, and get a ranked map of the files related to what it's working on;
 - edit nodes and properties, each change one undo step;
