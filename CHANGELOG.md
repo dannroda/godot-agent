@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-03
+
 ### Added
 
 - **Update agents from the ACP registry.** When the registry has a newer version of an agent you added, its card offers **Update to …**: it changes only the profile's command and keeps its environment, account and name. Settings → Agents shows the installed version of a downloaded agent next to its name.
