@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **Move an existing Google Antigravity profile to `agy acp`.** A profile that still runs the `antigravity-acp` downloaded from the ACP registry shows **Switch to agy acp** in Settings → Agents when the Antigravity CLI is installed: it keeps the profile's id, name, environment and account, and brings the orchestrator models and plan mode.
+
 ## [0.4.2] - 2026-12-03
 
 ### Added

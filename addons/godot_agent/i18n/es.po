@@ -2654,6 +2654,9 @@ msgstr "Buscar actualizaciones"
 msgid "Update to %s"
 msgstr "Actualizar a %s"
 
+msgid "Switch to agy acp: orchestrator models and plan mode"
+msgstr "Pasar a agy acp: modelos orquestadores y modo plan"
+
 msgid "%s %s → %s on the Asset Store (%s)."
 msgstr "%s %s → %s en el Asset Store (%s)."
 

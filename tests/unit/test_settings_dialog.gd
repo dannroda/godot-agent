@@ -265,6 +265,18 @@ func test_agents_page() -> void:
 	dialog.free()
 
 
+
+## m18-08: un perfil con el antigravity-acp del registro se ofrece pasar a `agy acp`, si agy está.
+func test_cli_upgrade() -> void:
+	var old := {"id": "antigravity-acp", "display_name": "Google Antigravity", "command": "/home/u/.local/share/godot/godot_agent/agents/antigravity-acp/1.5.2/agy_acp_server.par", "args": ["--uid="], "env": {"A": "1"}, "default": true}
+	var upgraded := SuggestedAgents.cli_upgrade(old, "/usr/bin/agy")
+	assert_eq(upgraded.command, "agy", "pasa al comando de la CLI")
+	assert_eq(upgraded.args, ["acp"], "con su ACP y sin los argumentos del binario")
+	assert_true(upgraded.id == "antigravity-acp" and upgraded.default and upgraded.env == {"A": "1"}, "conserva id, predeterminado y entorno")
+	assert_eq(SuggestedAgents.cli_upgrade(old, ""), {}, "sin agy instalado no se ofrece")
+	assert_eq(SuggestedAgents.cli_upgrade(AgentProfile.ANTIGRAVITY.merged({"env": {}}), "/usr/bin/agy"), {}, "un perfil que ya es agy acp no se ofrece")
+	assert_eq(SuggestedAgents.cli_upgrade(AgentProfile.CLAUDE_CODE.merged({"env": {}}), "/usr/bin/agy"), {}, "otro agente no se ofrece")
+
 ## m12-22: la celda que difiere del default se marca y «↺» vuelve la columna a la spec.
 func test_matrix_cells_and_column_reset() -> void:
 	var config := ProjectConfig.new()
