@@ -261,7 +261,6 @@ func _group_buttons() -> void:
 	_changes_label.name = "ChangesLabel"
 	_changes_label.add_theme_color_override(&"font_color", AgentTheme.WARNING)
 	_changes_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_changes_label.clip_text = true
 	_changes_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(_changes_label)
 	box.move_child(_changes_label, 0)
@@ -1229,8 +1228,7 @@ func _rebuild_profiles() -> void:
 				_edit_profile(i))
 		var row := HBoxContainer.new()
 		card.add_child(row)
-		# Estrella: el predeterminado (llena) o hacerlo predeterminado (vacía).
-		var star := Button.new()
+		var star := Button.new()  # el predeterminado (llena) o hacerlo predeterminado (vacía)
 		star.flat = true
 		star.text = "★" if profile.is_default else "☆"
 		star.tooltip_text = I18n.t("Default agent") if profile.is_default else I18n.t("Set as default")
@@ -1243,21 +1241,23 @@ func _rebuild_profiles() -> void:
 		row.add_child(info)
 		var name_label := Label.new()
 		name_label.text = " · ".join(PackedStringArray([profile.display_name, profile.registry_version()])).trim_suffix(" · ")
-		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(name_label)
 		var command := Label.new()
 		command.text = profile.command_line() if not profile.command.is_empty() else I18n.t("no command: click to set it up")
-		command.clip_text = true
 		command.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		command.add_theme_font_override(&"font", AgentTheme.mono_font())
 		command.add_theme_color_override(&"font_color", AgentTheme.MUTED)
 		info.add_child(command)
+		if not SuggestedAgents.cli_upgrade(profile.to_dict()).is_empty():
+			var upgrade := Button.new()
+			upgrade.text = I18n.t("Switch to agy acp: orchestrator models and plan mode")
+			upgrade.pressed.connect(func() -> void: _profiles[i] = AgentProfile.from_dict(SuggestedAgents.cli_upgrade(profile.to_dict())); _edit_profile(i))
+			info.add_child(upgrade)
 		var remove := Button.new()
 		remove.flat = true
 		remove.icon = AgentTheme.icon(&"Remove")
-		if remove.icon == null:
-			remove.text = "✕"
+		remove.text = "" if remove.icon else "✕"
 		remove.tooltip_text = I18n.t("Remove")
 		remove.pressed.connect(_remove_profile.bind(i))
 		row.add_child(remove)

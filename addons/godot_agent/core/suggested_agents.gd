@@ -6,6 +6,7 @@ extends RefCounted
 ## registro baja ~850 MB y no trae los modelos orquestadores.
 
 const AgentProfile := preload("agent_profile.gd")
+const CommandResolver := preload("../transport/command_resolver.gd")
 
 ## `{key, name, needs, description, profile?, registry_query?}`. `needs` y `description` son textos
 ## para la UI (se traducen; el registro de ACP solo trae descripciones en inglés, m12-28). `key`
@@ -41,3 +42,11 @@ static func profile_of(agent: Dictionary) -> Dictionary:
 	var data: Dictionary = (agent.profile as Dictionary).duplicate(true)
 	data.merge({"env": {}, "default": false})
 	return data
+
+
+## El mismo perfil pasado a `agy acp` si usa el antigravity-acp bajado del registro (sin modelos
+## orquestadores ni modo plan) y agy está instalado; si no, {}. Conserva id, nombre y entorno.
+static func cli_upgrade(profile: Dictionary, agy := CommandResolver.resolve("agy")) -> Dictionary:
+	if agy.is_empty() or not str(profile.get("command", "")).contains("/godot_agent/agents/antigravity-acp/"):
+		return {}
+	return profile.merged({"command": AgentProfile.ANTIGRAVITY.command, "args": AgentProfile.ANTIGRAVITY.args.duplicate()}, true)
