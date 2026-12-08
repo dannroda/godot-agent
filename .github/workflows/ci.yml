@@ -119,6 +119,15 @@ jobs:
         if: ${{ !cancelled() && matrix.group == 'editor' }}
         run: sh tests/suite.sh run mcp ~/godot/godot
 
+      # Cada plugin sin el otro (m13-33): el agente sin AnvilMcp y el server MCP sin el agente.
+      - name: Editor check (alone-forge)
+        if: ${{ !cancelled() && matrix.group == 'editor' }}
+        run: sh tests/suite.sh run alone-forge ~/godot/godot
+
+      - name: Editor check (alone-anvil)
+        if: ${{ !cancelled() && matrix.group == 'editor' }}
+        run: sh tests/suite.sh run alone-anvil ~/godot/godot
+
       # Que el menú contextual «Ask the agent» deja el contexto en el composer (m11-54).
       - name: Editor check (ask-menu)
         if: ${{ !cancelled() && matrix.group == 'editor' }}

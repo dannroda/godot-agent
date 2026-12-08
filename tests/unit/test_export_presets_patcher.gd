@@ -70,18 +70,19 @@ func test_add_filter() -> void:
 
 func test_missing_ignores_options_sections() -> void:
 	var path := _write_presets()
-	assert_eq(Patcher.presets_missing_filter(path), PackedStringArray(["Linux", "Web"]), "presets sin filtro")
+	# m13-33: con AnvilMcp y la librería común instalados, al que solo excluye el agente también le falta.
+	assert_eq(Patcher.presets_missing_filter(path), PackedStringArray(["Linux", "Web", "Windows"]), "presets sin filtro")
 
 
 func test_patch_presets() -> void:
 	var path := _write_presets()
-	assert_eq(Patcher.patch_presets(path), PackedStringArray(["Linux", "Web"]), "parcheados")
+	assert_eq(Patcher.patch_presets(path), PackedStringArray(["Linux", "Web", "Windows"]), "parcheados")
 	assert_eq(Patcher.presets_missing_filter(path), PackedStringArray(), "ya no falta ninguno")
 
 	var cfg := ConfigFile.new()
 	cfg.load(path)
-	assert_eq(cfg.get_value("preset.1", "exclude_filter"), "*.psd, docs/*, addons/godot_agent/*", "conserva el filtro previo")
-	assert_eq(cfg.get_value("preset.2", "exclude_filter"), "res://addons/godot_agent/**", "no toca el que ya excluye")
+	assert_eq(cfg.get_value("preset.1", "exclude_filter"), "*.psd, docs/*, addons/godot_agent/*, addons/anvil_mcp/*, addons/forge_anvil_common/*", "conserva el filtro previo")
+	assert_eq(cfg.get_value("preset.2", "exclude_filter"), "res://addons/godot_agent/**, addons/anvil_mcp/*, addons/forge_anvil_common/*", "al que ya excluye el agente le suma AnvilMcp y la librería")
 	assert_eq(cfg.get_value("preset.0.options", "binary_format/embed_pck"), false, "conserva las opciones")
 	assert_eq(cfg.get_value("preset.1", "platform"), "Web", "conserva el resto")
 

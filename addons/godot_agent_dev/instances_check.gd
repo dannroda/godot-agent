@@ -11,8 +11,8 @@ extends RefCounted
 ##    de playtest no queda en project.godot.
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PlaytestAutoload := preload("res://addons/godot_agent/playtest/playtest_autoload.gd")
-const GameInstances := preload("res://addons/godot_agent/playtest/game_instances.gd")
+const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
+const GameInstances := preload("res://addons/forge_anvil_common/playtest/game_instances.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/instances/main.tscn"
 const WAIT_MS := 20000
@@ -30,14 +30,14 @@ func run(tree: SceneTree) -> PackedStringArray:
 			_plugin = node
 	if _plugin == null:
 		return PackedStringArray(["no se encontró el plugin"])
-	_registry = _plugin.get(&"_registry")
+	_registry = Engine.get_meta(&"anvil_mcp").get(&"registry")
 	var model: SessionModel = _plugin.get(&"_model")
 	var saved_mode := model.harness_mode
 	model.set_harness_mode(SessionModel.HarnessMode.AUTO)  # run allow: sin tarjetas
 	OS.set_environment("GODOT_AGENT_FIXTURE_PORT", str(20000 + randi() % 20000))
 	await _run()
 	OS.unset_environment("GODOT_AGENT_FIXTURE_PORT")
-	var instances: Object = _plugin.get(&"_run_tools").get(&"instances")
+	var instances: Object = Engine.get_meta(&"anvil_mcp").get(&"run_tools").get(&"instances")
 	var pids: Array = (instances.get(&"entries") as Dictionary).values().map(func(e: Dictionary) -> int: return int(e.pid))
 	await _call("stop_scene", {})
 	instances.call(&"stop_all")
@@ -53,7 +53,7 @@ func _run() -> void:
 	_expect(report.contains("[game#2/error]") and report.contains("fixture client error"), "el error de la 2 no sale como game#2 · %s" % report.right(600))
 	_expect(not PlaytestAutoload.is_registered(), "el autoload quedó en project.godot con el juego corriendo")
 	# suite.sh toma el 6007: el debugger de este editor está en otro puerto, y la 2 tiene que haber ido ahí.
-	var game_pid := int(_plugin.get(&"_run_tools").get(&"debugger").get(&"editor_game_pid"))
+	var game_pid := int(Engine.get_meta(&"anvil_mcp").get(&"run_tools").get(&"debugger").get(&"editor_game_pid"))
 	var editor_uri := GameInstances.editor_debugger_uri(game_pid)
 	print("[instances-check] el juego del editor (PID %d) usa el debugger en %s" % [game_pid, editor_uri])
 	_expect(editor_uri.begins_with("tcp://"), "no se supo adónde se conectó el juego del editor (PID %d) · «%s»" % [game_pid, editor_uri])

@@ -6,7 +6,7 @@ extends RefCounted
 
 const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
 ## Devuelve qué mostró, o el problema (para el aviso del chat): [ok, texto].

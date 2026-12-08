@@ -11,11 +11,11 @@ extends MarginContainer
 
 signal status_changed(text: String, color: Color)
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const ExtensionsUi := preload("extensions_ui.gd")
 const ProjectMemory := preload("../../core/project_memory.gd")
-const PlaytestMemory := preload("../../review/playtest_memory.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
 const InstructionsTab := preload("instructions_tab.gd")
 const Handoff := preload("../../session/handoff.gd")
 const PlanStore := preload("../../session/plan_store.gd")

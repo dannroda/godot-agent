@@ -3,13 +3,13 @@ extends "test_case.gd"
 ## la aprobación por máquina, el aviso y el prompt de una falla, el flujo del controller y la lista
 ## de Settings (qué aprueba guardar y qué no).
 
-const TurnChecks := preload("res://addons/godot_agent/core/turn_checks.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const TurnChecksEditor := preload("res://addons/godot_agent/ui/settings/turn_checks_editor.gd")
 
 

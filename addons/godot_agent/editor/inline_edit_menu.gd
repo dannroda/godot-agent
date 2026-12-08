@@ -2,7 +2,7 @@
 extends EditorContextMenuPlugin
 ## «Pedirle un cambio al agente» en el menú contextual del código del Script Editor (m11-05).
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 
 ## El InlineEdit que abre el campo.

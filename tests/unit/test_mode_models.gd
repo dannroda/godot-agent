@@ -4,7 +4,7 @@ extends "test_case.gd"
 ## modo del agente, elegir en el selector lo recuerda y el cambio automático no, un valor que el agente
 ## ya no ofrece no se manda, y «Aprobar y construir» pide el modelo de Construir sin set_mode.
 
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
 const ModeModels := preload("res://addons/godot_agent/core/mode_models.gd")

@@ -9,7 +9,7 @@ extends "mcp_check.gd"
 ## - con un juego que se frena en el debugger, contesta y no queda perfilando.
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ScriptProfile := preload("res://addons/godot_agent/playtest/script_profile.gd")
+const ScriptProfile := preload("res://addons/forge_anvil_common/playtest/script_profile.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const MAIN_PLUGIN := "res://addons/godot_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/profile_fixture.tscn"
@@ -37,7 +37,7 @@ func run_profile_tool(tree: SceneTree) -> PackedStringArray:
 			model = node.get(&"_model")
 		elif script and script.resource_path == MAIN_PLUGIN:
 			plugin_config = node.get(&"_project_config")
-			_profile_tools = node.get(&"_profile_tools")
+			_profile_tools = Engine.get_meta(&"anvil_mcp").get(&"profile_tools")
 	if _server == null or model == null or _profile_tools == null:
 		failures.append("no se encontró el server, el modelo o ProfileTools")
 		return failures

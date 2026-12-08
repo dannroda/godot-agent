@@ -8,7 +8,7 @@ extends RefCounted
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
 
 const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
@@ -20,8 +20,8 @@ func run(tree: SceneTree, main_plugin: Object, dock: Control, prefix: String) ->
 	var failures: PackedStringArray = []
 	var tabs: Control = main_plugin.get(&"_tabs")
 	var coordinator: Object = main_plugin.get(&"_coordinator")
-	var registry: Object = main_plugin.get(&"_registry")
-	var server: Object = main_plugin.get(&"_mcp_server")
+	var registry: Object = Engine.get_meta(&"anvil_mcp").get(&"registry")
+	var server: Object = Engine.get_meta(&"anvil_mcp").get(&"server")
 	var bar: TabBar = tabs.get(&"_bar")
 	if bar.tab_count != 1 or bar.get_tab_button_icon(0) != null:
 		failures.append("la primera sesión no va sola y sin botón de cerrar")

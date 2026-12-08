@@ -11,7 +11,7 @@ signal manual_requested
 
 const SuggestedAgents := preload("../../core/suggested_agents.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 var _accent: Color
 var _group := ButtonGroup.new()

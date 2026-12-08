@@ -8,10 +8,10 @@ extends RefCounted
 signal done
 
 const AcpClient := preload("../acp/acp_client.gd")
-const AgentLog := preload("../core/agent_log.gd")
-const TurnChecks := preload("../core/turn_checks.gd")
-const CommandResolver := preload("../transport/command_resolver.gd")
-const EditorBinary := preload("../transport/editor_binary.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
+const EditorBinary := preload("res://addons/forge_anvil_common/transport/editor_binary.gd")
 
 const TIMEOUT_S := 20
 ## Lo que manda el agente mientras corre el comando y no va al chat.

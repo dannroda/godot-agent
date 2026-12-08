@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## La UI del juego que ve el Playtest (m15-09).
 
-const GameUi := preload("res://addons/godot_agent/playtest/runtime/game_ui.gd")
-const Probe := preload("res://addons/godot_agent/playtest/runtime/playtest_probe.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
+const GameUi := preload("res://addons/forge_anvil_common/playtest/runtime/game_ui.gd")
+const Probe := preload("res://addons/forge_anvil_common/playtest/runtime/playtest_probe.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 
 ## Un movimiento relativo encima de un control que frena el mouse no le llega al juego: look_at decía
@@ -115,7 +115,7 @@ func test_on_screen_without_viewport() -> void:
 ## Un detector que tira un error en el código del harness se apaga (m16-22): con el debugger, cada
 ## error frena el juego, y uno por frame lo dejaba parado.
 func test_detector_turns_off_after_a_harness_error() -> void:
-	var detectors: Object = load("res://addons/godot_agent/playtest/runtime/detectors.gd").new()
+	var detectors: Object = load("res://addons/forge_anvil_common/playtest/runtime/detectors.gd").new()
 	var calls := {"n": 0}
 	var fine := func() -> void: calls.n += 1
 	detectors.call(&"_guarded", "fine", fine)
@@ -123,7 +123,7 @@ func test_detector_turns_off_after_a_harness_error() -> void:
 	assert_eq(calls.n, 2, "uno sano corre siempre")
 	# El aviso del editor llega con el juego parado en el error, o sea adentro del detector (el runner
 	# falla el test con un error de verdad; el camino real lo cubre run_check con el debugger).
-	var reason := "Cannot call method 'get_visible_rect' on a null value. (res://addons/godot_agent/playtest/runtime/game_ui.gd:212)"
+	var reason := "Cannot call method 'get_visible_rect' on a null value. (res://addons/forge_anvil_common/playtest/runtime/game_ui.gd:212)"
 	var broken := func() -> void:
 		calls.n += 1
 		detectors.call(&"harness_error", reason)

@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Validador de modelos e import_model (m11-85), con GLB y .gltf armados a mano.
 
-const ModelValidator := preload("res://addons/godot_agent/mcp/model_validator.gd")
-const ModelTools := preload("res://addons/godot_agent/mcp/tools/model_tools.gd")
+const ModelValidator := preload("res://addons/anvil_mcp/mcp/model_validator.gd")
+const ModelTools := preload("res://addons/anvil_mcp/mcp/tools/model_tools.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 
 const DIR := "user://unit_tests/model_validator"

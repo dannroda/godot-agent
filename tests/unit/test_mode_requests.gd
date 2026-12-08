@@ -9,9 +9,9 @@ const SessionController := preload("res://addons/godot_agent/session/session_con
 const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const ModeRequests := preload("res://addons/godot_agent/session/mode_requests.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 const M := SessionModel.HarnessMode
 const PROJECT := "/tmp/project"

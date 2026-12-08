@@ -2,8 +2,9 @@ extends "test_case.gd"
 ## Idioma de la interfaz (D46): el texto fuente en inglés, la traducción en i18n/<idioma>.po y que
 ## cada texto de la interfaz tenga su traducción al español.
 
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
-const ADDON_DIR := "res://addons/godot_agent"
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+## ForgeAgent, AnvilMcp y la librería común comparten un catálogo (forge_anvil_common/i18n/es.po).
+const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
 ## Los checks del editor comparan con I18n.t() textos del addon (m13-20).
 const DEV_DIR := "res://addons/godot_agent_dev"
 const MARKER := "# i18n"
@@ -24,9 +25,10 @@ func test_locale() -> void:
 func test_spanish_catalog_is_complete() -> void:
 	var catalog := _read_po(I18n.DIR + "es.po")
 	var used := {}
-	for path: String in _scripts(ADDON_DIR):
-		for msgid: String in msgids_in(FileAccess.get_file_as_string(path)):
-			used[msgid] = path
+	for dir: String in ADDON_DIRS:
+		for path: String in _scripts(dir):
+			for msgid: String in msgids_in(FileAccess.get_file_as_string(path)):
+				used[msgid] = path
 	var missing: PackedStringArray = []
 	var bad_format: PackedStringArray = []
 	for msgid: String in used:
@@ -63,7 +65,7 @@ func test_dev_plugin_texts_are_in_the_catalog() -> void:
 func test_no_duplicate_msgids() -> void:
 	var seen := {}
 	var repeated: PackedStringArray = []
-	for line: String in FileAccess.get_file_as_string("res://addons/godot_agent/i18n/es.po").split("\n"):
+	for line: String in FileAccess.get_file_as_string("res://addons/forge_anvil_common/i18n/es.po").split("\n"):
 		if line.begins_with("msgid ") and line != "msgid \"\"":
 			if seen.has(line):
 				repeated.append(line)

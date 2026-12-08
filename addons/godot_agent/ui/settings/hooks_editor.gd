@@ -7,9 +7,9 @@ extends VBoxContainer
 ## quien lo escribió). Uno que vino en el archivo del proyecto, sin cambios y sin aprobar, muestra un
 ## aviso y «Allow on this machine»; guardar sin marcarla no lo aprueba.
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ProjectHooks := preload("../../core/project_hooks.gd")
-const TurnChecks := preload("../../core/turn_checks.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const AgentTheme := preload("../agent_theme.gd")
 
 const EVENT_LABELS := {

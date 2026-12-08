@@ -20,8 +20,8 @@ extends RefCounted
 ## `shell: "deny"` (se niega) o `"base"` (sigue al modo base). No lleva modelo: los modelos dependen de
 ## la cuenta de cada uno (decisión de m11-38); ModeModels lo recuerda por perfil.
 
-const I18n := preload("i18n.gd")
-const ProjectDirs := preload("project_dirs.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const PathRules := preload("path_rules.gd")
 
 const DEFAULT_DIR := "res://agent_modes"

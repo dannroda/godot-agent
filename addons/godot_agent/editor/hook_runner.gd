@@ -10,7 +10,7 @@ extends Node
 signal finished(hook: Dictionary, result: Dictionary)
 
 const ProjectHooks := preload("../core/project_hooks.gd")
-const TurnChecks := preload("../core/turn_checks.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 
 const DEBOUNCE_S := 1.0
 

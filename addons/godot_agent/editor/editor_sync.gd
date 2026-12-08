@@ -19,7 +19,7 @@ signal open_scene_modified(res_path: String)
 ## project.godot cambió en disco y se aplicó al editor (`names`: settings que cambiaron).
 signal project_settings_applied(names: PackedStringArray)
 
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const EditorContext := preload("../ui/editor_context.gd")
 
 const POLL_INTERVAL_S := 0.5

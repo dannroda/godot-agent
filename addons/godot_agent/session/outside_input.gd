@@ -12,7 +12,7 @@ extends RefCounted
 ## - `{kind: "task-notification"}`: terminó una tarea; `message.content` lleva `<status>` y `<summary>`.
 
 const ProjectMemory := preload("../core/project_memory.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const KIND_PEER := "peer"
 const KIND_TASK := "task"

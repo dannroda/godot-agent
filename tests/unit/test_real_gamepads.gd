@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m16-11: los gamepads reales fuera de los juegos que lanza el agente y de los scripts headless.
 
-const RealGamepads := preload("res://addons/godot_agent/playtest/real_gamepads.gd")
+const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
 
 
 func test_ignore_and_restore_environment() -> void:

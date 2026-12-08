@@ -7,8 +7,8 @@ extends VBoxContainer
 ## escribió). Uno que vino en el archivo del proyecto y no está aprobado muestra un aviso y una casilla
 ## «Allow on this machine»; guardar sin marcarla no lo aprueba.
 
-const I18n := preload("../../core/i18n.gd")
-const TurnChecks := preload("../../core/turn_checks.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const AgentTheme := preload("../agent_theme.gd")
 
 var _list: VBoxContainer

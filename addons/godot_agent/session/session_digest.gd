@@ -9,7 +9,7 @@ extends RefCounted
 ## de otra sesión puede traer texto del juego o de una página, y el bloque entero es contexto, no
 ## instrucciones.
 
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const SessionModel := preload("session_model.gd")
 
 ## Largo de un id corto en la mención: el principio del id de la sesión.

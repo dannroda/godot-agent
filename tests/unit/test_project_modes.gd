@@ -10,16 +10,16 @@ const SessionController := preload("res://addons/godot_agent/session/session_con
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
 const PermissionBroker := preload("res://addons/godot_agent/session/permission_broker.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
 const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
 const MainScreen := preload("res://addons/godot_agent/ui/main_screen/agent_main_screen.gd")
 const ModeTemplates := preload("res://addons/godot_agent/core/mode_templates.gd")
 const ModesTab := preload("res://addons/godot_agent/ui/extensions/modes_tab.gd")
-const RegressionsWorkflow := preload("res://addons/godot_agent/review/regressions_workflow.gd")
+const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
 
 const M := SessionModel.HarnessMode
 const PROJECT := "/tmp/project"
@@ -30,7 +30,7 @@ const OPTIONS := [
 ]
 ## Las tools de grupos que escriben y no dicen dónde: en un modo con archivos limitados se rechazan.
 const UNDECLARED: PackedStringArray = ["asset_install", "install_extension", "restart_editor", "press_tool_button"]
-const TOOLS_DIR := "res://addons/godot_agent/mcp/tools"
+const TOOLS_DIR := "res://addons/anvil_mcp/mcp/tools"
 
 
 func _levels(base: String = "build", extra: Dictionary = {}) -> Dictionary:

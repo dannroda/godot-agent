@@ -17,7 +17,7 @@ signal recipe_use_requested(slug: String)
 ## «Use in the dock» en Modes (m11-39): elegir el modo del proyecto `slug` en el dock.
 signal mode_use_requested(slug: String)
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const ClaudeExtensions := preload("../../extensions/claude_extensions.gd")
 const ExtensionsUi := preload("extensions_ui.gd")

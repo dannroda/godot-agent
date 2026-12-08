@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Sabotajes de escena para la medición de mutación (m11-62).
 
-const SceneSabotage := preload("res://addons/godot_agent/playtest/mutation/scene_sabotage.gd")
-const MutationTesting := preload("res://addons/godot_agent/playtest/mutation/mutation_testing.gd")
+const SceneSabotage := preload("res://addons/forge_anvil_common/playtest/mutation/scene_sabotage.gd")
+const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
 
 const SCENE := "res://tests/fixtures/sabotage/door.tscn"
 const REGRESSION := "res://tests/fixtures/regressions/sabotage/door.json"

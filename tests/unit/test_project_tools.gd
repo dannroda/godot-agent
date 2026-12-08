@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Eventos de input de set_input_action (m4-09).
 
-const ProjectTools := preload("res://addons/godot_agent/mcp/tools/project_tools.gd")
+const ProjectTools := preload("res://addons/anvil_mcp/mcp/tools/project_tools.gd")
 
 
 func test_key_events() -> void:

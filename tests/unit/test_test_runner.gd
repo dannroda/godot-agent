@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## godot.run_tests (m16-26): qué runner se usa, los argumentos de GUT, gdUnit4 y un comando propio,
 ## los XML JUnit de los dos, el resultado para el agente y una corrida de punta a punta.
 
-const TestRunner := preload("res://addons/godot_agent/core/test_runner.gd")
-const TurnChecks := preload("res://addons/godot_agent/core/turn_checks.gd")
-const TestTools := preload("res://addons/godot_agent/mcp/tools/test_tools.gd")
+const TestRunner := preload("res://addons/forge_anvil_common/core/test_runner.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+const TestTools := preload("res://addons/anvil_mcp/mcp/tools/test_tools.gd")
 const TurnChecksEditor := preload("res://addons/godot_agent/ui/settings/turn_checks_editor.gd")
 
 ## Como lo escribe GUT (junit_xml_export.gd): la ruta sin res:// y la línea en el texto.

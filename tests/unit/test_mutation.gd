@@ -1,9 +1,9 @@
 extends "res://tests/unit/test_case.gd"
 ## m11-41: mutantes de GDScript para medir las regresiones.
 
-const Mutator := preload("res://addons/godot_agent/playtest/mutation/gdscript_mutator.gd")
-const MutationTesting := preload("res://addons/godot_agent/playtest/mutation/mutation_testing.gd")
-const SaveGuard := preload("res://addons/godot_agent/playtest/mutation/save_guard.gd")
+const Mutator := preload("res://addons/forge_anvil_common/playtest/mutation/gdscript_mutator.gd")
+const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
+const SaveGuard := preload("res://addons/forge_anvil_common/playtest/mutation/save_guard.gd")
 
 const SOURCE := "extends Node2D\n# x < 3 en un comentario\nconst SPEED := 5.0\nvar limit := 3\n\n\nfunc tick(x: int) -> bool:\n\tvar label := \"a < b and true\"\n\tif x < limit and ready:\n\t\tposition.x += 2 * x\n\t\tqueue_free()  # nada\n\treturn x == 0\n\n\nfunc other() -> void:\n\tpass\n"
 

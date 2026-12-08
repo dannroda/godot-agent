@@ -4,7 +4,7 @@ extends VBoxContainer
 ## cuáles preguntan siempre, con el origen y la fecha de cada regla. Se edita una copia y se
 ## guarda con el resto del diálogo.
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ShellRules := preload("../../session/shell_rules.gd")
 const AgentTheme := preload("../agent_theme.gd")
 

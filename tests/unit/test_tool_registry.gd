@@ -1,13 +1,13 @@
 extends "test_case.gd"
 ## ToolRegistry y McpTool (spec §5–6): validación, política, truncado, imágenes y errores.
 
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const AssetTools := preload("res://addons/godot_agent/mcp/tools/asset_tools.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
-const McpStdioShim := preload("res://addons/godot_agent/mcp/mcp_stdio_shim.gd")
+const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
+const McpStdioShim := preload("res://addons/forge_anvil_common/mcp/mcp_stdio_shim.gd")
 
 
 func _registry() -> ToolRegistry:
@@ -28,6 +28,18 @@ func test_list() -> void:
 	assert_eq(tools.size(), 3, "tres tools")
 	assert_eq(tools[0].name, "echo", "orden de registro")
 	assert_eq(tools[0].inputSchema.required, ["text"], "required en el schema")
+
+
+## m13-33: un cliente que se desengancha saca sus tools; las demás quedan como estaban.
+func test_unregister_provider() -> void:
+	var registry := _registry()
+	var session_tools := SessionTools.new()
+	registry.register_provider(session_tools, true)
+	assert_true(registry.has_tool("session_send"), "registradas")
+	registry.unregister_provider(session_tools)
+	assert_false(registry.has_tool("session_send") or registry.has_tool("sessions"), "fuera del registro")
+	assert_eq(registry.list().map(func(tool: Dictionary) -> String: return tool.name), ["echo", "broken", "picture"], "las otras, en su orden")
+	registry.unregister_provider(session_tools)  # dos veces no rompe
 
 
 func test_validation() -> void:
@@ -79,7 +91,7 @@ func test_limits() -> void:
 func test_log() -> void:
 	var registry := _registry()
 	await registry.call_tool("echo", {"text": "hola"})
-	var entries := registry.agent_log.entries()
+	var entries: Array[Dictionary] = registry.agent_log.entries()
 	assert_eq(entries.size(), 1, "una entrada")
 	assert_eq(entries[0].channel, AgentLog.CH_MCP, "canal mcp")
 	assert_true(str(entries[0].message).contains("godot.echo") and str(entries[0].message).contains("ms"), "nombre y duración")
@@ -157,7 +169,7 @@ func test_default_describe() -> void:
 
 ## Revisión de seguridad (M11): copy_file desde fuera del proyecto pide como un comando de shell.
 func test_copy_from_outside_asks_as_shell() -> void:
-	const FileTools := preload("res://addons/godot_agent/mcp/tools/file_tools.gd")
+	const FileTools := preload("res://addons/anvil_mcp/mcp/tools/file_tools.gd")
 	var file_tools := FileTools.new()  # el handler es suyo: que viva toda la prueba
 	var copy: McpTool = null
 	for tool: McpTool in file_tools.tools():

@@ -11,7 +11,7 @@ const UserMessageView := preload("res://addons/godot_agent/ui/dock/entries/user_
 const PromptQueue := preload("res://addons/godot_agent/session/prompt_queue.gd")
 const PromptQueueView := preload("res://addons/godot_agent/ui/dock/prompt_queue_view.gd")
 const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const PROMPT := "Keep going with the plan: the next pending task is “Score”. Verify with run_scene."
 

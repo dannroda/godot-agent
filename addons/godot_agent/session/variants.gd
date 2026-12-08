@@ -8,8 +8,8 @@ extends RefCounted
 ## commitearían en su rama. Acá lo que no depende del editor: limpiar lo propuesto, los textos de la
 ## pestaña, el prompt de cada copia y el juez.
 
-const NativeTest := preload("../core/native_test.gd")
-const CLI := "res://addons/godot_agent/playtest/regression_cli.gd"
+const NativeTest := preload("res://addons/forge_anvil_common/core/native_test.gd")
+const CLI := "res://addons/forge_anvil_common/playtest/regression_cli.gd"
 ## Cada regresión, tantas veces: una variante que pasa a veces es inestable, no buena.
 const REPEAT := 3
 const JUDGE_TIMEOUT_S := 900.0

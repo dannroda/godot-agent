@@ -2,16 +2,16 @@ extends "test_case.gd"
 ## Tools propias del proyecto (m11-46): qué se aprueba, que una sin aprobar no se carga, los errores de
 ## una tool mal armada, lo que devuelve _run y cómo entran al registro (godot.methods / godot.run).
 
-const ProjectToolLoader := preload("res://addons/godot_agent/mcp/project_tool_loader.gd")
-const ProjectDirs := preload("res://addons/godot_agent/core/project_dirs.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const ProjectToolLoader := preload("res://addons/anvil_mcp/mcp/project_tool_loader.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentTool := preload("res://addons/godot_agent/api/agent_tool.gd")
+const AgentTool := preload("res://addons/anvil_mcp/api/agent_tool.gd")
 
 const PROJECT := "/p/game"
-const HEADER := "@tool\nextends \"res://addons/godot_agent/api/agent_tool.gd\"\n"
+const HEADER := "@tool\nextends \"res://addons/anvil_mcp/api/agent_tool.gd\"\n"
 
 var _approved: Dictionary = {}
 

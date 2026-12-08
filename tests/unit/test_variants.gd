@@ -4,9 +4,9 @@ extends "test_case.gd"
 
 const Variants := preload("res://addons/godot_agent/session/variants.gd")
 const VariantsDialog := preload("res://addons/godot_agent/ui/variants_dialog.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 
 func test_clean_and_check() -> void:
@@ -22,7 +22,7 @@ func test_copy_prompt() -> void:
 	var prompt := Variants.copy_prompt("Better jump", variants, 1, 3)
 	assert_true(prompt.contains("variant V2 of 3") and prompt.contains("Your variant: Stronger gravity"), "su variante")
 	assert_true(prompt.contains("- V1: Coyote time") and prompt.contains("- V3: Variable height") and not prompt.contains("- V2"), "las otras, para no hacerlas")
-	assert_true(Variants.copy_prompt("g", variants, 1, 3, "/p/.godot_agent/playtests/regressions", "/c/p").contains("--path /c/p --script res://addons/godot_agent/playtest/regression_cli.gd -- /p/.godot_agent/playtests/regressions"), "cómo correr el juez, con las del proyecto")
+	assert_true(Variants.copy_prompt("g", variants, 1, 3, "/p/.godot_agent/playtests/regressions", "/c/p").contains("--path /c/p --script res://addons/forge_anvil_common/playtest/regression_cli.gd -- /p/.godot_agent/playtests/regressions"), "cómo correr el juez, con las del proyecto")
 	assert_true(prompt.contains("3 saved regressions"), "el juez")
 	assert_true(Variants.copy_prompt("g", variants, 0, 0).contains("no saved regressions"), "sin regresiones lo dice")
 

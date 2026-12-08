@@ -6,7 +6,7 @@ extends SceneTree
 ## note: el logger lo cuenta y el test falla (m13-02).
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
-const RealGamepads := preload("res://addons/godot_agent/playtest/real_gamepads.gd")
+const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
 const UNIT_DIR := "res://tests/unit"
 const BASE_SCRIPT := "test_case.gd"
 

@@ -3,20 +3,21 @@ extends EditorExportPlugin
 ## Garantiza que nada del addon llegue a un juego exportado (spec §2), ni las tools del proyecto que
 ## lo usan (m11-46), ni las recetas (m11-30), ni los modos del proyecto (m11-39).
 
-const PlaytestAutoload := preload("../playtest/playtest_autoload.gd")
+const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const ExportPresetsPatcher := preload("export_presets_patcher.gd")
 const ProjectConfig := preload("../config/project_config.gd")
-const ProjectToolLoader := preload("../mcp/project_tool_loader.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const Recipes := preload("../core/recipes.gd")
 const ProjectModes := preload("../core/project_modes.gd")
 
-const ADDON_DIR := "res://addons/godot_agent/"
+## Las carpetas del harness (ForgeAgent, AnvilMcp y la librería común): cualquiera de los dos plugins las saltea.
+const HARNESS_DIRS: PackedStringArray = ["res://addons/godot_agent/", "res://addons/anvil_mcp/", "res://addons/forge_anvil_common/"]
 ## Spec, progreso e informes del One-shot (D41). Su .gdignore ya los deja afuera; esto es por las dudas.
 const ONESHOT_FILES_DIR := "res://.godot_agent/"
 
 ## Las tools propias del proyecto (m11-46): extienden un script del addon, así que tampoco van. Se lee
 ## de la config al empezar cada export ("res://agent_tools/").
-var _tools_prefix := ProjectToolLoader.DEFAULT_DIR + "/"
+var _tools_prefix := ProjectDirs.PROJECT_TOOLS_DEFAULT + "/"
 ## Las recetas del proyecto (m11-30): pedidos para el agente, no contenido del juego.
 var _recipes_prefix := Recipes.DEFAULT_DIR + "/"
 ## Los modos del proyecto (m11-39): instrucciones para el agente, no contenido del juego.
@@ -43,7 +44,7 @@ var on_export_begin: Callable
 
 func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
 	var config := ProjectConfig.load_or_default()
-	_tools_prefix = ProjectToolLoader.resolve_dir(str(config.get(&"project_tools_dir"))) + "/"
+	_tools_prefix = ProjectDirs.resolve(str(config.get(&"project_tools_dir")), ProjectDirs.PROJECT_TOOLS_DEFAULT) + "/"
 	_recipes_prefix = Recipes.resolve_dir(str(config.get(&"recipes_dir"))) + "/"
 	_modes_prefix = ProjectModes.resolve_dir(str(config.get(&"modes_dir"))) + "/"
 	if on_export_begin.is_valid():
@@ -64,5 +65,5 @@ func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String,
 
 
 func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
-	if path.begins_with(ADDON_DIR) or path.begins_with(ONESHOT_FILES_DIR) or path.begins_with(_tools_prefix) or path.begins_with(_recipes_prefix) or path.begins_with(_modes_prefix):
+	if Array(HARNESS_DIRS).any(func(dir: String) -> bool: return path.begins_with(dir)) or path.begins_with(ONESHOT_FILES_DIR) or path.begins_with(_tools_prefix) or path.begins_with(_recipes_prefix) or path.begins_with(_modes_prefix):
 		skip()

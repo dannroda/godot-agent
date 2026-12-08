@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## capture_game_frame desde otra cámara (m11-52): lo que se arma antes de renderizar.
 
-const CameraViews := preload("res://addons/godot_agent/playtest/runtime/camera_views.gd")
+const CameraViews := preload("res://addons/forge_anvil_common/playtest/runtime/camera_views.gd")
 
 
 func test_orbit_looks_at_the_center() -> void:

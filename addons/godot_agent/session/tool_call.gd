@@ -2,7 +2,7 @@
 extends RefCounted
 ## Un tool call del agente, indexado por `toolCallId` (ACP tool_call / tool_call_update).
 
-const ExternalMcpServers := preload("../mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 
 const STATUS_PENDING := "pending"
 const STATUS_IN_PROGRESS := "in_progress"

@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m18-04, de punta a punta con el FsHandler real: la traza de Antigravity al denegar la segunda de
 ## dos ediciones (la primera ya escrita por fs/write_text_file llega después como failed).
 
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")

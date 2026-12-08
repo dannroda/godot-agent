@@ -3,7 +3,7 @@ extends Resource
 ## Configuración por proyecto (D5): matriz de permisos y presupuestos de One-shot.
 ## Vive en res://addons/godot_agent/config/project_config.tres (excluido del export con el addon).
 
-const ProjectDirs := preload("../core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const PATH := "res://addons/godot_agent/config/project_config.tres"
 const ShellRules := preload("../session/shell_rules.gd")
 

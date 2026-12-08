@@ -106,7 +106,7 @@ const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const SYNC_ARG := "--godot-agent-sync-test"
@@ -118,6 +118,10 @@ const CLAUDE_EDIT_ARG := "--godot-agent-claude-edit-test"
 const CLAUDE_EDIT_TARGET := "res://tests/tmp/claude_target.gd"
 const CLAUDE_TIMEOUT_S := 420.0
 const MCP_ARG := "--godot-agent-mcp-test"
+## m13-33: cada plugin sin el otro (alone_check.gd).
+const ALONE_FORGE_ARG := "--godot-agent-alone-forge-test"
+const ALONE_ANVIL_ARG := "--godot-agent-alone-anvil-test"
+const AloneCheck := preload("alone_check.gd")
 const CLAUDE_MCP_ARG := "--godot-agent-claude-mcp-test"
 const McpCheck := preload("mcp_check.gd")
 const PendingCheck := preload("pending_check.gd")
@@ -142,7 +146,7 @@ const InstancesCheck := preload("instances_check.gd")
 const BakeCheck := preload("bake_check.gd")
 const PlaytestLoopCheck := preload("playtest_loop_check.gd")
 const QuitCheck := preload("quit_check.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 const EDIT_ARG := "--godot-agent-edit-test"
 const EditCheck := preload("edit_check.gd")
 const RUN_ARG := "--godot-agent-run-test"
@@ -180,10 +184,10 @@ const QUEUE_ARG := "--godot-agent-queue-test"
 const COMPLETION_ARG := "--godot-agent-completion-test"
 const I18N_ARG := "--godot-agent-i18n-test"
 const LayoutCheck := preload("layout_check.gd")
-const I18N_CATALOG := "res://addons/godot_agent/i18n/es.po"
+const I18N_CATALOG := "res://addons/forge_anvil_common/i18n/es.po"
 const MAIN_SCREEN_SCRIPT := "res://addons/godot_agent/ui/main_screen/agent_main_screen.gd"
 const LOG_PANEL_SCRIPT := "res://addons/godot_agent/ui/log_panel/agent_log_panel.gd"
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 ## Ids que se muestran tal cual aunque coincidan con un msgid (canales del Agent Log).
 const I18N_IDS: Array[String] = ["quota"]
 const CompletionCheck := preload("completion_check.gd")
@@ -243,8 +247,8 @@ const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 ## user:// propio de cada checkout para los checks (m13-17); vive en tests/, que no viaja con el addon.
 const TEST_USER_DIR_SCRIPT := "res://tests/test_user_dir.gd"
 const RUN_FIXTURE := "res://tests/fixtures/run_fixture.tscn"
-const EditorUndo := preload("res://addons/godot_agent/editor/editor_undo.gd")
-const PlaytestAutoload := preload("res://addons/godot_agent/playtest/playtest_autoload.gd")
+const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
+const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const MAIN_SCREEN_NAME := "One-shot"
 const TARGET_PLUGIN := "godot_agent"
 ## Check de ciclos (m16-12): el plugin que se cicla (por defecto godot_agent; el self-test pasa el que
@@ -291,6 +295,10 @@ func _enter_tree() -> void:
 		_run_claude_edit_test.call_deferred()
 	if MCP_ARG in args:
 		_run_mcp_test.call_deferred()
+	if ALONE_FORGE_ARG in args:
+		_run_alone_test.call_deferred("forge")
+	if ALONE_ANVIL_ARG in args:
+		_run_alone_test.call_deferred("anvil")
 	if CLAUDE_MCP_ARG in args:
 		_run_claude_mcp_test.call_deferred()
 	if EDIT_ARG in args:
@@ -652,6 +660,20 @@ func _run_mcp_test() -> void:
 	for failure: String in failures:
 		print("[mcp-check] FALLA ", failure)
 	_finish(0 if failures.is_empty() else 1, "mcp-test: %d fallas" % failures.size())
+
+
+func _run_alone_test(which: String) -> void:
+	get_tree().create_timer(SAFETY_TIMEOUT_S).timeout.connect(_on_safety_timeout)
+	await get_tree().create_timer(2.0).timeout
+	var check := AloneCheck.new()
+	var failures: Array = []
+	if which == "forge":
+		failures = await check.run_forge(get_tree(), self)
+	else:
+		failures = await check.run_anvil(get_tree())
+	for failure: String in failures:
+		print("[alone-check] FALLA ", failure)
+	_finish(0 if failures.is_empty() else 1, "alone-%s: %d fallas" % [which, failures.size()])
 
 
 func _run_edit_test() -> void:
@@ -1038,7 +1060,7 @@ func _run_crash_test(when: String) -> void:
 		_finish(1, "no se encontró el plugin godot_agent")
 		return
 	if when in ["during", "during_script"]:
-		var run_tools: Object = main_plugin.get(&"_run_tools")
+		var run_tools: Object = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 		run_tools.call(&"_run_scene", {"scene": RUN_FIXTURE, "seconds": 60})
 		var deadline := Time.get_ticks_msec() + 20000
 		while Time.get_ticks_msec() < deadline and not (EditorInterface.is_playing_scene() and not PlaytestAutoload.is_registered()):
@@ -1367,7 +1389,7 @@ func _check_crash_card(dock: Control, model: Object, shot_path: String) -> void:
 	if not full_in_log:
 		failures.append("el Agent Log no tiene la línea completa")
 	# El agente falso vuelca session/new con el token del server MCP en los headers: redactado.
-	var mcp_server: Object = main_plugin.get(&"_mcp_server")
+	var mcp_server: Object = Engine.get_meta(&"anvil_mcp").get(&"server")
 	var token := str(mcp_server.get(&"token")) if mcp_server else ""
 	var tail: PackedStringArray = (dock.get(&"_controller") as Object).get(&"_stderr_tail")
 	if not token.is_empty() and (details.contains(token) or details.contains(token.left(8))):

@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## y los runs limpios no; el texto del aviso y el prompt llevan el motivo y los errores.
 
 const RunErrorWatcher := preload("res://addons/godot_agent/editor/run_error_watcher.gd")
-const ErrorCollector := preload("res://addons/godot_agent/editor/error_collector.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
 ## Sin editor: no hay panel del debugger que leer.

@@ -5,7 +5,7 @@ extends VBoxContainer
 ## contadores por fuente de la sesión. Se edita una copia y se guarda con el resto del diálogo.
 
 const HarnessSettings := preload("../../core/harness_settings.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ProjectConfig := preload("../../config/project_config.gd")
 const LlmProfile := preload("../../completion/llm/llm_profile.gd")
 const AgentTheme := preload("../agent_theme.gd")

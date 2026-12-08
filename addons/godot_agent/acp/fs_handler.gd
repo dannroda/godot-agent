@@ -4,7 +4,7 @@ extends RefCounted
 ## Script Editor, la autorización de escritura y la sincronización posterior se inyectan.
 
 const AcpClient := preload("acp_client.gd")
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 ## Carpetas del proyecto donde el agente nunca escribe.
 const FORBIDDEN_DIRS: PackedStringArray = [".godot", ".git"]

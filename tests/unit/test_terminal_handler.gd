@@ -6,7 +6,7 @@ const TerminalHandler := preload("res://addons/godot_agent/acp/terminal_handler.
 const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
 
 

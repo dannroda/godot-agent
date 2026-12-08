@@ -7,10 +7,10 @@ extends RefCounted
 const AcpClient := preload("../acp/acp_client.gd")
 const SessionModel := preload("session_model.gd")
 const ChatEntry := preload("chat_entry.gd")
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AgentProfile := preload("../core/agent_profile.gd")
 const SessionHistory := preload("session_history.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const CLOSE_TIMEOUT_S := 10
 ## Páginas de `session/list` que se piden como máximo.

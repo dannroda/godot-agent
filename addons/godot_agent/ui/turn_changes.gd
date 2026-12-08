@@ -20,7 +20,7 @@ const DiffDialog := preload("diff_dialog.gd")
 const TurnChangesDialog := preload("turn_changes_dialog.gd")
 const EditorContext := preload("editor_context.gd")
 const AgentTheme := preload("agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SceneRevert := preload("../core/scene_revert.gd")
 
 ## Acción del aviso de un trozo rechazado: lo vuelve a aplicar.

@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## El juego del playtest termina si muere el editor (m2-07 de pruebas-windows): editor_watch escucha
 ## y el watchdog del juego mira la conexión.
 
-const EditorWatch := preload("res://addons/godot_agent/playtest/editor_watch.gd")
-const EditorWatchdog := preload("res://addons/godot_agent/playtest/runtime/editor_watchdog.gd")
+const EditorWatch := preload("res://addons/forge_anvil_common/playtest/editor_watch.gd")
+const EditorWatchdog := preload("res://addons/forge_anvil_common/playtest/runtime/editor_watchdog.gd")
 
 
 ## Se conecta, sigue vivo mientras el editor escucha y, cuando el editor se va, avisa una sola vez.

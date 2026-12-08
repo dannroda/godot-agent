@@ -2,6 +2,7 @@ extends "test_case.gd"
 ## Matriz de permisos (spec §7).
 
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 
 const M := SessionModel.HarnessMode
@@ -85,7 +86,7 @@ func test_kind_mapping() -> void:
 	assert_true(PermissionPolicy.is_godot_mcp_tool(agy_godot), "Antigravity: una tool del addon")
 	assert_eq(PermissionPolicy.mcp_server_of(agy_godot), "", "el addon no es un server de terceros")
 	# `agy acp`: sin _meta, `name` mcp_godot_<tool>; cuenta solo si la tool es del addon.
-	PermissionPolicy.godot_tool_names["validate_scripts"] = true
+	ToolGroups.godot_tool_names["validate_scripts"] = true
 	assert_true(PermissionPolicy.is_godot_mcp_tool({"name": "mcp_godot_validate_scripts", "title": "Run mcp_godot_validate_scripts", "kind": "other"}), "agy acp: tool del addon")
 	assert_true(PermissionPolicy.is_godot_mcp_tool({"title": "Run mcp_godot_validate_scripts", "kind": "other"}), "agy acp: por el título si no trae name")
 	assert_false(PermissionPolicy.is_godot_mcp_tool({"name": "mcp_godot_docs_search", "title": "Run mcp_godot_docs_search", "kind": "other"}), "agy acp: un server de terceros godot_docs no")

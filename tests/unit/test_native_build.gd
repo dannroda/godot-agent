@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## GDExtension del proyecto (m19-01): detectar SCons, CMake o Cargo, armar los comandos y leer los
 ## errores del compilador por archivo y línea.
 
-const NativeBuild := preload("res://addons/godot_agent/core/native_build.gd")
+const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
 
 
 func test_parse_gcc_clang_rustc_msvc() -> void:

@@ -6,17 +6,17 @@ extends SceneTree
 ## (sin XDG_DATA_HOME guarda en los datos del editor del usuario). Sale con 1 si algo falla.
 
 const EditorContext := preload("res://addons/godot_agent/ui/editor_context.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const Main := preload("res://addons/godot_agent/standalone/main.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const McpPublication := preload("res://addons/godot_agent/mcp/mcp_publication.gd")
+const McpPublication := preload("res://addons/forge_anvil_common/mcp/mcp_publication.gd")
 const AccountQuotaBook := preload("res://addons/godot_agent/core/account_quota_book.gd")
-const McpServer := preload("res://addons/godot_agent/mcp/mcp_server.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const PROJECT := "user://standalone_check_project"
 
 var _project := ""

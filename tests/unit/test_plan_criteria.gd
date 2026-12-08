@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## corrida que arranca con «Aprobar y construir», un playtest por criterio, la corrección de los que
 ## fallan y su segunda vuelta, los que no se pueden probar, el tope y «Verificar el resto».
 
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")

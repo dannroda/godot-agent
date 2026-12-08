@@ -47,7 +47,13 @@ no se acepta. Nunca se suben los límites de la parte A para que un cambio pase.
 
 ### Capas
 
-Un archivo de la carpeta de la izquierda no hace `preload` de ninguna de la derecha:
+Son tres addons y ninguno hace `preload` (ni `load`, ni `extends`) de otro: `addons/godot_agent`
+(el agente, ForgeAgent) y `addons/anvil_mcp` (el server MCP) solo usan su carpeta y `addons/forge_anvil_common`,
+y la librería común solo se usa a sí misma (D63). Se hablan por `Engine.get_meta(&"anvil_mcp")`. La única
+excepción es `addons/godot_agent/api/agent_tool.gd`, que extiende el de AnvilMcp para las tools de
+proyecto viejas. `health.py` lo cuenta como `layers` y `test_addon_closure` lo prueba.
+
+Dentro de cada addon, un archivo de la carpeta de la izquierda no hace `preload` de ninguna de la derecha:
 
 | Carpeta | No puede depender de |
 |---|---|

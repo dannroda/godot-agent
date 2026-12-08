@@ -5,9 +5,9 @@ extends Node
 ## el modo. No usa ACP ni el agente; comparte Settings y el Agent Log (canal `cmp`, sin contenido de
 ## código salvo `completion/log_raw`). Indicador en la barra del Script Editor y atajo de on/off.
 
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const HarnessSettings := preload("../core/harness_settings.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ProjectConfig := preload("../config/project_config.gd")
 const ProjectContext := preload("project_context.gd")
 const LocalProvider := preload("local/local_provider.gd")

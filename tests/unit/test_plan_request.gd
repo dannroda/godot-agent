@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## ```plan que se vuelve la tarjeta del plan al terminar un turno de plan, y lo que sale al aprobar,
 ## editar o seguir planeando (sin pedido ACP que contestar).
 
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")

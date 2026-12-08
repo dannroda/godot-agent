@@ -3,7 +3,7 @@ extends ConfirmationDialog
 ## El formulario de una receta (m11-30), generado de sus parámetros: un control por tipo. «Usar» no
 ## manda nada: el dock pone el prompt expandido en el composer, con un chip que lleva los checks.
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const Recipes := preload("../../core/recipes.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const FORM_WIDTH := 420

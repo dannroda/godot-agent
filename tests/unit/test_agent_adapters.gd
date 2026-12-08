@@ -5,7 +5,7 @@ const AgentAdapters := preload("res://addons/godot_agent/session/agents/agent_ad
 const ClaudeExtensions := preload("res://addons/godot_agent/extensions/claude_extensions.gd")
 const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 
 func test_for_profile() -> void:

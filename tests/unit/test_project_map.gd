@@ -2,13 +2,13 @@ extends "test_case.gd"
 ## godot.project_map (m11-26): índice de solo estructura, grafo de dependencias de Godot, ranking
 ## hacia un foco y texto con presupuesto.
 
-const ProjectIndex := preload("res://addons/godot_agent/completion/project_index.gd")
-const ProjectMap := preload("res://addons/godot_agent/mcp/project_map.gd")
-const MapTools := preload("res://addons/godot_agent/mcp/tools/map_tools.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
+const ProjectIndex := preload("res://addons/forge_anvil_common/completion/project_index.gd")
+const ProjectMap := preload("res://addons/anvil_mcp/mcp/project_map.gd")
+const MapTools := preload("res://addons/anvil_mcp/mcp/tools/map_tools.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const FIXTURE := "res://tests/map_fixture"
 
@@ -190,9 +190,9 @@ func test_wait_cancels_the_worker() -> void:
 	assert_true(later.get("isError", false), "después de wait() no arma más")
 	var cut: ProjectIndex = ProjectIndex.build({"root": FIXTURE, "structure_only": true, "cancel": [true]})
 	assert_true(cut.scripts.is_empty(), "el build cortado no lee archivos")
-	var plugin := FileAccess.get_file_as_string("res://addons/godot_agent/agent_plugin.gd")
-	var exit_tree := plugin.substr(plugin.find("func _exit_tree"), 6000)
-	assert_true(exit_tree.contains("_map_tools.wait()"), "el plugin lo espera al deshabilitarse")
+	var anvil := FileAccess.get_file_as_string("res://addons/anvil_mcp/mcp/anvil.gd")
+	var stop := anvil.substr(anvil.find("func stop"), 3000)
+	assert_true(stop.contains("map_tools.wait()"), "AnvilMcp lo espera al apagarse")
 
 
 ## Revisión de next2 #24: el foco del editor con un script integrado es su escena, no

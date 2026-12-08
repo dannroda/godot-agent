@@ -8,8 +8,8 @@ extends Node
 const RemoteWatch := preload("remote_watch.gd")
 const SessionModel := preload("session_model.gd")
 const ChatEntry := preload("chat_entry.gd")
-const AgentLog := preload("../core/agent_log.gd")
-const I18n := preload("../core/i18n.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ProjectConfig := preload("../config/project_config.gd")
 
 const ACTION_DIFF := "remote_diff"

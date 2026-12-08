@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## m20-06: lo que la app aparte necesita para autorizar una llamada al editor.
 
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 
 func test_describe_opens_run_into_its_method() -> void:

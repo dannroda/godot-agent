@@ -7,7 +7,7 @@ extends "entry_view.gd"
 ## m12-61) sale igual, con quién lo mandó; desplegado si es corto.
 
 const MAX_WIDTH_RATIO := 0.85
-const UntrustedText := preload("../../../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const PathRules := preload("../../../core/path_rules.gd")
 const OutsideInput := preload("../../../session/outside_input.gd")
 ## Líneas de la etiqueta de un prompt del harness, plegado.

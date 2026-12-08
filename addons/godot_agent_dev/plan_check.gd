@@ -31,7 +31,7 @@ const ModeModels := preload("res://addons/godot_agent/core/mode_models.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
 const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const PLAN_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd"
 const PERMISSION_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/permission_view.gd"
 const SCENARIO := "res://tests/scripts/plan_mode.json"
@@ -454,7 +454,7 @@ func run_antigravity(tree: SceneTree, dock: Control, shot_prefix: String = "") -
 
 ## El CLI de Antigravity (`agy`, que se lanza con `acp`), o "" si no está instalado.
 static func _antigravity_command() -> String:
-	return preload("res://addons/godot_agent/transport/command_resolver.gd").resolve("agy")
+	return preload("res://addons/forge_anvil_common/transport/command_resolver.gd").resolve("agy")
 
 
 func _run_antigravity(command: String, source: String) -> void:

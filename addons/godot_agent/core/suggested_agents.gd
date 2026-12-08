@@ -6,7 +6,7 @@ extends RefCounted
 ## registro baja ~850 MB y no trae los modelos orquestadores.
 
 const AgentProfile := preload("agent_profile.gd")
-const CommandResolver := preload("../transport/command_resolver.gd")
+const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
 
 ## `{key, name, needs, description, profile?, registry_query?}`. `needs` y `description` son textos
 ## para la UI (se traducen; el registro de ACP solo trae descripciones en inglés, m12-28). `key`

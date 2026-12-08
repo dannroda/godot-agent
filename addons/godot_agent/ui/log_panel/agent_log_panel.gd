@@ -3,10 +3,10 @@ extends VBoxContainer
 ## Panel inferior "Agent Log" (spec §9.3): `hora · canal · mensaje` en mono, filtros por canal,
 ## copiar y modo raw con el JSON-RPC completo.
 
-const AgentLog := preload("../../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const MarkdownBBCode := preload("../markdown/markdown_bbcode.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const DiagnosticReportDialog := preload("../diagnostic_report_dialog.gd")
 
 ## Tope de caracteres del raw por línea en pantalla (el log guarda hasta AgentLog.RAW_LIMIT).

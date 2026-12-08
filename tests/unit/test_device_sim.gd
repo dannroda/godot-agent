@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m11-51: el dispositivo simulado de run_scene: presets, orientación, validación y el viaje por el
 ## entorno hasta el juego.
 
-const DeviceSim := preload("res://addons/godot_agent/playtest/runtime/device_sim.gd")
+const DeviceSim := preload("res://addons/forge_anvil_common/playtest/runtime/device_sim.gd")
 
 
 func test_presets_and_overrides() -> void:

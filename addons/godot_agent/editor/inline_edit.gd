@@ -6,7 +6,7 @@ extends Node
 ## muestra como diff junto al código: «Aceptar» reemplaza la selección (o inserta en el caret) en un
 ## solo paso de Ctrl+Z, sin tocar el disco; si el código cambió mientras tanto, no se aplica.
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 const DiffDialog := preload("../ui/diff_dialog.gd")
 

@@ -6,7 +6,7 @@ extends RefCounted
 ## cambios sin commitear (`git apply`: el harness no hace merge), dejar la rama o descartarla.
 
 const GitCheckpoints := preload("../oneshot/git_checkpoints.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const BRANCH_PREFIX := "agent/copy-"
 const COMMIT_MESSAGE := "Agent session in a separate copy"

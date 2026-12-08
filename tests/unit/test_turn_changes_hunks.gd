@@ -8,8 +8,8 @@ const TurnChanges := preload("res://addons/godot_agent/ui/turn_changes.gd")
 const TurnChangesDialog := preload("res://addons/godot_agent/ui/turn_changes_dialog.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 const BEFORE := "func a():\n\treturn 1\n\n\nfunc b():\n\treturn 2\n\n\n\n\nfunc c():\n\treturn 3\n"
 const AFTER := "func a():\n\treturn 10\n\n\nfunc b():\n\treturn 2\n\n\n\n\nfunc c():\n\treturn 30\n"

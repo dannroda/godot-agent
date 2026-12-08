@@ -1,11 +1,12 @@
-"""Arma el zip del release: todo dentro de addons/godot_agent/.
+"""Arma un zip del release: el de ForgeAgent (addons/godot_agent/) o el de AnvilMcp (addons/anvil_mcp/), cada uno
+con la librería común (addons/forge_anvil_common/), que es la misma en los dos.
 
-Toma lo que está en git de addons/godot_agent/ (nada de la config local ni del plugin de dev) y le
-suma README.md, README.es.md, CHANGELOG.md y LICENSE dentro de la carpeta del addon. Los links
+Toma lo que está en git de esas carpetas (nada de la config local ni del plugin de dev) y le
+suma README.md, README.es.md, CHANGELOG.md y LICENSE dentro de la carpeta del plugin. Los links
 relativos de los READMEs (wiki, capturas, CONTRIBUTING…) apuntan a archivos que no viajan en el zip:
 pasan a URLs de GitHub fijadas al tag (las imágenes, a raw.githubusercontent.com).
 
-Uso: python3 .github/scripts/package.py <versión> <zip de salida>
+Uso: python3 .github/scripts/package.py <versión> <zip de salida> [forge|anvil]
 """
 
 import io
@@ -16,7 +17,8 @@ import tarfile
 import zipfile
 
 REPO = "dannroda/godot-agent"
-ADDON = "addons/godot_agent/"
+PLUGINS = {"forge": "addons/godot_agent/", "anvil": "addons/anvil_mcp/"}
+COMMON = "addons/forge_anvil_common/"
 EXTRA = ["README.md", "README.es.md", "CHANGELOG.md", "LICENSE"]
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 # Markdown [texto](destino) y HTML src="destino".
@@ -36,8 +38,8 @@ def absolute_links(text: str, tag: str) -> str:
     return LINK.sub(fix, text)
 
 
-def tracked_addon_files() -> dict[str, bytes]:
-    archive = subprocess.run(["git", "archive", "--format=tar", "HEAD", ADDON], check=True, capture_output=True).stdout
+def tracked_addon_files(*folders: str) -> dict[str, bytes]:
+    archive = subprocess.run(["git", "archive", "--format=tar", "HEAD", *folders], check=True, capture_output=True).stdout
     files = {}
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         for member in tar.getmembers():
@@ -48,20 +50,23 @@ def tracked_addon_files() -> dict[str, bytes]:
 
 def main() -> None:
     version, out = sys.argv[1], sys.argv[2]
+    addon = PLUGINS[sys.argv[3] if len(sys.argv) > 3 else "forge"]
     tag = f"v{version}"
-    files = tracked_addon_files()
+    files = tracked_addon_files(addon, COMMON)
     for name in EXTRA:
         data = open(name, "rb").read()
         if name.startswith("README"):
             data = absolute_links(data.decode("utf-8"), tag).encode("utf-8")
-        files[ADDON + name] = data
+        files[addon + name] = data
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in sorted(files):
             archive.writestr(name, files[name])
-    outside = [name for name in files if not name.startswith(ADDON)]
+    outside = [name for name in files if not name.startswith((addon, COMMON))]
     if outside:
-        sys.exit(f"archivos fuera de {ADDON}: {outside}")
-    print(f"{out}: {len(files)} archivos, todos en {ADDON}")
+        sys.exit(f"archivos fuera de {addon} y {COMMON}: {outside}")
+    if not any(name.startswith(COMMON) for name in files):
+        sys.exit(f"falta {COMMON} en el zip")
+    print(f"{out}: {len(files)} archivos, en {addon} y {COMMON}")
 
 
 if __name__ == "__main__":

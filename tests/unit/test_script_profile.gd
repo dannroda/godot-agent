@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## m13-27: godot.profile_run. Parte pura (frames del profiler → funciones calientes, tipado leído del
 ## script) y las negativas de la tool que no necesitan el editor.
 
-const ScriptProfile := preload("res://addons/godot_agent/playtest/script_profile.gd")
-const ProfileTools := preload("res://addons/godot_agent/mcp/tools/profile_tools.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
+const ScriptProfile := preload("res://addons/forge_anvil_common/playtest/script_profile.gd")
+const ProfileTools := preload("res://addons/anvil_mcp/mcp/tools/profile_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const FIXTURE := "res://tests/fixtures/profile_fixture.gd"
 
 

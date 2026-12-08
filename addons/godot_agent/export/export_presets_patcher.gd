@@ -3,11 +3,13 @@ extends RefCounted
 ## Lee y parchea el exclude_filter de export_presets.cfg (red de seguridad, spec §2).
 
 const ProjectConfig := preload("../config/project_config.gd")
-const ProjectToolLoader := preload("../mcp/project_tool_loader.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 
 const PRESETS_PATH := "res://export_presets.cfg"
 const FILTER := "addons/godot_agent/*"
 const ADDON_DIR := "addons/godot_agent"
+## AnvilMcp y la librería común, si están instaladas: tampoco van en un juego exportado.
+const EXTRA_ADDON_FILTERS: PackedStringArray = ["addons/anvil_mcp/*", "addons/forge_anvil_common/*"]
 ## Archivos de prueba de una carpeta: si el filtro deja afuera todos, deja afuera cualquiera. Uno
 ## con un nombre y una extensión que no existen hace que `*.gd, *.cfg` no cuente como excluida.
 const _PROBE_FILES: PackedStringArray = ["plugin.cfg", "core/agent_log.gd", "__probe__/x/y.probe"]
@@ -17,9 +19,12 @@ const _PROBE_FILES: PackedStringArray = ["plugin.cfg", "core/agent_log.gd", "__p
 ## (m11-46): extienden un script del addon, así que en un juego exportado no cargan.
 static func wanted_filters() -> PackedStringArray:
 	var result := PackedStringArray([FILTER])
-	var tools_dir := ProjectToolLoader.resolve_dir(str(ProjectConfig.load_or_default().get(&"project_tools_dir")))
+	for extra: String in EXTRA_ADDON_FILTERS:
+		if DirAccess.dir_exists_absolute("res://" + extra.trim_suffix("/*")):
+			result.append(extra)
+	var tools_dir := ProjectDirs.resolve(str(ProjectConfig.load_or_default().get(&"project_tools_dir")), ProjectDirs.PROJECT_TOOLS_DEFAULT)
 	if DirAccess.dir_exists_absolute(tools_dir):
-		result.append(ProjectToolLoader.export_filter(tools_dir))
+		result.append(tools_dir.trim_prefix("res://") + "/*")
 	return result
 
 

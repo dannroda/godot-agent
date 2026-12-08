@@ -5,8 +5,8 @@ extends RefCounted
 ## corre; al terminar, `build` arma el informe que se muestra y se guarda en `<id>.report.json`
 ## para comparar corridas.
 
-const I18n := preload("../core/i18n.gd")
-const ExternalMcpServers := preload("../mcp/external_mcp_servers.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 
 const VERSION := 1
 const MAX_TURNS := 2000

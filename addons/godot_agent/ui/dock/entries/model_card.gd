@@ -12,9 +12,9 @@ extends VBoxContainer
 ## queda con su miniatura y un botón para volver a verla en 3D. Las de una sesión reanudada arrancan
 ## con la miniatura sola.
 
-const ModelTools := preload("../../../mcp/tools/model_tools.gd")
+const ModelPreview := preload("res://addons/forge_anvil_common/mcp/model_preview.gd")
 const AgentTheme := preload("../../agent_theme.gd")
-const I18n := preload("../../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const EditorWindows := preload("../../editor_windows.gd")
 
 ## Grupo de las tarjetas con un modelo cargado (se cuentan entre todos los chats abiertos).
@@ -29,7 +29,7 @@ const MAX_ELEVATION := 85.0
 const ORBIT_SPEED := 0.4
 const ZOOM_STEP := 1.15
 ## Distancia al centro en radios del modelo al encuadrar (la de preview_model).
-const FRAME_RADII := ModelTools.PREVIEW_RADII
+const FRAME_RADII := ModelPreview.PREVIEW_RADII
 
 ## El modelo (res://).
 var path: String = ""
@@ -174,17 +174,17 @@ func go_live() -> bool:
 		return true
 	if not is_inside_tree() or not is_node_ready():
 		return false
-	var plan := ModelTools.plan_preview({"path": path, "angles": 1})
+	var plan := ModelPreview.plan_preview({"path": path, "angles": 1})
 	if plan.has("error"):
 		_fail(str(plan.error))
 		return false
-	var model := ModelTools.model_node(plan.resource)
+	var model := ModelPreview.model_node(plan.resource)
 	plan.clear()
 	if model == null:
 		_fail(I18n.t("%s is not a 3D scene.") % path)
 		return false
 	_make_room()
-	_viewport = ModelTools.stage()
+	_viewport = ModelPreview.stage()
 	_viewport.name = "ModelCardWorld"
 	_viewport.add_child(model)
 	_camera = Camera3D.new()
@@ -198,7 +198,7 @@ func go_live() -> bool:
 	_container.add_child(_viewport)
 	_screen.add_child(_container)
 	_screen.move_child(_container, 0)
-	_box = ModelTools.model_box(model)
+	_box = ModelPreview.model_box(model)
 	if _box.size == Vector3.ZERO:
 		release(false)
 		_fail(I18n.t("%s has nothing to draw (no visible meshes).") % path)

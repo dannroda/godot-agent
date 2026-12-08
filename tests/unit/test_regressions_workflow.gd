@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## El workflow de CI de las regresiones (m16-10): versión del editor, texto del yml (headless y con
 ## render), escritura sin pisar uno que exista, y una comprobación estructural del YAML.
 
-const RegressionsWorkflow := preload("res://addons/godot_agent/review/regressions_workflow.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
+const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 
 func test_editor_version_names_the_release() -> void:
@@ -23,7 +23,7 @@ func test_workflow_text_headless_and_render() -> void:
 	assert_true(text.contains("name: Playtest regressions"), "nombre")
 	assert_true(text.contains("Install Godot 4.7.2-stable") and text.contains("Godot_v4.7.2-stable_linux.x86_64.zip"), "instala la versión del editor")
 	assert_true(text.contains("--headless --path . --import"), "importa el proyecto")
-	assert_true(text.contains("--headless --path . --script res://addons/godot_agent/playtest/regression_cli.gd 2>&1 | tee regressions-report.txt"), "corre el CLI headless y guarda el informe")
+	assert_true(text.contains("--headless --path . --script res://addons/forge_anvil_common/playtest/regression_cli.gd 2>&1 | tee regressions-report.txt"), "corre el CLI headless y guarda el informe")
 	assert_true(text.contains("if: failure()") and text.contains("actions/upload-artifact@v4") and text.contains(".godot_agent/playtests/**/*.png"), "sube informe y capturas al fallar")
 	assert_false(text.contains("xvfb"), "sin render no hay Xvfb")
 	var render := RegressionsWorkflow.workflow_text("4.8-beta2", true)

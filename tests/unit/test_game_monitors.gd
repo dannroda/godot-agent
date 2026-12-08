@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m11-43: los monitores de Performance que la probe muestrea en el juego y los nodos huérfanos.
 
-const Monitors := preload("res://addons/godot_agent/playtest/runtime/monitors.gd")
+const Monitors := preload("res://addons/forge_anvil_common/playtest/runtime/monitors.gd")
 
 
 func test_stats() -> void:

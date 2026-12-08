@@ -9,21 +9,21 @@ extends "mcp_check.gd"
 ## - game_tree, game_get, game_set, game_call, game_wait y game_input con el juego vivo (m4-07);
 ## - detectores, UI, game_script, pausa, watch y filmación con un juego con bugs plantados (M13).
 
-const GameEmbedding := preload("res://addons/godot_agent/playtest/game_embedding.gd")
+const GameEmbedding := preload("res://addons/forge_anvil_common/playtest/game_embedding.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
-const PlaytestAutoload := preload("res://addons/godot_agent/playtest/playtest_autoload.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const RUN_SCENE := "res://tests/fixtures/run_fixture.tscn"
 const BROKEN_SCENE := "res://tests/fixtures/run_broken.tscn"
 const QUITS_SCENE := "res://tests/fixtures/run_quits.tscn"
 const GAME_SCENE := "res://tests/fixtures/playtest_game/playtest_game.tscn"
-const PlaytestMemory := preload("res://addons/godot_agent/review/playtest_memory.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
 const FlipbookDialog := preload("res://addons/godot_agent/ui/flipbook_dialog.gd")
 const EditorWindows := preload("res://addons/godot_agent/ui/editor_windows.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
-const PlaytestRegressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
-const RealGamepads := preload("res://addons/godot_agent/playtest/real_gamepads.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
 ## Argumentos extra para el juego (p. ej. "--rendering-driver opengl3" bajo Xvfb, sin GPU).
 const RUN_ARGS_ENV := "GODOT_AGENT_TEST_RUN_ARGS"
 const RUN_ARGS_SETTING := "editor/run/main_run_args"
@@ -46,7 +46,7 @@ func run_run(tree: SceneTree) -> PackedStringArray:
 			model = node.get(&"_model")
 		elif script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
 			plugin_config = node.get(&"_project_config")
-			_run_tools = node.get(&"_run_tools")
+			_run_tools = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 	if _server == null or model == null:
 		failures.append("no se encontró el server o el modelo")
 		return failures

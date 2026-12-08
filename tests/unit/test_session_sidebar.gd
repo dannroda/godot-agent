@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m21-20: el estado de cada sesión dice hace cuánto.
 
 const SessionSidebar := preload("res://addons/godot_agent/standalone/session_sidebar.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
 func test_elapsed() -> void:

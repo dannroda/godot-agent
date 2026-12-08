@@ -5,16 +5,16 @@ extends Node
 ## el plugin no recompile todo esto (m16-15).
 
 const AgentExportPlugin := preload("export/agent_export_plugin.gd")
-const PlaytestAutoload := preload("playtest/playtest_autoload.gd")
+const PlaytestState := preload("session/playtest_state.gd")
 const EditorSurfaces := preload("ui/editor_surfaces.gd")
 const AgentIcon := preload("ui/agent_icon.gd")
-const AgentProcess := preload("transport/agent_process.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const EditorWindows := preload("ui/editor_windows.gd")
 const AgentTheme := preload("ui/agent_theme.gd")
 const AgentDockScene := preload("ui/dock/agent_dock.tscn")
 const AgentMainScreenScene := preload("ui/main_screen/agent_main_screen.tscn")
 const AgentLogPanelScene := preload("ui/log_panel/agent_log_panel.tscn")
-const AgentLog := preload("core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const HarnessSettings := preload("core/harness_settings.gd")
 const AgentProfile := preload("core/agent_profile.gd")
 const SettingsDialog := preload("ui/settings/settings_dialog.gd")
@@ -22,7 +22,7 @@ const ExtensionsWindow := preload("ui/extensions/extensions_window.gd")
 const ClaudeExtensions := preload("extensions/claude_extensions.gd")
 const AgentAdapters := preload("session/agents/agent_adapters.gd")
 const AgentAdapter := preload("session/agents/agent_adapter.gd")
-const I18n := preload("core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SessionHistory := preload("session/session_history.gd")
 const AccountQuotaBook := preload("core/account_quota_book.gd")
 const AccountChoices := preload("session/agents/account_choices.gd")
@@ -37,9 +37,9 @@ const TerminalHandler := preload("acp/terminal_handler.gd")
 const PermissionPolicy := preload("session/permission_policy.gd")
 const ProjectConfig := preload("config/project_config.gd")
 const Recipes := preload("core/recipes.gd")
-const ProjectDirs := preload("core/project_dirs.gd")
-const ExternalMcpServers := preload("mcp/external_mcp_servers.gd")
-const ScopeCompass := preload("mcp/scope_compass.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
 const ChatEntry := preload("session/chat_entry.gd")
 const ToolCall := preload("session/tool_call.gd")
 const DiffDialog := preload("ui/diff_dialog.gd")
@@ -61,47 +61,20 @@ const RestartResume := preload("session/restart_resume.gd")
 const GithubReviews := preload("core/github_reviews.gd")
 const InlineEditMenu := preload("editor/inline_edit_menu.gd")
 const AskAgentMenu := preload("editor/ask_agent_menu.gd")
-const McpServer := preload("mcp/mcp_server.gd")
-const McpPublication := preload("mcp/mcp_publication.gd")
-const ToolRegistry := preload("mcp/tool_registry.gd")
 const ModeModels := preload("core/mode_models.gd")
 const AgentAccounts := preload("session/agents/agent_accounts.gd")
 const ProjectModes := preload("core/project_modes.gd")
-const ProjectToolLoader := preload("mcp/project_tool_loader.gd")
-const UntrustedText := preload("mcp/untrusted_text.gd")
-const ReadTools := preload("mcp/tools/read_tools.gd")
-const CodeTools := preload("mcp/tools/code_tools.gd")
-const MapTools := preload("mcp/tools/map_tools.gd")
-const DebugTools := preload("mcp/tools/debug_tools.gd")
-const ApiTools := preload("mcp/tools/api_tools.gd")
-const ProjectTools := preload("mcp/tools/project_tools.gd")
-const AssetTools := preload("mcp/tools/asset_tools.gd")
-const AssetStore := preload("core/asset_store.gd")
-const FileTools := preload("mcp/tools/file_tools.gd")
-const ModelTools := preload("mcp/tools/model_tools.gd")
-const ResourceTools := preload("mcp/tools/resource_tools.gd")
-const TilemapTools := preload("mcp/tools/tilemap_tools.gd")
-const ValidateTools := preload("mcp/tools/validate_tools.gd")
-const AnimationTools := preload("mcp/tools/animation_tools.gd")
-const DiagnosticTools := preload("mcp/tools/diagnostic_tools.gd")
-const SupervisorClient := preload("supervisor/supervisor_client.gd")
-const NativeBuild := preload("core/native_build.gd")
-const NativeInstall := preload("core/native_install.gd")
-const SceneEditTools := preload("mcp/tools/scene_edit_tools.gd")
-const BakeTools := preload("mcp/tools/bake_tools.gd")
-const ExportTools := preload("mcp/tools/export_tools.gd")
-const RunTools := preload("mcp/tools/run_tools.gd")
-const ProfileTools := preload("mcp/tools/profile_tools.gd")
-const PlaytestRegressions := preload("review/playtest_regressions.gd")
-const RegressionsWorkflow := preload("review/regressions_workflow.gd")
-const PlaytestDebugger := preload("playtest/playtest_debugger.gd")
-const EditorUndo := preload("editor/editor_undo.gd")
-const StdioShimInstaller := preload("mcp/stdio_shim_installer.gd")
-const ErrorCollector := preload("editor/error_collector.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
+const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
+const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
+const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
 const RunErrorWatcher := preload("editor/run_error_watcher.gd")
 const HookRunner := preload("editor/hook_runner.gd")
 const ProjectHooks := preload("core/project_hooks.gd")
-const MachineApproval := preload("core/machine_approval.gd")
+const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
 const ReviewAnnotations := preload("review/review_annotations.gd")
 const ReviewStore := preload("review/review_store.gd")
 const HarnessPrompts := preload("session/harness_prompts.gd")
@@ -109,17 +82,22 @@ const AgentDock := preload("ui/dock/agent_dock.gd")
 const OneShotRun := preload("oneshot/oneshot_run.gd")
 const GameCriteria := preload("oneshot/game_criteria.gd")
 const CompletionService := preload("completion/completion_service.gd")
-const AddonUpdater := preload("core/addon_updater.gd")
-const AddonVersion := preload("core/addon_version.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const DiagnosticReport := preload("core/diagnostic_report.gd")
 const UpdateBanner := preload("ui/dock/update_banner.gd")
 const SessionCoordinator := preload("session/session_coordinator.gd")
 const SessionTabs := preload("ui/dock/session_tabs.gd")
-const SessionTools := preload("mcp/tools/session_tools.gd")
+const SessionTools := preload("session/tools/session_tools.gd")
 const SecondOpinion := preload("session/second_opinion.gd")
-const SecondOpinionTools := preload("mcp/tools/second_opinion_tools.gd")
-const TestTools := preload("mcp/tools/test_tools.gd")
+const SecondOpinionTools := preload("session/tools/second_opinion_tools.gd")
 
+## El server MCP del editor (AnvilMcp), si está: se publica en Engine.get_meta(ANVIL_META) y llama
+## al Callable de ANVIL_CLIENT_META al aparecer y al irse. ForgeAgent no depende de él: sin AnvilMcp, las
+## sesiones solo llevan los MCP de terceros.
+const ANVIL_META := &"anvil_mcp"
+const ANVIL_CLIENT_META := &"anvil_mcp_client"
+const ANVIL_VERSION := 1
 const ACTION_CONFLICT_DIFF := "conflict_diff"
 const ACTION_CONFLICT_USE_AGENT := "conflict_use_agent"
 const ACTION_CONFLICT_KEEP_MINE := "conflict_keep_mine"
@@ -140,7 +118,7 @@ const ACTION_OVERWRITE_REGRESSIONS_WORKFLOW := "overwrite_regressions_workflow"
 const ACTION_FIX_RUN_ERROR := "fix_run_error"
 const ACTION_CANCEL_MUTATION := "cancel_mutation"
 const ACTION_OPEN_MUTANT := "open_mutant"
-const MutationTesting := preload("playtest/mutation/mutation_testing.gd")
+const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
 ## «Send to the agent» del aviso de un hook de prompt (m11-24); `data` es el prompt.
 const ACTION_SEND_HOOK_PROMPT := "send_hook_prompt"
 ## Botones de la comparación de variantes (m11-90); payload {id} de la pestaña de la variante.
@@ -171,8 +149,6 @@ const UPDATE_CHECK_INTERVAL_S := 86400
 const ICON_NAME := &"Script"
 ## Id de la primera sesión (m7-44); el token principal del server MCP es el suyo.
 const PRIMARY_SESSION := "s1"
-## Cuánto espera una tool que escribe a que el editor termine de importar (m14-02).
-const IMPORT_WAIT_S := 8
 
 ## La medición de regresiones con mutantes en curso (m11-41), o null.
 var _mutation: MutationTesting = null
@@ -184,9 +160,7 @@ var _log_panel: Control
 var _model: SessionModel
 var _controller: SessionController
 ## Breakpoints, pila y pasos del debugger (m11-56).
-var _debug_tools: DebugTools
 ## godot.project_map: su worker se espera en _exit_tree.
-var _map_tools: MapTools
 var _project_config: ProjectConfig
 var _sync: EditorSync
 ## Seguir al agente (m11-33): salta a lo que edita la pestaña activa, si tiene el botón prendido.
@@ -208,14 +182,15 @@ var _turn_marks: TurnChangeMarks
 var _turn_counter: TurnCounter
 ## Snapshots por turno de todas las sesiones (m11-01); `available` queda en false sin git.
 var _turn_snapshots: TurnSnapshots
-var _mcp_server: McpServer
-var _errors: ErrorCollector
+## La API de AnvilMcp (mcp/anvil.gd) mientras está enganchado; null sin él. Sin tipo: ForgeAgent no hace
+## preload de AnvilMcp.
+var _anvil: Object = null
+## Las señales de AnvilMcp conectadas: [[señal, Callable]], para soltarlas al desengancharse.
+var _anvil_connections: Array = []
+## Los proveedores de tools de ForgeAgent registrados en AnvilMcp (sesiones y segunda opinión).
+var _anvil_providers: Array = []
 ## Errores de un run manual del juego → aviso con «Arreglar con el agente» (m11-55).
 var _run_errors: RunErrorWatcher
-var _diagnostics: DiagnosticTools
-var _playtest_debugger: PlaytestDebugger
-var _run_tools: RunTools
-var _profile_tools: ProfileTools
 var _pending_undo: Array[Dictionary] = []  # {tool, args, info, time}
 var _review_annotations: ReviewAnnotations
 var _oneshot: OneShotRun
@@ -225,12 +200,9 @@ var _settings_dialog: SettingsDialog
 var _extensions_window: ExtensionsWindow
 var _main_screen: Control
 var _fs: FsHandler
-var _registry: ToolRegistry
 ## El oráculo de la segunda opinión (m11-28): sin pestaña, se arma con la primera pregunta.
 var _second_opinion: SecondOpinion
 ## Las tools propias del proyecto (m11-46) y las claves de las frenadas que ya se avisaron.
-var _project_tools: ProjectToolLoader
-var _test_tools: TestTools
 var _tools_announced: Dictionary = {}
 ## scompass de esta máquina para el MCP de Scope Compass (m7-56): null hasta buscarlo.
 var _scompass_program: Variant = null
@@ -258,14 +230,15 @@ func _init(plugin: EditorPlugin) -> void:
 
 
 func _enter_tree() -> void:
-	PlaytestAutoload.remove_orphan(_plugin)
 	# Las extensiones ya cargaron (Godot las carga antes que los plugins): el arranque fue bueno.
 	SupervisorClient.mark_ready()
 	if SupervisorClient.is_supervised():
 		SupervisorClient.install_restart_guard(get_tree())
 
 	_export_plugin = AgentExportPlugin.new()
-	_export_plugin.setup(_remove_playtest_autoload)
+	_export_plugin.setup(func() -> void:
+		if _anvil:
+			_anvil.remove_playtest_autoload())
 	_export_plugin.on_export_begin = func(path: String) -> void:
 		if _hooks:
 			_hooks.fire({"event": ProjectHooks.EVENT_EXPORT, "path": path, "by": ProjectHooks.BY_USER})
@@ -353,14 +326,9 @@ func _enter_tree() -> void:
 		return (_sync and _sync.buffer_text(ProjectSettings.globalize_path(res_path)) != null) or res_path in EditorInterface.get_unsaved_scenes()
 	_turn_changes.holder_of = func(session: String, res_path: String) -> String:
 		return _coordinator.holder_label(session, res_path) if _coordinator else ""
-	_playtest_debugger = PlaytestDebugger.new()
-	# El juego ya leyó project.godot cuando su sesión de debug arranca: el autoload se quita ahí.
-	_playtest_debugger.session_started.connect(_remove_playtest_autoload)
-	_playtest_debugger.session_stopped.connect(_remove_playtest_autoload)
-	# Las instancias extra de run_scene (m11-50) lo registran otra vez justo antes de lanzarse.
-	_playtest_debugger.instance_event.connect(_on_playtest_instance_event)
-	_plugin.add_debugger_plugin(_playtest_debugger)
-	_start_mcp_server()
+	Engine.set_meta(ANVIL_CLIENT_META, _attach_anvil)
+	if Engine.has_meta(ANVIL_META):
+		_attach_anvil(Engine.get_meta(ANVIL_META))
 
 	_review_annotations = ReviewAnnotations.new()
 	_review_annotations.setup(_controller.review, _model, _settings.accent_color())
@@ -557,15 +525,9 @@ func _exit_tree() -> void:
 		if _controller.history:
 			_controller.history.flush()  # la última escritura del historial va en un worker
 		_controller = null
-	if _mcp_server:
-		McpPublication.remove(EditorContext.project_path())
-		_log.remove_secret(_mcp_server.token)
-		_mcp_server.stop()
-		_mcp_server.queue_free()
-		_mcp_server = null
-	if _errors:
-		_errors.stop()
-		_errors = null
+	if Engine.get_meta(ANVIL_CLIENT_META, Callable()) == Callable(self, &"_attach_anvil"):
+		Engine.remove_meta(ANVIL_CLIENT_META)
+	_detach_anvil()
 	if _remote_activity:
 		_remote_activity.queue_free()
 		_remote_activity = null
@@ -605,34 +567,7 @@ func _exit_tree() -> void:
 		_extensions_window = null
 	_main_screen = null
 	_fs = null
-	# El índice del mapa se arma en un worker: cortarlo y esperarlo antes de que se descargue el addon.
-	if _map_tools:
-		_map_tools.wait()
-		_map_tools = null
-	_registry = null
-	_project_tools = null
-	if _test_tools:
-		_test_tools.stop()
-		_test_tools = null
-	var filesystem := EditorInterface.get_resource_filesystem()
-	if filesystem and filesystem.filesystem_changed.is_connected(_on_project_tools_changed):
-		filesystem.filesystem_changed.disconnect(_on_project_tools_changed)
-	_diagnostics = null
-	if _profile_tools:
-		_profile_tools.shutdown()
-		_profile_tools = null
-	var debugger_node := _editor_debugger_node()
-	if debugger_node and debugger_node.is_connected(&"breakpoint_toggled", _on_editor_breakpoint_toggled):
-		debugger_node.disconnect(&"breakpoint_toggled", _on_editor_breakpoint_toggled)
-	_debug_tools = null
-	if _playtest_debugger:
-		_plugin.remove_debugger_plugin(_playtest_debugger)
-		_playtest_debugger = null
-	if _run_tools:
-		_run_tools.editor_watch.stop()
-	_run_tools = null
 	_run_errors = null
-	PlaytestAutoload.unregister(_plugin)
 
 	if _export_plugin:
 		_plugin.remove_export_plugin(_export_plugin)
@@ -653,11 +588,6 @@ static func _editor_debugger_node() -> Node:
 	return found[0] if not found.is_empty() and found[0].has_signal(&"breakpoint_toggled") else null
 
 
-func _on_editor_breakpoint_toggled(path: String, line: int, enabled: bool) -> void:
-	if _debug_tools:
-		_debug_tools.on_user_breakpoint_toggled(path, line, enabled)
-
-
 func _on_game_breaked() -> void:
 	await get_tree().create_timer(BREAK_READ_DELAY_S).timeout
 	if _run_errors:
@@ -669,7 +599,7 @@ func _on_game_breaked() -> void:
 ## Un guardado del editor (m11-24): es del agente si una tool suya está corriendo.
 func _on_saved_for_hooks(res_path: String) -> void:
 	if _hooks and res_path.begins_with("res://"):
-		var by := ProjectHooks.BY_AGENT if _registry and _registry.running_calls > 0 else ProjectHooks.BY_USER
+		var by := ProjectHooks.BY_AGENT if _anvil and _anvil.running_calls() > 0 else ProjectHooks.BY_USER
 		_hooks.fire({"event": ProjectHooks.EVENT_SAVED, "path": res_path, "by": by})
 
 
@@ -699,12 +629,12 @@ func _run_hook_action(hook: Dictionary, event: Dictionary) -> Dictionary:
 	match str(hook.action):
 		ProjectHooks.ACTION_TOOL:
 			var args: Dictionary = hook.args
-			var group := _registry.tool_group(str(hook.tool), args) if _registry else ""
+			var group: String = _anvil.tool_group(str(hook.tool), args) if _anvil else ""
 			if group.is_empty():
 				return {"ok": false, "output": "There is no tool godot.%s." % hook.tool}
 			if not group in ProjectHooks.TOOL_GROUPS:
 				return {"ok": false, "output": "godot.%s is in the «%s» group: a hook only runs tools that read, check or run the game (%s)." % [hook.tool, group, ", ".join(ProjectHooks.TOOL_GROUPS)]}
-			var text: String = await _registry.run_for_user(str(hook.tool), args)
+			var text: String = await _anvil.run_for_user(str(hook.tool), args)
 			return {"ok": true, "output": text}
 		ProjectHooks.ACTION_PROMPT:
 			return _hook_prompt(hook, event)
@@ -753,31 +683,39 @@ func _on_run_error(info: Dictionary) -> void:
 
 ## «+ contexto → Señalar en el juego…» (m11-37): el nodo bajo el punto `uv` de la captura, por el probe.
 func _point_game_for_dock(uv: Vector2) -> Dictionary:
-	if not EditorInterface.is_playing_scene():
-		return {"error": I18n.t("No game is running.")}
-	if _run_tools == null or not _playtest_debugger.has_probe():
-		return {"error": I18n.t("This run has no playtest autoload, so it cannot be captured. Run it from the agent, or enable «Use the playtest autoload also when running the game manually» in Settings → Advanced.")}
-	if _playtest_debugger.any_breaked():
-		return {"error": I18n.t("The game is stopped in the debugger: continue it first.")}
-	return await _run_tools.point_at(uv)
+	var why := _game_unavailable(false)
+	return {"error": why} if not why.is_empty() else await _anvil.point_at(uv)
 
 
 ## «+ contexto → Captura del juego»: el frame como Image, o el motivo (traducido) si no se puede.
 func _capture_game_for_dock() -> Variant:
+	var why := _game_unavailable(true)
+	if not why.is_empty():
+		return why
+	var frame: Variant = await _anvil.capture_game()
+	return frame if frame is Image else I18n.t("Could not capture the game frame.")
+
+
+## Por qué no se puede capturar ni señalar el juego (traducido), o "".
+func _game_unavailable(allow_breaked: bool) -> String:
 	if not EditorInterface.is_playing_scene():
 		return I18n.t("No game is running.")
-	if _run_tools == null or not _playtest_debugger.has_probe():
-		return I18n.t("This run has no playtest autoload, so it cannot be captured. Run it from the agent, or enable «Use the playtest autoload also when running the game manually» in Settings → Advanced.")
-	var frame: Variant = await _run_tools.capture_frame()
-	return frame if frame is Image else I18n.t("Could not capture the game frame.")
+	if _anvil == null:
+		return I18n.t("The editor tools (AnvilMcp) are not installed, so the game cannot be captured.")
+	match str(_anvil.game_unavailable(allow_breaked)):
+		"no_game":
+			return I18n.t("No game is running.")
+		"no_probe":
+			return I18n.t("This run has no playtest autoload, so it cannot be captured. Run it from the agent, or enable «Use the playtest autoload also when running the game manually» in Settings → Advanced.")
+		"breaked":
+			return I18n.t("The game is stopped in the debugger: continue it first.")
+		_:
+			return ""
 
 
 ## Justo antes de correr el juego: alta del autoload de playtest si el run lo pidió el harness
 ## (run_scene) o si Settings lo activa también para los runs manuales (spec §6).
 func build() -> bool:
-	var requested := _run_tools != null and _run_tools.harness_requested
-	if requested or (_project_config and _project_config.playtest_on_manual_runs):
-		PlaytestAutoload.register(_plugin)
 	return true
 
 
@@ -995,12 +933,12 @@ func _on_dock_action(action: String, payload: Variant) -> void:
 ## Repite los playtests guardados sin agente (m16-06), `repeat` veces cada uno (m11-42), y deja el
 ## resultado en el chat. Con varias corridas, las inestables quedan marcadas en el panel.
 func _run_regressions(repeat: int = 1) -> void:
-	if _run_tools == null or _run_tools.regressions_running:
+	if _anvil == null or _anvil.regressions_running():
 		return
 	var entries := PlaytestRegressions.new().list()
 	repeat = clampi(repeat, 1, PlaytestRegressions.MAX_REPEAT)
 	_model.add_notice((I18n.t("Running the saved regressions (%d) without the agent…") % entries.size()) if repeat == 1 else I18n.t("Running the saved regressions (%d), %d times each, without the agent…") % [entries.size(), repeat], ChatEntry.NoticeLevel.INFO)
-	var results := await _run_tools.run_saved_regressions(entries, repeat)
+	var results: Array = await _anvil.run_saved_regressions(entries, repeat)
 	_controller.review.changed.emit()  # el panel muestra cuántas quedaron inestables
 	var summary := PlaytestRegressions.summary(results, false, Callable(I18n, &"t"))
 	# La salida trae los textos del juego en sobres con el marcador del proceso: sin sellar, el marcador
@@ -1135,7 +1073,7 @@ func _undo_tool_call(call_id: String) -> void:
 	var call := model.tool_call(call_id)
 	if call == null or not call.can_undo():
 		return
-	var reason := EditorUndo.undo(call.undo_info)
+	var reason: String = _anvil.undo(call.undo_info) if _anvil else I18n.t("the editor tools (AnvilMcp) are not installed")
 	if reason.is_empty():
 		call.undo_done = true
 		model.touch_tool_call(call)
@@ -1152,172 +1090,101 @@ func _asset_store() -> AssetStore:
 	return _store
 
 
-## Server MCP con las tools godot.* (spec §5). La política de permisos se aplica del lado del server
-## con el modo actual del harness; "ask" muestra una tarjeta y vence a los permission_timeout_s.
-func _start_mcp_server() -> void:
-	_errors = ErrorCollector.new()
-	_errors.start()
-	var registry := ToolRegistry.new()
-	_registry = registry
-	registry.agent_log = _log
-	registry.max_output_chars = _project_config.max_output_chars
-	registry.max_image_side = _project_config.max_image_side
-	registry.compact = _project_config.compact_tools
-	registry.session_authorizer = func(caller: String, group: String, title: String, description: String) -> bool:
-		# La app aparte (m20-06) autoriza cada llamada con el modo y la tarjeta de su pestaña antes de
-		# mandarla; su token no lo ve ningún agente.
-		if caller == McpPublication.APP_CALLER:
-			return true
+## AnvilMcp apareció (o se fue, con null): ForgeAgent le pone sus hooks y escucha sus señales. Las sesiones
+## que ya estaban abiertas no reciben el server hasta que se reabren.
+func _attach_anvil(anvil: Object) -> void:
+	_detach_anvil()
+	if anvil == null:
+		return
+	if not anvil.has_method(&"api_version") or int(anvil.api_version()) != ANVIL_VERSION:
+		_log.add(AgentLog.CH_MCP, "the editor tools (AnvilMcp) speak another API version: the godot.* tools stay off")
+		return
+	_anvil = anvil
+	anvil.authorizer = func(caller: String, group: String, title: String, description: String) -> bool:
 		var controller := _controller_of(_session_of(caller))
 		return controller != null and await controller.authorize(group, title, description, {}, _project_config.permission_timeout_s)
-	registry.guard = _guard_tool
-	registry.precheck = _precheck_tool
-	registry.result_note = func(caller: String, _tool_name: String, args: Dictionary) -> String:
+	anvil.guard = _guard_tool
+	anvil.precheck = _precheck_tool
+	anvil.result_note = func(caller: String, _tool_name: String, args: Dictionary) -> String:
 		var controller := _controller_of(_session_of(caller))
 		return controller.path_rules_for_tool(args) if controller else ""
-	registry.error_mark = _errors.mark
-	registry.loop_exempt = RunTools.playtest_guards
-	registry.tool_loop.connect(_on_tool_loop)
-	registry.errors_since = _errors.entries_since
-	registry.register_provider(ReadTools.new())
-	# dependencies (m11-78) va por godot.methods: el núcleo de la lista compacta queda como estaba.
-	registry.mark_extended(PackedStringArray(["dependencies"]))
-	_map_tools = MapTools.new()
-	_map_tools.editor_focus = _editor_focus
-	registry.register_provider(_map_tools)
-	# read_function (m11-83), find_symbols y find_references (m11-82) en la lista corta: navegar el
-	# código sin la shell ni leer archivos enteros.
-	var code_tools := CodeTools.new()
-	code_tools.unsaved_buffer = _sync.buffer_text
-	registry.register_provider(code_tools)
-	var api_tools := ApiTools.new()
-	api_tools.doc_cache_path = ApiTools.editor_doc_cache_path()
-	registry.register_provider(api_tools, true)
-	_diagnostics = DiagnosticTools.new()
-	_diagnostics.setup(_errors, EditorContext.project_path())
-	registry.register_provider(_diagnostics)
-	# Solo las usa un proyecto con GDExtension (m19-01): no gastan contexto en los demás.
-	# restart_editor sirve en cualquier proyecto (m12-54): plugins, ajustes que piden reinicio.
-	registry.mark_extended(PackedStringArray(["build_extension", "test_extension", "install_extension"]))
-	# Por el campo _registry, no la variable local: capturarla armaría un ciclo registry → tool →
-	# DiagnosticTools → lambda → registry, que no se libera al apagar el plugin (plugin_cycle).
-	_diagnostics.restarter = func(supervise: bool, reason: String) -> String:
+	anvil.unsaved_buffer = func(abs_path: String) -> Variant: return _sync.buffer_text(abs_path) if _sync else null
+	anvil.restarter = func(supervise: bool, reason: String) -> String:
 		# Después de devolver el resultado de la tool: el agente lo recibe antes de que se cierre.
-		return _restart_and_resume(supervise, reason, _session_of(_registry.current_caller if _registry else ""), RESTART_DELAY_S)
-	_diagnostics.restart_note = func() -> String: return _restart_warning(_session_of(_registry.current_caller if _registry else ""))
-	var edit_tools := SceneEditTools.new()
-	edit_tools.on_action = _on_mcp_edit_action
-	registry.register_provider(edit_tools)
-	registry.register_provider(ProjectTools.new(), true)
-	var asset_tools := AssetTools.new()
-	asset_tools.store = _asset_store()
-	registry.register_provider(asset_tools, true)
-	var file_tools := FileTools.new()
-	file_tools.on_file_written = _after_agent_write
-	file_tools.unsaved_buffer = _sync.buffer_text
-	registry.register_provider(file_tools, true)
-	var model_tools := ModelTools.new()
-	model_tools.on_file_written = _after_agent_write
-	registry.register_provider(model_tools, true)
-	registry.register_provider(ResourceTools.new(), true)
-	var tilemap_tools := TilemapTools.new()
-	tilemap_tools.on_action = _on_mcp_edit_action
-	registry.register_provider(tilemap_tools, true)
-	registry.register_provider(ValidateTools.new(), true)
-	_test_tools = TestTools.new()
-	_test_tools.checks = func() -> Array: return _project_config.turn_checks if _project_config else []
-	_test_tools.is_approved = _settings.is_command_approved
-	# La carpeta del proyecto del editor, como los checks: la clave es la misma en una copia aparte.
-	_test_tools.project_dir = ProjectSettings.globalize_path("res://")
-	_test_tools.log_line = func(text: String) -> void:
-		if _log:
-			_log.add(AgentLog.CH_PROC, text)
-	registry.register_provider(_test_tools)
-	var animation_tools := AnimationTools.new()
-	animation_tools.on_action = _on_mcp_edit_action
-	registry.register_provider(animation_tools, true)
-	var bake_tools := BakeTools.new()
-	bake_tools.on_action = _on_mcp_edit_action
-	registry.register_provider(bake_tools, true)
-	registry.register_provider(ExportTools.new(), true)
-	_run_tools = RunTools.new()
-	_run_tools.setup(_errors, _playtest_debugger)
-	_run_tools.max_image_side = _project_config.max_image_side
-	_run_tools.cleanup = _remove_playtest_autoload
-	_run_tools.register_autoload = _register_playtest_autoload
-	_run_tools.agent_log = _log
-	registry.register_provider(_run_tools)
+		return _restart_and_resume(supervise, reason, _session_of(_anvil.current_caller() if _anvil else ""), RESTART_DELAY_S)
+	anvil.restart_note = func() -> String: return _restart_warning(_session_of(_anvil.current_caller() if _anvil else ""))
+	anvil.playtest_on_manual_runs = func() -> bool: return _project_config != null and _project_config.playtest_on_manual_runs
+	# Con el agente, mandan sus ajustes del proyecto y sus aprobaciones (los mismos de antes de AnvilMcp).
+	anvil.is_approved = _settings.is_command_approved
+	anvil.turn_checks = func() -> Array: return _project_config.turn_checks if _project_config else []
+	_configure_anvil()
+	_log.add_secret(str(anvil.token()))
 	_run_errors = RunErrorWatcher.new()
-	_run_errors.errors = _errors
-	_run_errors.launched_by_harness = func() -> bool: return _run_tools != null and _run_tools.harness_run
-	_run_errors.break_reason = PlaytestDebugger.break_reason
-	_run_errors.still_breaked = func() -> bool: return _playtest_debugger != null and _playtest_debugger.any_breaked()
+	_run_errors.errors = anvil.errors
+	_run_errors.launched_by_harness = func() -> bool: return _anvil != null and _anvil.harness_run()
+	_run_errors.break_reason = func() -> String: return _anvil.break_reason() if _anvil else ""
+	_run_errors.still_breaked = func() -> bool: return _anvil != null and _anvil.any_breaked()
 	_run_errors.enabled = func() -> bool: return _settings != null and _settings.offer_fix_on_run_error()
 	_run_errors.error_found.connect(_on_run_error)
-	_run_tools.regressions_finished.connect(func(results: Array) -> void:
-		if _hooks:
-			var failed := results.filter(func(result: Dictionary) -> bool: return not result.passed and not result.get("flaky", false))
-			var lines := PackedStringArray(failed.map(func(result: Dictionary) -> String: return "✗ " + str(result.get("goal", ""))))
-			_hooks.fire({"event": ProjectHooks.EVENT_REGRESSIONS, "path": "", "by": ProjectHooks.BY_AGENT if _registry and _registry.running_calls > 0 else ProjectHooks.BY_USER,
-				"errors": failed.size(), "lines": lines}))
 	_run_errors.game_ended.connect(func(info: Dictionary) -> void:
 		if _hooks:
 			_hooks.fire({"event": ProjectHooks.EVENT_GAME_STOPPED, "path": "", "by": info.by, "errors": info.count, "lines": info.lines}))
-	# Después de run_tools.setup: cuando llega la señal, run_tools ya decidió quién lanzó el run.
-	_playtest_debugger.session_started.connect(_run_errors.on_game_started)
-	_playtest_debugger.session_breaked.connect(_on_game_breaked)
-	_playtest_debugger.session_stopped.connect(_run_errors.on_game_stopped)
-	_debug_tools = DebugTools.new()
-	_debug_tools.setup(_run_tools, _playtest_debugger)
-	_debug_tools.caller = func() -> String: return _registry.current_caller if _registry else ""
-	_debug_tools.user_breakpoints = func() -> PackedStringArray: return EditorInterface.get_script_editor().get_breakpoints()
-	var debugger_node := _editor_debugger_node()
-	if debugger_node:
-		debugger_node.connect(&"breakpoint_toggled", _on_editor_breakpoint_toggled)
-	registry.register_provider(_debug_tools)
-	registry.mark_extended(RunTools.GAME_TOOLS)
-	# m13-27: lee el profiler por una API interna del editor; sin ella, la tool contesta por qué no puede.
-	_profile_tools = ProfileTools.new()
-	_profile_tools.setup(_run_tools, _playtest_debugger)
-	registry.register_provider(_profile_tools, true)
+	_connect_anvil(&"log_line", func(channel: StringName, message: String, raw: String) -> void:
+		if _log:
+			_log.add(channel, message, raw))
+	_connect_anvil(&"tool_loop", _on_tool_loop)
+	_connect_anvil(&"edit_action", _on_mcp_edit_action)
+	_connect_anvil(&"file_written", _after_agent_write)
+	_connect_anvil(&"project_tools_changed", _on_project_tools_changed)
+	_connect_anvil(&"game_started", _run_errors.on_game_started)
+	_connect_anvil(&"game_breaked", _on_game_breaked)
+	_connect_anvil(&"game_stopped", _run_errors.on_game_stopped)
+	_connect_anvil(&"regressions_finished", func(results: Array) -> void:
+		if _hooks:
+			var failed := results.filter(func(result: Dictionary) -> bool: return not result.passed and not result.get("flaky", false))
+			var lines := PackedStringArray(failed.map(func(result: Dictionary) -> String: return "✗ " + str(result.get("goal", ""))))
+			_hooks.fire({"event": ProjectHooks.EVENT_REGRESSIONS, "path": "", "by": ProjectHooks.BY_AGENT if _anvil and _anvil.running_calls() > 0 else ProjectHooks.BY_USER,
+				"errors": failed.size(), "lines": lines}))
 	var session_tools := SessionTools.new()
-	# Por el campo y no por `registry`: el registro guarda la tool y la lambda no puede guardarlo a él.
-	session_tools.caller = func() -> String: return _session_of(_registry.current_caller if _registry else "")
+	# Por el campo: el registro guarda la tool y la lambda no puede guardarlo a él.
+	session_tools.caller = func() -> String: return _session_of(_anvil.current_caller() if _anvil else "")
 	session_tools.describe = _describe_sessions
 	session_tools.send = _send_to_session
 	session_tools.request_mode = _request_mode
 	session_tools.propose_variants = _propose_variants
-	registry.register_provider(session_tools, true)
 	var second_opinion_tools := SecondOpinionTools.new()
-	second_opinion_tools.caller = func() -> String: return _session_of(_registry.current_caller if _registry else "")
+	second_opinion_tools.caller = func() -> String: return _session_of(_anvil.current_caller() if _anvil else "")
 	second_opinion_tools.ask = _ask_second_opinion_tool
-	registry.register_provider(second_opinion_tools, true)
-	_project_tools = ProjectToolLoader.new()
-	_project_tools.dir = ProjectToolLoader.resolve_dir(_project_config.project_tools_dir)
-	# La carpeta del proyecto del editor, no la de una copia aparte: la clave es la misma en las dos.
-	_project_tools.project_dir = ProjectSettings.globalize_path("res://")
-	_project_tools.is_approved = _settings.is_command_approved
-	# Lambdas que capturan el plugin, no el registro: el registro guarda el loader.
-	_project_tools.reserved = func(tool_name: String) -> bool: return _registry != null and _registry.is_builtin(tool_name)
-	_project_tools.log_line = func(text: String) -> void: _log.add(AgentLog.CH_MCP, text)
-	_project_tools.undo_redo = EditorInterface.get_editor_undo_redo()
-	registry.project_tools = _project_tools
-	_project_tools.changed.connect(_on_project_tools_changed)
-	var filesystem := EditorInterface.get_resource_filesystem()
-	if not filesystem.filesystem_changed.is_connected(_on_project_tools_changed):
-		filesystem.filesystem_changed.connect(_on_project_tools_changed)
-	_mcp_server = McpServer.new()
-	_mcp_server.registry = registry
-	_mcp_server.agent_log = _log
-	_mcp_server.describer = func(caller: String, tool_name: String, args: Dictionary) -> Dictionary:
-		return registry.describe(tool_name, args) if caller == McpPublication.APP_CALLER else {}
-	add_child(_mcp_server)
-	if _mcp_server.start(_settings.mcp_port()) == OK:
-		_log.add_secret(_mcp_server.token)
-		var app_token := _mcp_server.session_token(McpPublication.APP_CALLER)
-		_log.add_secret(app_token)
-		if McpPublication.publish(EditorContext.project_path(), _mcp_server.url(), app_token) != OK:
-			_log.add(AgentLog.CH_MCP, "could not publish the MCP for the separate window")
+	_anvil_providers = [session_tools, second_opinion_tools]
+	for provider: Object in _anvil_providers:
+		anvil.register_provider(provider, true)
+
+
+func _configure_anvil() -> void:
+	if _anvil and _project_config:
+		_anvil.configure(_project_config.max_output_chars, _project_config.max_image_side, _project_config.compact_tools, _project_config.project_tools_dir)
+
+
+func _connect_anvil(signal_name: StringName, callable: Callable) -> void:
+	_anvil.connect(signal_name, callable)
+	_anvil_connections.append([signal_name, callable])
+
+
+## Suelta a AnvilMcp: sus hooks ya no apuntan a este plugin y las tools de ForgeAgent salen de su registro.
+func _detach_anvil() -> void:
+	if _anvil == null:
+		return
+	if is_instance_valid(_anvil):
+		for pair: Array in _anvil_connections:
+			if _anvil.is_connected(pair[0], pair[1]):
+				_anvil.disconnect(pair[0], pair[1])
+		for provider: Object in _anvil_providers:
+			_anvil.unregister_provider(provider)
+		_anvil.release_client()
+	_anvil_connections.clear()
+	_anvil_providers.clear()
+	_anvil = null
+	_run_errors = null
 
 
 ## Entradas `mcpServers` para session/new: la del addon (HTTP si el agente lo soporta; si no, el
@@ -1326,17 +1193,14 @@ func _mcp_servers(session: String = PRIMARY_SESSION, model: SessionModel = null)
 	if model == null:
 		model = _model
 	var result: Array = []
-	if _mcp_server and _mcp_server.is_listening():
-		var token := _mcp_server.token if session == PRIMARY_SESSION else _mcp_server.session_token(session)
-		_log.add_secret(token)  # el de cada pestaña también: el JSON crudo de session/new lo lleva
-		if model.supports_http_mcp():
-			result.append(_mcp_server.http_server_entry(token))
+	if _anvil and _anvil.is_listening():
+		var key := "" if session == PRIMARY_SESSION else session
+		_log.add_secret(str(_anvil.token(key)))  # el de cada pestaña también: el JSON crudo de session/new lo lleva
+		var entry: Dictionary = _anvil.server_entry(key, model.supports_http_mcp())
+		if entry.is_empty():
+			_log.add(AgentLog.CH_MCP, "could not prepare the stdio shim in user://: the agent will not have the godot.* tools")
 		else:
-			var entry := StdioShimInstaller.server_entry(McpServer.SERVER_NAME, _mcp_server.url(), token)
-			if entry.is_empty():
-				_log.add(AgentLog.CH_MCP, "could not prepare the stdio shim in user://: the agent will not have the godot.* tools")
-			else:
-				result.append(entry)
+			result.append(entry)
 	var held: Array = []
 	for server: Dictionary in _external_mcp_servers():
 		if not bool(server.enabled):
@@ -1367,17 +1231,16 @@ func _mcp_servers(session: String = PRIMARY_SESSION, model: SessionModel = null)
 ## Algo cambió en el filesystem: una tool del proyecto nueva o editada (también por el agente) queda
 ## frenada, y se avisa una vez en todas las pestañas (m11-46).
 func _on_project_tools_changed() -> void:
-	if _project_tools != null:
+	if _anvil != null:
 		_announce_held_tools(_models(), false)
 
 
 ## El aviso de las tools del proyecto sin aprobar. `all`: todas (al empezar una sesión); si no, solo
 ## las que no se avisaron todavía.
 func _announce_held_tools(models: Array, all: bool) -> void:
-	if _project_tools == null:
+	if _anvil == null:
 		return
-	_project_tools.refresh()
-	var held: Array = _project_tools.held().filter(func(item: Dictionary) -> bool: return all or not _tools_announced.has(item.key))
+	var held: Array = _anvil.held_project_tools().filter(func(item: Dictionary) -> bool: return all or not _tools_announced.has(item.key))
 	if held.is_empty():
 		return
 	for item: Dictionary in held:
@@ -1427,7 +1290,8 @@ func _prompt_variables() -> Dictionary:
 		"project_name": str(ProjectSettings.get_setting("application/config/name", "")),
 		"project_path": EditorContext.project_path(),
 		"godot_version": Engine.get_version_info().string,
-		"project_tools_dir": ProjectToolLoader.resolve_dir(_project_config.project_tools_dir),
+		"project_tools_dir": ProjectDirs.resolve(_project_config.project_tools_dir, ProjectDirs.PROJECT_TOOLS_DEFAULT),
+		"godot_tools": _anvil != null and _anvil.is_listening(),
 	}
 
 
@@ -1462,7 +1326,7 @@ func _set_project_folder(kind: String, path: String) -> String:
 	var property: String = {ExtensionsWindow.FOLDER_RECIPES: "recipes_dir", ExtensionsWindow.FOLDER_MODES: "modes_dir", ExtensionsWindow.FOLDER_PROJECT_TOOLS: "project_tools_dir"}.get(kind, "")
 	if property.is_empty() or _project_config == null:
 		return "Unknown folder: %s" % kind
-	var normalized := ProjectToolLoader.normalize_dir(path) if kind == ExtensionsWindow.FOLDER_PROJECT_TOOLS else ProjectDirs.normalize(path)
+	var normalized := ProjectDirs.normalize(path) if kind == ExtensionsWindow.FOLDER_PROJECT_TOOLS else ProjectDirs.normalize(path)
 	if normalized.is_empty():
 		return I18n.t("«%s» can't be used: pick a visible folder inside the project, outside addons/godot_agent.") % path
 	var before: Variant = _project_config.get(property)
@@ -1612,15 +1476,19 @@ func _install_update(release: Dictionary) -> void:
 	if _controller:
 		_controller.stop()
 	var backup := ProjectSettings.globalize_path(UPDATE_BACKUP_DIR % AddonVersion.version())
-	var installed := AddonUpdater.install(staged.dir, ProjectSettings.globalize_path(AddonUpdater.ADDON_DIR), backup)
-	if not installed.ok:
-		RestartResume.discard(SupervisorClient.state_dir())
-		_log.add(AgentLog.CH_UPDATE, "could not install %s: %s" % [release.version, installed.error])
-		_update_banner.set_error(installed.error)
-		return
-	_log.add(AgentLog.CH_UPDATE, "installed %s: %d files written, %d removed, backed up: %s" % [release.version, installed.written, installed.removed.size(), ", ".join(installed.backed_up) if not installed.backed_up.is_empty() else "none"])
-	if not installed.backed_up.is_empty():
-		print("Godot Agent Harness: %s" % (I18n.t("your previous %s were saved in %s") % [", ".join(installed.backed_up), backup]))
+	var backed_up: PackedStringArray = []
+	for folder: String in staged.dirs:
+		var installed := AddonUpdater.install(staged.dirs[folder], ProjectSettings.globalize_path("res://addons/" + folder), backup if folder == "godot_agent" else backup.path_join(folder))
+		if not installed.ok:
+			RestartResume.discard(SupervisorClient.state_dir())
+			_log.add(AgentLog.CH_UPDATE, "could not install %s in addons/%s: %s" % [release.version, folder, installed.error])
+			_update_banner.set_error(installed.error)
+			return
+		_log.add(AgentLog.CH_UPDATE, "installed %s in addons/%s: %d files written, %d removed, backed up: %s" % [release.version, folder, installed.written, installed.removed.size(), ", ".join(installed.backed_up) if not installed.backed_up.is_empty() else "none"])
+		if folder == "godot_agent":
+			backed_up = installed.backed_up
+	if not backed_up.is_empty():
+		print("Godot Agent Harness: %s" % (I18n.t("your previous %s were saved in %s") % [", ".join(backed_up), backup]))
 	EditorInterface.restart_editor(false)
 
 
@@ -1649,7 +1517,7 @@ func _get_settings_dialog() -> SettingsDialog:
 	_settings_dialog.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_settings_dialog.setup(_settings, _project_config)
 	_settings_dialog.mcp_url_provider = func() -> String:
-		return _mcp_server.url() if _mcp_server and _mcp_server.is_listening() else ""
+		return _anvil.url() if _anvil else ""
 	_settings_dialog.regenerate_token = _regenerate_mcp_token
 	_settings_dialog.seen_mcp_servers_provider = func() -> PackedStringArray:
 		var names := PackedStringArray(_controller.seen_mcp_servers.keys())
@@ -1676,7 +1544,7 @@ func _get_extensions_window() -> ExtensionsWindow:
 	_extensions_window = ExtensionsWindow.new()
 	_extensions_window.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_extensions_window.addon_servers_provider = _external_mcp_servers
-	_extensions_window.tools_catalog_provider = func() -> Array[Dictionary]: return _registry.catalog() if _registry else ([] as Array[Dictionary])
+	_extensions_window.tools_catalog_provider = func() -> Array[Dictionary]: return _anvil.catalog() if _anvil else ([] as Array[Dictionary])
 	_extensions_window.tools_policy_provider = func() -> PermissionPolicy: return PermissionPolicy.new(_project_config.permissions if _project_config else {})
 	_extensions_window.tools_compact_provider = func() -> bool: return _project_config != null and _project_config.compact_tools
 	_extensions_window.tools_approve = func(data: Dictionary) -> void:
@@ -1690,7 +1558,7 @@ func _get_extensions_window() -> ExtensionsWindow:
 			_extensions_window.hide()
 			(dock as AgentDock).open_recipe(slug))
 	_extensions_window.modes_dir_provider = _modes_dir
-	_extensions_window.project_tools_dir_provider = func() -> String: return ProjectToolLoader.resolve_dir(_project_config.project_tools_dir if _project_config else "")
+	_extensions_window.project_tools_dir_provider = func() -> String: return ProjectDirs.resolve(_project_config.project_tools_dir if _project_config else "", ProjectDirs.PROJECT_TOOLS_DEFAULT)
 	_extensions_window.folder_setter = _set_project_folder
 	_extensions_window.mode_use_requested.connect(func(slug: String) -> void:
 		var dock := _tabs.dock(_active_session_id()) as AgentDock if _tabs else null
@@ -1732,11 +1600,7 @@ func _on_settings_saved() -> void:
 		controller.fs.extra_roots = _project_config.extra_fs_roots
 		if controller.cwd == EditorContext.project_path():  # una copia (m11-09) tiene los suyos
 			controller.snapshots = _turn_snapshots if _project_config.turn_snapshots else null
-	_registry.max_output_chars = _project_config.max_output_chars
-	_registry.max_image_side = _project_config.max_image_side
-	_registry.compact = _project_config.compact_tools
-	_project_tools.dir = ProjectToolLoader.resolve_dir(_project_config.project_tools_dir)
-	_run_tools.max_image_side = _project_config.max_image_side
+	_configure_anvil()
 	_main_screen.call(&"set_defaults", _oneshot_defaults())
 	_oneshot.loops.repeats = _project_config.loop_repeats
 	_oneshot.qa_max_rounds = _project_config.qa_rounds
@@ -1747,10 +1611,11 @@ func _on_settings_saved() -> void:
 
 ## Mismo puerto (para no cambiar la URL), token nuevo. Las sesiones abiertas quedan con el viejo.
 func _regenerate_mcp_token() -> void:
-	var port := _mcp_server.port() if _mcp_server.is_listening() else _settings.mcp_port()
-	_log.remove_secret(_mcp_server.token)
-	if _mcp_server.start(port) == OK:
-		_log.add_secret(_mcp_server.token)
+	if _anvil == null:
+		return
+	_log.remove_secret(str(_anvil.token()))
+	if _anvil.regenerate_token() == OK:
+		_log.add_secret(str(_anvil.token()))
 		_model.add_notice(I18n.t("MCP token regenerated: the godot.* tools reach new sessions."), ChatEntry.NoticeLevel.INFO)
 
 
@@ -2114,36 +1979,22 @@ func _after_oneshot_restore(paths: PackedStringArray) -> void:
 	EditorInterface.get_resource_filesystem().scan()
 
 
-## Lo abierto en el editor, el foco de godot.project_map sin `focus` (m11-26): la escena actual y
-## el script del editor de scripts.
-func _editor_focus() -> PackedStringArray:
-	var focus := PackedStringArray()
-	var scene := EditorInterface.get_edited_scene_root()
-	if scene and not scene.scene_file_path.is_empty():
-		focus.append(scene.scene_file_path)
-	var script := EditorInterface.get_script_editor().get_current_script()
-	var script_path := MapTools.focus_of_script(script.resource_path) if script else ""
-	if not script_path.is_empty() and not script_path in focus:
-		focus.append(script_path)
-	return focus
-
-
 ## El texto de una mención especial del composer (m11-08): las mismas tools que usa el agente, sin
 ## permiso porque las pide el usuario.
 func _context_for_mention(kind: String, arg: String) -> String:
-	if _registry == null:
+	if _anvil == null:
 		return ""
 	match kind:
 		"errors":
-			return await _registry.run_for_user("get_errors", {"since": 0})
+			return await _anvil.run_for_user("get_errors", {"since": 0})
 		"output":
-			var text := _errors.output_text() if _errors else ""
+			var text: String = _anvil.output_text()
 			# Lo imprime el juego: va en un sobre como en los resultados de las tools (m11-45).
 			return UntrustedText.seal(UntrustedText.wrap(text.right(OUTPUT_MENTION_CHARS).strip_edges()), UntrustedText.new_nonce())
 		"game":
-			return await _registry.run_for_user("game_tree", {})
+			return await _anvil.run_for_user("game_tree", {})
 		"docs":
-			return await _registry.run_for_user("class_info", {"class": arg})
+			return await _anvil.run_for_user("class_info", {"class": arg})
 	return ""
 
 
@@ -2184,21 +2035,6 @@ func _ask_agent(text: String) -> void:
 		return
 	_surfaces.make_visible(EditorSurfaces.EditorSurface.SIDE)
 	dock.add_to_composer(text)
-
-
-func _remove_playtest_autoload() -> void:
-	PlaytestAutoload.unregister(_plugin)
-
-
-## Para una instancia extra (m11-50): primero en la lista, así su _init redirige user:// antes que los
-## autoloads del juego. Se saca cuando arranca su sesión, o si no llega a arrancar.
-func _register_playtest_autoload(first: bool) -> void:
-	PlaytestAutoload.register(_plugin, first)
-
-
-func _on_playtest_instance_event(_instance: int, event: String) -> void:
-	if event in ["started", "stopped"]:
-		_remove_playtest_autoload()
 
 
 # --- varias sesiones (m7-44) ----------------------------------------------------------------------
@@ -2254,9 +2090,9 @@ func _make_controller(model: SessionModel, id: String, copy: WorktreeSession = n
 	controller.others_written = func(since_msec: int) -> Dictionary: return _coordinator.written_by_others(id, since_msec) if _coordinator else {}
 	controller.snapshots = _turn_snapshots if _project_config.turn_snapshots else null
 	controller.turn_verifier = func(since_unix: int) -> String:
-		if _diagnostics == null or not _project_config.verify_after_turn:
+		if _anvil == null or not _project_config.verify_after_turn:
 			return ""
-		return await _diagnostics.verify_changed_scripts(since_unix)
+		return await _anvil.verify_changed_scripts(since_unix)
 	controller.turn_checks_provider = _turn_checks_info
 	controller.is_command_approved = _settings.is_command_approved
 	controller.notice_seen = _notice_seen
@@ -2286,8 +2122,8 @@ func _finish_controller(controller: SessionController, model: SessionModel, id: 
 			_turn_counter.note_activity(id))
 	model.tool_call_changed.connect(func(call: ToolCall, group: ChatEntry) -> void: _on_tool_call_changed(call, group, _model_of(id)))
 	model.turn_finished.connect(func(_stop_reason: String) -> void:
-		if _registry:
-			_registry.reset_loops("" if id == PRIMARY_SESSION else id)
+		if _anvil:
+			_anvil.reset_loops("" if id == PRIMARY_SESSION else id)
 		if _coordinator:
 			_coordinator.release_files(id))
 	return controller
@@ -2401,12 +2237,13 @@ func _wire_oneshot(dock: AgentDock, id: String) -> void:
 ## encabezado del dock (m13-29): leído al momento de las máquinas de D61, sin copias.
 func _machine_states(id: String) -> Array[Dictionary]:
 	var states: Array[Dictionary] = []
-	if _run_tools:
-		var game_state := _run_tools.run_state
+	if _anvil:
+		var game: Dictionary = _anvil.game_state()
+		var game_state := str(game.state)
 		# `live`: se muestra como chip junto al estado (m12-47); `alert`: en ámbar (parado en el debugger).
-		var breaked := game_state == RunTools.GameRunState.BREAKED
-		states.append({"machine": I18n.t("Game"), "label": I18n.t(_run_tools.run_state_name()), "age": -1 if game_state == RunTools.GameRunState.IDLE else _run_tools.run_state_age_seconds(),
-			"live": game_state in [RunTools.GameRunState.LAUNCHING, RunTools.GameRunState.STARTED, RunTools.GameRunState.PROBE_READY, RunTools.GameRunState.BREAKED], "alert": breaked,  # sin juego, la antigüedad no dice nada
+		var breaked := game_state == "breaked"
+		states.append({"machine": I18n.t("Game"), "label": I18n.t(str(game.label)), "age": int(game.age),
+			"live": game_state in ["launching", "started", "probe_ready", "breaked"], "alert": breaked,  # sin juego, la antigüedad no dice nada
 			# El chip (m12-56): qué es y qué hace, en palabras; el estado exacto queda en el tooltip.
 			"chip": I18n.t(GAME_CHIPS[game_state]) if GAME_CHIPS.has(game_state) else "", "action": "debugger" if breaked else ""})
 	if _second_opinion and _second_opinion.is_busy() and _second_opinion.requested_by == id:
@@ -2439,10 +2276,10 @@ func _on_machine_chip_pressed(action: String) -> void:
 
 ## Lo que muestra el chip del juego en cada estado (m12-56); IDLE y STOPPED no tienen chip.
 const GAME_CHIPS: Dictionary = {
-	RunTools.GameRunState.LAUNCHING: "▶ Game launching",  # i18n
-	RunTools.GameRunState.STARTED: "▶ Game running",  # i18n
-	RunTools.GameRunState.PROBE_READY: "▶ Game running",  # i18n
-	RunTools.GameRunState.BREAKED: "⏸ Game stopped in the debugger",  # i18n
+	"launching": "▶ Game launching",  # i18n
+	"started": "▶ Game running",  # i18n
+	"probe_ready": "▶ Game running",  # i18n
+	"breaked": "⏸ Game stopped in the debugger",  # i18n
 }
 
 
@@ -2583,8 +2420,8 @@ func _close_session_tab(id: String, ask: bool = true) -> void:
 	if _coordinator:
 		_log.add(AgentLog.CH_ACP, "%s closed" % _coordinator.label(id))
 		_coordinator.unregister(id)
-	if _mcp_server:
-		_mcp_server.remove_session_token(id)
+	if _anvil:
+		_anvil.remove_session(id)
 	if _tabs:
 		_tabs.remove_session(id)
 
@@ -2666,8 +2503,8 @@ func _rename_session(id: String, name: String) -> void:
 ## La sesión de quien llama a una tool godot.*: el token principal ("") es el de la primera.
 ## Una sesión que se cierra no deja breakpoints suyos ni el juego parado por ellos (m11-56).
 func _on_agent_disconnected(id: String) -> void:
-	if _debug_tools:
-		var released: PackedStringArray = await _debug_tools.release_session("" if id == PRIMARY_SESSION else id)
+	if _anvil:
+		var released: PackedStringArray = await _anvil.release_session("" if id == PRIMARY_SESSION else id)
 		if not released.is_empty():
 			_log.add(AgentLog.CH_STATE, "session %s closed: cleared its breakpoints %s" % [id, ", ".join(released)])
 
@@ -2764,7 +2601,7 @@ func _on_tool_loop(caller: String, seen: Dictionary) -> void:
 func _diagnostic_report(id: String) -> Dictionary:
 	var controller := _controller_of(id)
 	var caller := "" if id == PRIMARY_SESSION else id
-	var mcp: Dictionary = _mcp_server.diagnostics_of(caller) if _mcp_server else {}
+	var mcp: Dictionary = _anvil.diagnostics_of(caller) if _anvil else {}
 	var running := _runs_in(id) and _oneshot.is_active()
 	var oneshot := {"active": running, "phase": str(OneShotRun.RunPhase.find_key(_oneshot.phase)).to_lower() if running else "idle"}
 	return DiagnosticReport.build(DiagnosticReport.collect(AddonVersion.version(), _model_of(id),
@@ -2841,32 +2678,17 @@ func _precheck_tool(mcp_caller: String, tool_name: String, args: Dictionary = {}
 	if not refused_by_mode.is_empty():
 		return refused_by_mode
 	var copy: WorktreeSession = _extra_sessions.get(_session_of(mcp_caller), {}).get("copy")
-	if copy and (_registry.group_of(tool_name) != PermissionPolicy.GROUP_READ or tool_name in RunTools.GAME_TOOLS):
+	if copy and (_anvil.group_of(tool_name) != PermissionPolicy.GROUP_READ or tool_name in PlaytestState.GAME_TOOLS):
 		return "You work in a separate copy at %s: godot.%s acts on the project open in the editor, not on your copy. Edit the files in your copy and check them with Godot headless (\"$GODOT\" --headless --path %s --quit)." % [copy.info.project, tool_name, copy.info.project]
 	return ""
 
 
-func _guard_tool(mcp_caller: String, tool_name: String, args: Dictionary) -> String:
-	var importing := await _wait_import(tool_name)
-	if not importing.is_empty() or _coordinator == null:
-		return importing
+func _guard_tool(mcp_caller: String, tool_name: String, group: String, args: Dictionary) -> String:
+	if _coordinator == null:
+		return ""
 	var root := EditorInterface.get_edited_scene_root()
 	var edited := root.scene_file_path if root else ""
-	return await _coordinator.guard_tool(_session_of(mcp_caller), tool_name, _registry.group_of(tool_name), args, edited)
-
-
-## Las tools que escriben esperan a que el editor termine de importar (m14-02): editar mientras
-## importa pisa recursos a medio cargar. "" para seguir; si no termina a tiempo, el motivo.
-func _wait_import(tool_name: String) -> String:
-	if not _registry.group_of(tool_name) in [PermissionPolicy.GROUP_EDIT_SCENE, PermissionPolicy.GROUP_EDIT_FILES, PermissionPolicy.GROUP_PROJECT]:
-		return ""
-	var filesystem := EditorInterface.get_resource_filesystem()
-	var deadline := Time.get_ticks_msec() + int(IMPORT_WAIT_S * 1000)
-	while filesystem.is_scanning() and Time.get_ticks_msec() < deadline:
-		await get_tree().process_frame
-	if filesystem.is_scanning():
-		return "EDITOR_IMPORTING: the editor is still importing assets after %d s. Retry godot.%s in a few seconds; editing now could overwrite half-loaded resources." % [IMPORT_WAIT_S, tool_name]
-	return ""
+	return await _coordinator.guard_tool(_session_of(mcp_caller), tool_name, group, args, edited)
 
 
 ## Por qué el modo del proyecto de la sesión `id` no deja correr `tool_name` (m11-39), o "". Antes del
@@ -2875,9 +2697,9 @@ func _wait_import(tool_name: String) -> String:
 func _project_mode_refusal(id: String, tool_name: String, args: Dictionary) -> String:
 	var model := _model_of(id)
 	var controller := _controller_of(id)
-	if model == null or controller == null or not ProjectModes.limits_files(model.project_mode) or _registry == null:
+	if model == null or controller == null or not ProjectModes.limits_files(model.project_mode) or _anvil == null:
 		return ""
-	var targets: Dictionary = _registry.write_targets(tool_name, args)
+	var targets: Dictionary = _anvil.write_targets(tool_name, args)
 	var refused := "?"
 	if targets.declared:
 		var paths: PackedStringArray = targets.paths

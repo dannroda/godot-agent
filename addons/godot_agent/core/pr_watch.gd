@@ -6,7 +6,7 @@ extends RefCounted
 ## en la rama del PR; nunca mergea. Lo de GitHub es texto de afuera: va en sobre no confiable.
 
 const GitCheckpoints := preload("../oneshot/git_checkpoints.gd")
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const POLL_S := 90.0
 const BODY_MAX := 1500

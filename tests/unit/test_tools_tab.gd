@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const ToolsTab := preload("res://addons/godot_agent/ui/extensions/tools_tab.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const CATALOG: Array[Dictionary] = [
 	{"name": "scene_tree", "category": "read", "group": "read", "summary": "The scene tree.", "description": "The scene tree. With depth.", "extended": false},

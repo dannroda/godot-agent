@@ -4,9 +4,9 @@ extends RefCounted
 ## hallazgos de Revisar (solo lee) y abrir un PR con la rama de una sesión en una copia aparte (eso
 ## pushea: solo si el proyecto lo permite, ver ProjectConfig.github_pull_requests).
 
-const I18n := preload("i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const GitCheckpoints := preload("../oneshot/git_checkpoints.gd")
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const ISSUE_BODY_MAX := 6000
 const ISSUE_COMMENTS_MAX := 10

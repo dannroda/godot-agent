@@ -5,7 +5,7 @@ extends "test_case.gd"
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/godot_agent_dev"]
 const MODEL_SCRIPT := "res://addons/godot_agent/session/session_model.gd"

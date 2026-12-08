@@ -12,7 +12,7 @@ signal older_requested
 const SessionModel := preload("../../session/session_model.gd")
 const ChatEntry := preload("../../session/chat_entry.gd")
 const ToolCall := preload("../../session/tool_call.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const MarkdownBBCode := preload("../markdown/markdown_bbcode.gd")
 const EntryView := preload("entries/entry_view.gd")

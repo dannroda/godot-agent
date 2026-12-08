@@ -7,6 +7,10 @@ extends EditorPlugin
 ## desde el primer enable) y hace todo lo del plugin a través de este EditorPlugin (m16-15).
 
 const AGENT_PLUGIN_PATH := "res://addons/godot_agent/agent_plugin.gd"
+## Sin la librería común (una actualización desde la 0.4.2) agent_plugin.gd no compila: va el puente
+## que la baja (D63).
+const MISSING_PARTS_PATH := "res://addons/godot_agent/core/missing_parts.gd"
+const COMMON_MARK := "res://addons/forge_anvil_common/version.cfg"
 
 ## agent_plugin.gd. Sin tipo a propósito: con tipo, el editor compilaría su interfaz al habilitar.
 var agent: Node
@@ -47,4 +51,4 @@ func _get_plugin_icon() -> Texture2D:
 
 
 static func _agent_script() -> Script:
-	return load(AGENT_PLUGIN_PATH)
+	return load(AGENT_PLUGIN_PATH if FileAccess.file_exists(COMMON_MARK) else MISSING_PARTS_PATH)

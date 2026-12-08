@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## Ranker, post-procesado, caché y proveedor local.
 
 const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
-const LineIndex := preload("res://addons/godot_agent/completion/local/line_index.gd")
+const LineIndex := preload("res://addons/forge_anvil_common/completion/local/line_index.gd")
 const TypedHistory := preload("res://addons/godot_agent/completion/local/typed_history.gd")
 const Ranker := preload("res://addons/godot_agent/completion/local/ranker.gd")
 const LocalProvider := preload("res://addons/godot_agent/completion/local/local_provider.gd")

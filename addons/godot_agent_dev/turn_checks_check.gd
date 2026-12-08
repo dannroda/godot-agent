@@ -25,9 +25,9 @@ const SessionModel := preload("res://addons/godot_agent/session/session_model.gd
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const TurnChecks := preload("res://addons/godot_agent/core/turn_checks.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const TOOLS_DIR := "res://tests/tmp/agent_tools"
 const SCENARIO := "res://tests/scripts/turn_checks.json"
@@ -56,7 +56,7 @@ func run(tree: SceneTree, dock: Control) -> PackedStringArray:
 	var saved := {"checks": config.get(&"turn_checks"), "servers": config.get(&"mcp_servers"),
 		"explained": settings.call(&"get_value", HarnessSettings.KEY_MCP_APPROVAL_EXPLAINED, false),
 		"provider": provider, "is_approved": _controller.get(&"is_command_approved"), "approve": _controller.get(&"approve_command")}
-	var loader: Object = plugin.get(&"_project_tools")
+	var loader: Object = Engine.get_meta(&"anvil_mcp").get(&"project_tools")
 	var saved_tools := {"dir": loader.get(&"dir"), "is_approved": loader.get(&"is_approved")}
 	await _run(plugin, config)
 	_controller.call(&"stop")
@@ -200,8 +200,8 @@ func _run(plugin: Object, config: Object) -> void:
 
 func _project_tool(plugin: Object, config: Object, store: Object) -> void:
 	config.set(&"turn_checks", [])  # sin checks: el turno de la tool no dispara otro arreglo
-	var loader: Object = plugin.get(&"_project_tools")
-	var registry: Object = plugin.get(&"_registry")
+	var loader: Object = Engine.get_meta(&"anvil_mcp").get(&"project_tools")
+	var registry: Object = Engine.get_meta(&"anvil_mcp").get(&"registry")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TOOLS_DIR))
 	loader.set(&"dir", TOOLS_DIR)
 	loader.set(&"is_approved", store.is_command_approved)

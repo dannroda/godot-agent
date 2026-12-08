@@ -5,7 +5,7 @@ extends PanelContainer
 ## al contador pegado al composer.
 
 const AgentTheme := preload("../ui/agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const TurnCounter := preload("../ui/turn_counter.gd")
 const SessionCoordinator := preload("../session/session_coordinator.gd")
 const SessionController := preload("../session/session_controller.gd")

@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## MCP servers del proyecto con aprobación por máquina (m13-31): qué se aprueba de un server, el
 ## aviso de los que no se pasaron, «Aprobar…» y la lista de Settings (qué aprueba guardar y qué no).
 
-const ExternalMcpServers := preload("res://addons/godot_agent/mcp/external_mcp_servers.gd")
-const MachineApproval := preload("res://addons/godot_agent/core/machine_approval.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")

@@ -37,8 +37,8 @@ func run_debug(tree: SceneTree) -> PackedStringArray:
 		elif script and script.resource_path == MAIN_PLUGIN:
 			_plugin = node
 			plugin_config = node.get(&"_project_config")
-			_debugger = node.get(&"_playtest_debugger")
-	if _server == null or model == null or _plugin == null or _plugin.get(&"_debug_tools") == null:
+			_debugger = Engine.get_meta(&"anvil_mcp").get(&"debugger")
+	if _server == null or model == null or _plugin == null or Engine.get_meta(&"anvil_mcp").get(&"debug_tools") == null:
 		failures.append("no se encontró el server, el modelo o DebugTools")
 		return failures
 	var previous_args: Variant = ProjectSettings.get_setting(RUN_ARGS_SETTING, "")
@@ -109,7 +109,7 @@ func _check(model: Object) -> void:
 	_expect(await _until_breaked(true), "con el juego corriendo, el breakpoint nuevo llega y para")
 	await _plugin.call(&"_on_agent_disconnected", "s1")
 	_expect(await _until_breaked(false), "al cerrarse la sesión, el juego sigue")
-	_expect((_plugin.get(&"_debug_tools").get(&"breakpoints") as Dictionary).is_empty(), "y su breakpoint se fue")
+	_expect((Engine.get_meta(&"anvil_mcp").get(&"debug_tools").get(&"breakpoints") as Dictionary).is_empty(), "y su breakpoint se fue")
 	await _tree.create_timer(0.5).timeout
 	_expect(not bool(_debugger.call(&"is_breaked")), "no vuelve a parar")
 	await _call_text("stop_scene", {})
@@ -138,7 +138,7 @@ func _check(model: Object) -> void:
 
 
 func _run_state() -> String:
-	return str(_plugin.get(&"_run_tools").call(&"describe_run_state"))
+	return str(Engine.get_meta(&"anvil_mcp").get(&"run_tools").call(&"describe_run_state"))
 
 
 func _until_breaked(breaked: bool) -> bool:

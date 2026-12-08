@@ -7,7 +7,7 @@ signal open_requested(path: String, line: int)
 const AgentTheme := preload("../../agent_theme.gd")
 const LineDiff := preload("../../../core/line_diff.gd")
 const MarkdownBBCode := preload("../../markdown/markdown_bbcode.gd")
-const I18n := preload("../../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const PREVIEW_LINES := 8
 

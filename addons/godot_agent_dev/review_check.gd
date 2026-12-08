@@ -8,7 +8,7 @@ extends RefCounted
 
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
 const ReviewAnnotations := preload("res://addons/godot_agent/review/review_annotations.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
@@ -212,7 +212,7 @@ func _check_actions(store: ReviewStore, ids: Array[int]) -> void:
 	_press(panel, I18n.t("Not a bug"))
 	await _frames(2)
 	_expect(store.findings.size() == before - 1, "Not a bug saca el hallazgo")
-	var memory := preload("res://addons/godot_agent/review/playtest_memory.gd").new()
+	var memory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd").new()
 	_expect(not memory.not_a_bug().is_empty(), "Not a bug queda en la memoria del juego")
 	# m15-24: el próximo prompt de playtest la lleva en sobre (trae nombres de nodos del juego).
 	var brief: String = memory.brief()

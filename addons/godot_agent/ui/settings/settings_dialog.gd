@@ -8,10 +8,10 @@ extends ConfirmationDialog
 
 signal saved
 
-const ProjectDirs := preload("../../core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const HarnessSettings := preload("../../core/harness_settings.gd")
 const ModeModels := preload("../../core/mode_models.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentProfile := preload("../../core/agent_profile.gd")
 const SecretNames := preload("../../core/secret_names.gd")
 const AcpRegistryDialog := preload("acp_registry_dialog.gd")
@@ -26,9 +26,9 @@ const TurnChecksEditor := preload("turn_checks_editor.gd")
 const ProjectModes := preload("../../core/project_modes.gd")
 const HooksEditor := preload("hooks_editor.gd")
 const GameCriteria := preload("../../oneshot/game_criteria.gd")
-const AddonVersion := preload("../../core/addon_version.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const SuggestedAgents := preload("../../core/suggested_agents.gd")
-const ExternalMcpServers := preload("../../mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 
 ## Secciones por tema (m12-57): antes casi todo estaba en el «Avanzado» de los servidores MCP y las
 ## actualizaciones en «Interfaz».

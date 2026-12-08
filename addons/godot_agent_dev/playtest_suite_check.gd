@@ -5,8 +5,8 @@ extends RefCounted
 ## Deja el detalle en tests/tmp/playtest_suite_result.json.
 
 const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
-const PlaytestMemory := preload("res://addons/godot_agent/review/playtest_memory.gd")
-const Regressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const Regressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
@@ -76,7 +76,7 @@ func _replay(tree: SceneTree, results: Array[Dictionary], items: Array) -> void:
 	for node: Node in tree.root.find_children("*", "Node", true, false):
 		var script := node.get_script() as Script
 		if script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
-			run_tools = node.get(&"_run_tools")
+			run_tools = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 	var saved := Regressions.new().list()
 	var passed_runs := results.filter(func(result: Dictionary) -> bool: return result.got == "pass").size()
 	print("[playtest-suite] regresiones guardadas: %d de %d que pasaron" % [saved.size(), passed_runs])

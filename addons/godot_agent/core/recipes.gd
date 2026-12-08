@@ -15,9 +15,9 @@ extends RefCounted
 ## Un comando de un check corre solo si se aprobó en esta máquina (la misma aprobación que los checks
 ## del proyecto): una receta clonada no corre nada sin preguntar.
 
-const I18n := preload("i18n.gd")
-const ProjectDirs := preload("project_dirs.gd")
-const TurnChecks := preload("turn_checks.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 
 const DEFAULT_DIR := "res://agent_recipes"
 const EXTENSION := "json"

@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const AgentLogin := preload("res://addons/godot_agent/session/agent_login.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 
 

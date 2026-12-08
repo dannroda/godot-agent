@@ -21,8 +21,8 @@ signal reject_feedback(text: String)
 ## Extensión de ACP para meter un mensaje en el turno que corre (m11-75).
 const STEER_METHOD := "_session/steering"
 const STEER_WAIT_MS := 30000
-const AgentProcess := preload("../transport/agent_process.gd")
-const AddonVersion := preload("../core/addon_version.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const AcpClient := preload("../acp/acp_client.gd")
 const SessionModel := preload("session_model.gd")
 const PlanStore := preload("plan_store.gd")
@@ -30,18 +30,18 @@ const PlanApproval := preload("plan_approval.gd")
 const PermissionRequest := preload("permission_request.gd")
 const ChatEntry := preload("chat_entry.gd")
 const ToolCall := preload("tool_call.gd")
-const PlaytestMemory := preload("../review/playtest_memory.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
 const PlaytestState := preload("playtest_state.gd")
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AgentProfile := preload("../core/agent_profile.gd")
 const ModeModels := preload("../core/mode_models.gd")
 const ProjectModes := preload("../core/project_modes.gd")
 const ModeRequests := preload("mode_requests.gd")
 const PermissionPolicy := preload("permission_policy.gd")
 const PermissionBroker := preload("permission_broker.gd")
-const CsharpBuild := preload("../core/csharp_build.gd")
-const NativeBuild := preload("../core/native_build.gd")
-const ScopeCompass := preload("../mcp/scope_compass.gd")
+const CsharpBuild := preload("res://addons/forge_anvil_common/core/csharp_build.gd")
+const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
+const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
 const UsageQuery := preload("usage_query.gd")
 const SessionCatalog := preload("session_catalog.gd")
 const ElicitationRequest := preload("elicitation_request.gd")
@@ -50,22 +50,22 @@ const TerminalHandler := preload("../acp/terminal_handler.gd")
 const QuotaMonitor := preload("../core/quota_monitor.gd")
 const AccountQuotaBook := preload("../core/account_quota_book.gd")
 const ReviewStore := preload("../review/review_store.gd")
-const TurnChecks := preload("../core/turn_checks.gd")
-const MachineApproval := preload("../core/machine_approval.gd")
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const PathRules := preload("../core/path_rules.gd")
 const SessionCoordinator := preload("session_coordinator.gd")
 const SessionHistory := preload("session_history.gd")
 const AgentLogin := preload("agent_login.gd")
-const EditorBinary := preload("../transport/editor_binary.gd")
-const CommandResolver := preload("../transport/command_resolver.gd")
+const EditorBinary := preload("res://addons/forge_anvil_common/transport/editor_binary.gd")
+const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
 const AgentAdapters := preload("agents/agent_adapters.gd")
 const AgentAdapter := preload("agents/agent_adapter.gd")
 const OutsideInput := preload("outside_input.gd")
 const ClaudeCli := preload("../extensions/claude_cli.gd")
 const TurnSnapshots := preload("turn_snapshots.gd")
 const TurnReport := preload("turn_report.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const HarnessPrompts := preload("harness_prompts.gd")
 
 ## Turnos seguidos que la verificación al terminar un turno manda para corregir errores (m11-04).
@@ -90,6 +90,8 @@ C# in this project (it has a .csproj):
 - After changing C#, run `godot.validate_scripts`: it compiles with dotnet build and returns the errors by file and line. The game runs the new code only after a build."""
 
 ## m7-56: el proyecto se organiza con Scope Compass (plugin activado y compass/).
+## Sin AnvilMcp (m13-33, D63) el prompt sigue nombrando las tools godot.*: esto va al final y lo aclara.
+const NO_GODOT_TOOLS_NOTE := "\nThe editor tools (the \"godot\" MCP server, the AnvilMcp plugin) are not installed in this editor, so none of the `godot.*` tools named above are available: use your own file tools, and this editor's binary from the shell to run or check the project. If the user needs a scene, resource or editor change those tools would do, tell them that enabling AnvilMcp adds them."
 const SCOPE_COMPASS_RULES := """
 Scope Compass in this project (its board is in compass/):
 - The board is how this project is organized: its milestones, tasks (with steps, decisions and notes) and documents (specs, design) live there. Before using it, read `compass/AGENTS.md`: the rules of the board.
@@ -2153,7 +2155,8 @@ func system_prompt() -> String:
 	variables["csharp_rules"] = CSHARP_RULES if not CsharpBuild.find_project(cwd).is_empty() else ""
 	variables["native_rules"] = NATIVE_RULES if not NativeBuild.find_project(cwd).is_empty() else ""
 	variables["scope_compass_rules"] = SCOPE_COMPASS_RULES if ScopeCompass.detect(cwd) else ""
-	return "<harness_context>\n%s\n</harness_context>" % template.format(variables)
+	var note := NO_GODOT_TOOLS_NOTE if not bool(variables.get("godot_tools", true)) else ""
+	return "<harness_context>\n%s%s\n</harness_context>" % [template.format(variables), note]
 
 
 ## Pide permiso según la política del modo actual (ver PermissionBroker.authorize).

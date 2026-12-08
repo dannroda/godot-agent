@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## dependencies (m11-78) y la línea «Inspector:» de editor_state (m11-77). Sin el editor: las partes
 ## estáticas de read_tools y el escaneo de referencias de file_tools que comparten.
 
-const ReadTools := preload("res://addons/godot_agent/mcp/tools/read_tools.gd")
-const FileTools := preload("res://addons/godot_agent/mcp/tools/file_tools.gd")
+const ReadTools := preload("res://addons/anvil_mcp/mcp/tools/read_tools.gd")
+const FileTools := preload("res://addons/anvil_mcp/mcp/tools/file_tools.gd")
 const DIR := "res://tests/tmp/unit_dependencies"
 const PLAYER_SCRIPT := "res://tests/fixtures/fixture_player.gd"
 

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## C# del proyecto (m14-07): los errores de dotnet build por archivo y línea.
 
-const CsharpBuild := preload("res://addons/godot_agent/core/csharp_build.gd")
+const CsharpBuild := preload("res://addons/forge_anvil_common/core/csharp_build.gd")
 const FIXTURE := "res://tests/fixtures/csharp"
 
 

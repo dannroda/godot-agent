@@ -6,7 +6,7 @@ extends VBoxContainer
 signal continue_requested(id: String)
 
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 var _signature: String = ""
 

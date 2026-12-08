@@ -6,7 +6,7 @@ extends RefCounted
 ## su tarjeta, «Apagar» lo apaga y en One-shot el botón no aparece.
 
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const LayoutCheck := preload("layout_check.gd")

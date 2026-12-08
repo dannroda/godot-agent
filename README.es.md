@@ -29,6 +29,7 @@ Addon de editor para Godot 4 (proyectos en GDScript y en C#) que conecta un agen
 
 Tiene cinco modos: **Preguntar**, **Revisar**, **Construir**, **Auto** (Construir que corre sin preguntar los comandos de shell que tus reglas permiten) y **One-shot**, además de **Plan** para recibir un plan que aprobás antes de construir. Plan, Construir y Auto son botones en el composer; los demás están en **Más ▾**, más los [modos del proyecto](docs/wiki/es/Modos-y-permisos.md#modos-del-proyecto) que defina cada proyecto. El One-shot persigue un objetivo entero ("Pong de 2 jugadores con puntaje") con plan, presupuestos, checkpoints git y playtests.
 
+- Dos plugins que también andan por separado: **Godot Agent Harness** (el dock, el cliente del agente) y **AnvilMcp** (el server MCP con las herramientas `godot.*` del editor). AnvilMcp funciona con cualquier agente que hable MCP, y el harness funciona sin AnvilMcp o con otro server MCP de Godot. Ver [Cómo funciona → Dos plugins](docs/wiki/es/Como-funciona.md#dos-plugins).
 - 100 % GDScript con tipos estáticos: sin GDExtension ni dependencias.
 - Solo vive en el editor: nada del addon llega a un juego exportado.
 - El harness nunca hace merge ni push por su cuenta (la única excepción es **Pushear y abrir un PR**, apagado por defecto, que elegís vos al cerrar una copia aparte), no guarda claves y no lee las credenciales del agente (para nombrar las cuentas lee solo el email que Claude Code guarda en su configuración). No tiene telemetría: lo que compartís va al agente que elegís y a su proveedor. El texto que viene de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) le llega al agente en un sobre marcado como datos no confiables, no como instrucciones. Detalles en [PRIVACY.es.md](PRIVACY.es.md); para reportar una vulnerabilidad, [SECURITY.md](SECURITY.md).
@@ -64,8 +65,8 @@ La [wiki](docs/wiki/es/Inicio.md) explica cómo funciona el harness y cómo usar
 
 ## Instalación
 
-1. Bajá `godot-agent-harness-vX.Y.Z.zip` del [último release](https://github.com/dannroda/godot-agent/releases/latest) y descomprimilo en tu proyecto, de forma que `addons/godot_agent/` quede en su carpeta `addons/`. Desde un clon del repo, copiá `addons/godot_agent/`; no copies `addons/godot_agent_dev/`: es el plugin de pruebas del repo.
-2. **Proyecto → Configuración del proyecto → Plugins**: habilitá **Godot Agent Harness**.
+1. Bajá `godot-agent-harness-vX.Y.Z.zip` y `anvil-mcp-vX.Y.Z.zip` del [último release](https://github.com/dannroda/godot-agent/releases/latest) y descomprimí los dos en tu proyecto, de forma que `addons/godot_agent/`, `addons/anvil_mcp/` y `addons/forge_anvil_common/` queden en su carpeta `addons/`. Sin AnvilMcp el agente anda, pero sin las herramientas `godot.*` del editor. Desde un clon del repo, copiá esas tres carpetas; no copies `addons/godot_agent_dev/`: es el plugin de pruebas del repo.
+2. **Proyecto → Configuración del proyecto → Plugins**: habilitá **AnvilMcp** y **Godot Agent Harness**.
 3. Aparecen tres superficies:
    - el dock **Agent** (a la derecha);
    - el panel inferior **Agent Log**;
@@ -135,13 +136,13 @@ $G --headless --path . --script tests/oneshot_check.gd      # loop del One-shot
 tests/run_in_xvfb.sh $G --godot-agent-cycle-test             # editor en Xvfb: habilitar/deshabilitar 5 veces sin huérfanos
 ```
 
-Los textos de la interfaz se escriben en inglés en el código, con `I18n.t("…")`. Las traducciones están en `addons/godot_agent/i18n/<idioma>.po`, y `tests/unit/test_i18n.gd` falla si un texto no tiene traducción al español. Lo que lee el agente (prompts, descripciones y resultados de las tools) va solo en inglés.
+Los textos de la interfaz se escriben en inglés en el código, con `I18n.t("…")`. Las traducciones están en `addons/forge_anvil_common/i18n/<idioma>.po`, compartidas por los dos plugins, y `tests/unit/test_i18n.gd` falla si un texto no tiene traducción al español. Lo que lee el agente (prompts, descripciones y resultados de las tools) va solo en inglés.
 
 ### CI y releases
 
 - **CI** (`.github/workflows/ci.yml`): en cada push a `main` y en cada pull request corren, headless, los unitarios, el check de ACP, el del One-shot, las regresiones de playtest guardadas (por línea de comandos) y el ciclo de habilitar y deshabilitar el plugin, en Godot 4.7.2 y 4.8-rc1. En las mismas versiones, un editor en Xvfb corre los checks del juego (`--godot-agent-run-test`), de Revisar (`--godot-agent-review-test`), del aviso por un error en un juego que corrés a mano (`--godot-agent-run-error-test`), de las tools del debugger de scripts (`--godot-agent-debug-test`) y de la sincronización editor ↔ disco (`--godot-agent-external-test`). Los tests de C# corren en Godot .NET 4.7.2.
-- **Release** (`.github/workflows/release.yml`): se corre a mano desde **Actions → Release → Run workflow**, eligiendo `patch`, `minor`, `major` o una versión exacta `X.Y.Z`. Corre el CI, sube `version` en `addons/godot_agent/plugin.cfg`, commitea "Release vX.Y.Z" en `main` con el tag `vX.Y.Z` pasa la sección **Unreleased** de [`CHANGELOG.md`](CHANGELOG.md) a la versión nueva y publica un release de GitHub con el zip del addon y esa sección como notas. El changelog y el release van en inglés: con cada cambio, agregá una entrada en **Unreleased** (el release falla si está vacía).
-- La versión vive solo en `plugin.cfg`: el `clientInfo` de ACP y el `serverInfo` del MCP la leen de ahí.
+- **Release** (`.github/workflows/release.yml`): se corre a mano desde **Actions → Release → Run workflow**, eligiendo `patch`, `minor`, `major` o una versión exacta `X.Y.Z`. Corre el CI, sube `version` en los dos `plugin.cfg` y en `addons/forge_anvil_common/version.cfg` (siempre la misma), commitea "Release vX.Y.Z" en `main` con el tag `vX.Y.Z` pasa la sección **Unreleased** de [`CHANGELOG.md`](CHANGELOG.md) a la versión nueva y publica un release de GitHub con los dos zips (el harness y AnvilMcp, cada uno con la librería común) y esa sección como notas. El changelog y el release van en inglés: con cada cambio, agregá una entrada en **Unreleased** (el release falla si está vacía).
+- La versión vive en `addons/forge_anvil_common/version.cfg` (los `plugin.cfg` la repiten para el editor): el `clientInfo` de ACP y el `serverInfo` del MCP la leen de ahí.
 
 El tablero de tareas está en `compass/` ([`docs/tareas.md`](docs/tareas.md) es su export).
 

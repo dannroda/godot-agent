@@ -6,9 +6,9 @@ extends RefCounted
 
 signal indexed(build_usec: int)
 
-const ProjectIndex := preload("project_index.gd")
-const LineIndex := preload("local/line_index.gd")
-const NGramModel := preload("local/ngram_model.gd")
+const ProjectIndex := preload("res://addons/forge_anvil_common/completion/project_index.gd")
+const LineIndex := preload("res://addons/forge_anvil_common/completion/local/line_index.gd")
+const NGramModel := preload("res://addons/forge_anvil_common/completion/local/ngram_model.gd")
 
 ## Espera tras un cambio de archivos o del buffer antes de reindexar (se juntan los cambios).
 const REFRESH_DELAY_MS := 400
