@@ -111,3 +111,27 @@ func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
+
+
+## m13-33: el zip de cada addon por su nombre, y la librería común con su version.cfg.
+func test_two_zips_and_common_library() -> void:
+	var release := {"tag_name": "v0.5.0", "draft": false, "assets": [
+		{"name": "anvil-v0.5.0.zip", "browser_download_url": "https://example.com/anvil.zip"},
+		{"name": "godot-agent-harness-v0.5.0.zip", "browser_download_url": "https://example.com/agent.zip"},
+	]}
+	var picked := AddonUpdater.pick_release([release], false)
+	assert_eq(picked.zip_url, "https://example.com/agent.zip", "el del agente, aunque venga segundo")
+	assert_eq(picked.anvil_zip_url, "https://example.com/anvil.zip", "y el de Anvil aparte")
+	var root := _clean("updater_common")
+	var zip := root.path_join("agent.zip")
+	_zip(zip, {
+		"addons/godot_agent/plugin.cfg": "[plugin]\nversion=\"0.5.0\"\n",
+		"addons/forge_anvil_common/version.cfg": "[plugin]\nversion=\"0.5.0\"\n",
+		"addons/forge_anvil_common/core/a.gd": "extends Node\n",
+	})
+	var common := AddonUpdater.extract(zip, root.path_join("common"), "0.5.0", "forge_anvil_common")
+	assert_true(common.ok, "extrae la librería: %s" % common.error)
+	assert_false(FileAccess.file_exists(root.path_join("common/plugin.cfg")), "solo su carpeta")
+	var target := root.path_join("installed")
+	assert_true(AddonUpdater.install(common.dir, target, root.path_join("backup")).ok, "instala una carpeta con version.cfg y sin plugin.cfg")
+	assert_true(FileAccess.file_exists(target.path_join("core/a.gd")), "con sus archivos")

@@ -54,9 +54,9 @@
  },
  "file-size": {
   "addons/anvil/mcp/tools/run_tools.gd": 1558,
-  "addons/godot_agent/agent_plugin.gd": 3016,
+  "addons/godot_agent/agent_plugin.gd": 3021,
   "addons/godot_agent/oneshot/oneshot_run.gd": 2243,
-  "addons/godot_agent/session/session_controller.gd": 2828,
+  "addons/godot_agent/session/session_controller.gd": 2831,
   "addons/godot_agent/session/session_model.gd": 1167,
   "addons/godot_agent/ui/dock/agent_dock.gd": 3219,
   "addons/godot_agent/ui/dock/composer.gd": 1386,

@@ -138,6 +138,11 @@ func session_token(session: String) -> String:
 	return new_token
 
 
+## Un token fijo para `session` (el de los agentes externos de Anvil, que se guarda entre arranques).
+func add_session_token(fixed_token: String, session: String) -> void:
+	_session_tokens[fixed_token] = session
+
+
 func remove_session_token(session: String) -> void:
 	for existing: String in _session_tokens.keys():
 		if _session_tokens[existing] == session:

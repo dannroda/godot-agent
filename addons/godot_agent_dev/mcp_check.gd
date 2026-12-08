@@ -203,7 +203,7 @@ func _check_import_model() -> void:
 ## m11-87: preview_model dibuja el triángulo importado en su mundo propio (de frente se ve: hay
 ## píxeles que no son el fondo), y una escena con scripts no se instancia.
 func _check_preview_model(model: String) -> void:
-	var ModelTools: Script = load("res://addons/anvil/mcp/tools/model_tools.gd")
+	var ModelPreview: Script = load("res://addons/forge_anvil_common/mcp/model_preview.gd")
 	var result: Dictionary = await _call("run", {"method": "preview_model", "params": {"path": model, "angles": 2}})
 	var images: Array = result.get("content", []).filter(func(block: Dictionary) -> bool: return block.get("type") == "image")
 	_expect(not result.get("isError", false) and images.size() == 2, "preview_model: dos vistas · " + _text(result).left(300))
@@ -217,7 +217,7 @@ func _check_preview_model(model: String) -> void:
 			for x in range(0, image.get_width(), 8):
 				if not image.get_pixel(x, y).is_equal_approx(background):
 					drawn += 1
-		_expect(image.get_size() == ModelTools.PREVIEW_SIZE, "preview_model: vista de %s · %s" % [ModelTools.PREVIEW_SIZE, image.get_size()])
+		_expect(image.get_size() == ModelPreview.PREVIEW_SIZE, "preview_model: vista de %s · %s" % [ModelPreview.PREVIEW_SIZE, image.get_size()])
 		_expect(drawn > 20, "preview_model: el modelo se ve de frente (%d muestras que no son el fondo)" % drawn)
 	var scripted: Dictionary = await _call("run", {"method": "preview_model", "params": {"path": "res://tests/fixtures/debug_fixture.tscn"}})
 	_expect(scripted.get("isError", false) and _text(scripted).contains("has scripts"), "preview_model: una escena con scripts no · " + _text(scripted))
@@ -299,6 +299,8 @@ func _check_model_card(model: String) -> void:
 
 
 func _check_diagnostic_report() -> void:
+	if not EditorInterface.is_plugin_enabled("godot_agent"):
+		return  # el informe es del dock del agente: con Anvil solo (check alone-anvil) no hay
 	var home := OS.get_environment("HOME") if not OS.get_environment("HOME").is_empty() else OS.get_environment("USERPROFILE")
 	for script_path: String in ["res://addons/godot_agent/ui/dock/agent_dock.gd", "res://addons/godot_agent/ui/log_panel/agent_log_panel.gd"]:
 		var owner: Node = null

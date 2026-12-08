@@ -53,6 +53,13 @@ const IMPORT_WAIT_S := 8
 ## Sin un cliente que pida permiso: leer y diagnosticar pasan; lo demás se pregunta en el editor.
 const AUTO_ALLOWED: PackedStringArray = [ToolGroups.GROUP_READ, ToolGroups.GROUP_DIAGNOSTICS]
 const PROMPT_TIMEOUT_S := 300
+## El caller de un agente externo (D63): su token se guarda entre arranques y sus llamadas preguntan
+## en el diálogo de Anvil aunque haya un cliente, porque no son de ninguna pestaña.
+const EXTERNAL_CALLER := "external"
+const EXTERNAL_TOKEN_PATH := "user://anvil/external_token"
+## Cómo se conecta otro agente (addons/anvil/CONNECT.md lo explica): la URL de este arranque, el token
+## y las entradas mcpServers listas. En .godot/, que git y el export dejan afuera; solo para el usuario.
+const CONNECTION_PATH := "res://.godot/anvil/connection.json"
 const PROMPT_TEXT_CHARS := 1500
 
 # --- señales para el cliente ------------------------------------------------------------------------
@@ -174,6 +181,11 @@ func start() -> void:
 		return registry.describe(tool_name, args) if caller == McpPublication.APP_CALLER else {}
 	add_child(server)
 	if server.start(port) == OK:
+		var external := external_token()
+		if not external.is_empty():
+			server.add_session_token(external, EXTERNAL_CALLER)
+			if _write_connection(external) != OK:
+				add(&"mcp", "could not write %s: other agents can't find this server" % CONNECTION_PATH)
 		if McpPublication.publish(EditorAccess.project_path(), server.url(), server.session_token(McpPublication.APP_CALLER)) != OK:
 			add(&"mcp", "could not publish the MCP for the separate window")
 	Engine.set_meta(META, self)
@@ -300,6 +312,7 @@ func stop() -> void:
 			(Engine.get_meta(CLIENT_META) as Callable).call(null)
 	if server:
 		McpPublication.remove(EditorAccess.project_path())
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONNECTION_PATH))
 		server.stop()
 		server.queue_free()
 		server = null
@@ -369,6 +382,75 @@ func is_listening() -> bool:
 
 func url() -> String:
 	return server.url() if is_listening() else ""
+
+
+## El token de los agentes externos: se crea la primera vez y queda en user:// solo para el usuario
+## (0600). "" si no se pudo guardar.
+static func external_token() -> String:
+	var path := ProjectSettings.globalize_path(EXTERNAL_TOKEN_PATH)
+	var saved := FileAccess.get_file_as_string(path).strip_edges() if FileAccess.file_exists(path) else ""
+	if saved.length() >= 32:
+		return saved
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	FileAccess.set_unix_permissions(path.get_base_dir(), 448)  # 0o700
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return ""
+	file.close()
+	FileAccess.set_unix_permissions(path, 384)  # 0o600, antes de escribir el token
+	var created := Crypto.new().generate_random_bytes(24).hex_encode()
+	file = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return ""
+	file.store_string(created)
+	file.close()
+	return created
+
+
+## La config `mcpServers` para otro agente (Proyecto → Herramientas): la de stdio, que lee la URL y el
+## token del archivo de conexión y por eso sigue andando después de reiniciar el editor. "" si el
+## server no escucha.
+func external_config() -> String:
+	if not is_listening() or not FileAccess.file_exists(CONNECTION_PATH):
+		return ""
+	return JSON.stringify({"mcpServers": {SERVER_NAME: stdio_entry()}}, "  ")
+
+
+## La entrada stdio (formato mcpServers: command, args, env) que no cambia entre arranques. {} si el
+## shim no se pudo preparar.
+static func stdio_entry() -> Dictionary:
+	var dir := StdioShimInstaller.ensure_installed()
+	if dir.is_empty():
+		return {}
+	return {
+		"command": OS.get_executable_path(),
+		"args": ["--headless", "--no-header", "--path", dir, "--script", "res://mcp_stdio_shim.gd"],
+		"env": {"GODOT_AGENT_MCP_CONNECTION": ProjectSettings.globalize_path(CONNECTION_PATH)},
+	}
+
+
+func _write_connection(external: String) -> Error:
+	var path := ProjectSettings.globalize_path(CONNECTION_PATH)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.close()
+	FileAccess.set_unix_permissions(path, 384)  # 0o600, antes de escribir el token
+	file = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify({
+		"about": "Anvil, the \"godot\" MCP server of the Godot editor open in this project. How to connect: res://addons/anvil/CONNECT.md. Valid while the editor is open; the url changes when it restarts, the token doesn't.",
+		"project": EditorAccess.project_path(),
+		"url": url(),
+		"token": external,
+		"mcpServers": {SERVER_NAME: {"type": "http", "url": url(), "headers": {"Authorization": "Bearer " + external}}},
+		"mcpServersStdio": {SERVER_NAME: stdio_entry()},
+		"pid": OS.get_process_id(),
+	}, "  "))
+	file.close()
+	return OK
 
 
 ## El token de una sesión del cliente ("" = la primera, con el token del server).
@@ -552,7 +634,7 @@ func _authorize(caller: String, group: String, title: String, description: Strin
 	# mandarla; su token no lo ve ningún agente.
 	if caller == McpPublication.APP_CALLER:
 		return true
-	if authorizer.is_valid():
+	if authorizer.is_valid() and caller != EXTERNAL_CALLER:
 		return bool(await authorizer.call(caller, group, title, description))
 	if group in AUTO_ALLOWED or (_grants.has(group) and group != ToolGroups.GROUP_RESTART):
 		return true

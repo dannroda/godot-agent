@@ -1,7 +1,9 @@
 extends SceneTree
 ## Shim stdio → HTTP para agentes que no soportan MCP por HTTP (spec §4.3). Lee mensajes
 ## JSON-RPC por stdin (uno por línea), los reenvía por POST al server MCP del editor y escribe las
-## respuestas en stdout. URL y token llegan por env (GODOT_AGENT_MCP_URL, GODOT_AGENT_MCP_TOKEN).
+## respuestas en stdout. URL y token llegan por env (GODOT_AGENT_MCP_URL, GODOT_AGENT_MCP_TOKEN), o
+## del archivo de conexión de Anvil (GODOT_AGENT_MCP_CONNECTION, D63): se vuelve a leer en cada conexión
+## nueva, así que la misma config sigue andando cuando el editor reinicia con otro puerto.
 ## Corre en un proyecto vacío propio (ver StdioShimInstaller): no carga nada del proyecto del
 ## usuario ni del addon.
 
@@ -18,20 +20,17 @@ var _path: String = "/mcp"
 var _token: String = ""
 var _session_id: String = ""
 var _client: HTTPClient
+var _connection_file: String = ""
 
 
 func _initialize() -> void:
-	var url := OS.get_environment("GODOT_AGENT_MCP_URL")
-	_token = OS.get_environment("GODOT_AGENT_MCP_TOKEN")
-	var without_scheme := url.trim_prefix("http://")
-	var host_port := without_scheme.get_slice("/", 0)
-	_host = host_port.get_slice(":", 0)
-	_port = int(host_port.get_slice(":", 1))
-	_path = "/" + without_scheme.get_slice("/", 1) if without_scheme.contains("/") else "/mcp"
-	if _host.is_empty() or _port <= 0 or _token.is_empty():
-		printerr("mcp_stdio_shim: GODOT_AGENT_MCP_URL or GODOT_AGENT_MCP_TOKEN is missing")
-		quit(2)
-		return
+	_connection_file = OS.get_environment("GODOT_AGENT_MCP_CONNECTION")
+	if _connection_file.is_empty():
+		_set_target(OS.get_environment("GODOT_AGENT_MCP_URL"), OS.get_environment("GODOT_AGENT_MCP_TOKEN"))
+		if _host.is_empty() or _port <= 0 or _token.is_empty():
+			printerr("mcp_stdio_shim: GODOT_AGENT_MCP_URL or GODOT_AGENT_MCP_TOKEN is missing")
+			quit(2)
+			return
 	_thread = Thread.new()
 	_thread.start(_pump)
 
@@ -60,6 +59,24 @@ func _pump() -> void:
 		elif status != 202 and message is Dictionary and message.has("id"):
 			var error := {"code": -32603, "message": "Editor MCP server: HTTP %d %s" % [status, body.left(200)]}
 			print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.id), "error": error}))
+
+
+func _set_target(url: String, token: String) -> void:
+	var without_scheme := url.trim_prefix("http://")
+	var host_port := without_scheme.get_slice("/", 0)
+	_host = host_port.get_slice(":", 0)
+	_port = int(host_port.get_slice(":", 1))
+	_path = "/" + without_scheme.get_slice("/", 1) if without_scheme.contains("/") else "/mcp"
+	_token = token
+
+
+## Relee el archivo de conexión. Si el editor reinició (otra URL), la sesión MCP vieja ya no existe.
+func _reload_connection() -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(_connection_file)) if FileAccess.file_exists(_connection_file) else null
+	var url := str(data.get("url", "")) if data is Dictionary else ""
+	if url != "http://%s:%d%s" % [_host, _port, _path]:
+		_session_id = ""
+	_set_target(url, str(data.get("token", "")) if data is Dictionary else "")
 
 
 ## El id como vino: JSON.parse_string da float, y «5.0» no es el id 5 para un cliente que los tipa.
@@ -125,6 +142,8 @@ func _post(body: String) -> Array:
 		if status == 404:
 			_session_id = ""  # el editor reinició el server: el cliente tiene que reinicializar
 		return [status, data.get_string_from_utf8()]
+	if not _connection_file.is_empty() and _port <= 0:
+		return [0, "the Godot editor with Anvil is not open in this project (%s doesn't exist)" % _connection_file]
 	return [0, "could not connect to the editor"]
 
 
@@ -158,6 +177,11 @@ static func _print_events(bytes: PackedByteArray, answered: Array = [false]) -> 
 func _ensure_connected() -> bool:
 	if _client and _client.get_status() == HTTPClient.STATUS_CONNECTED:
 		return true
+	if not _connection_file.is_empty():
+		_reload_connection()
+		if _host.is_empty() or _port <= 0:
+			_client = null
+			return false
 	_client = HTTPClient.new()
 	if _client.connect_to_host(_host, _port) != OK:
 		_client = null

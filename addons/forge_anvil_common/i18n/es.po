@@ -7077,3 +7077,12 @@ msgstr "Anvil: un agente pide usar una herramienta del editor"
 
 msgid "Allow this kind of tool until the editor restarts"
 msgstr "Permitir este tipo de herramienta hasta que se reinicie el editor"
+
+msgid "Anvil: copy the MCP config"
+msgstr "Anvil: copiar la config MCP"
+
+msgid "The Anvil MCP server isn't listening: look at the Output for why."
+msgstr "El server MCP de Anvil no está escuchando: mirá en Salida por qué."
+
+msgid "Copied: paste it into your agent's MCP configuration (for example .mcp.json). Calls that change the project ask here first."
+msgstr "Copiada: pegala en la config MCP de tu agente (por ejemplo, .mcp.json). Las llamadas que cambian el proyecto preguntan acá antes."

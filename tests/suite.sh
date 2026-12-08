@@ -29,6 +29,8 @@ debug:ci:150
 external:ci:120
 edit:ci:150
 mcp:ci:120
+alone-forge:ci:150
+alone-anvil:ci:150
 plan:ci:150
 checks:ci:150
 ask-menu:ci:120

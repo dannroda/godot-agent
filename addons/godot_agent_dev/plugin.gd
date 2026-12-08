@@ -118,6 +118,10 @@ const CLAUDE_EDIT_ARG := "--godot-agent-claude-edit-test"
 const CLAUDE_EDIT_TARGET := "res://tests/tmp/claude_target.gd"
 const CLAUDE_TIMEOUT_S := 420.0
 const MCP_ARG := "--godot-agent-mcp-test"
+## m13-33: cada plugin sin el otro (alone_check.gd).
+const ALONE_FORGE_ARG := "--godot-agent-alone-forge-test"
+const ALONE_ANVIL_ARG := "--godot-agent-alone-anvil-test"
+const AloneCheck := preload("alone_check.gd")
 const CLAUDE_MCP_ARG := "--godot-agent-claude-mcp-test"
 const McpCheck := preload("mcp_check.gd")
 const PendingCheck := preload("pending_check.gd")
@@ -291,6 +295,10 @@ func _enter_tree() -> void:
 		_run_claude_edit_test.call_deferred()
 	if MCP_ARG in args:
 		_run_mcp_test.call_deferred()
+	if ALONE_FORGE_ARG in args:
+		_run_alone_test.call_deferred("forge")
+	if ALONE_ANVIL_ARG in args:
+		_run_alone_test.call_deferred("anvil")
 	if CLAUDE_MCP_ARG in args:
 		_run_claude_mcp_test.call_deferred()
 	if EDIT_ARG in args:
@@ -652,6 +660,20 @@ func _run_mcp_test() -> void:
 	for failure: String in failures:
 		print("[mcp-check] FALLA ", failure)
 	_finish(0 if failures.is_empty() else 1, "mcp-test: %d fallas" % failures.size())
+
+
+func _run_alone_test(which: String) -> void:
+	get_tree().create_timer(SAFETY_TIMEOUT_S).timeout.connect(_on_safety_timeout)
+	await get_tree().create_timer(2.0).timeout
+	var check := AloneCheck.new()
+	var failures: Array = []
+	if which == "forge":
+		failures = await check.run_forge(get_tree(), self)
+	else:
+		failures = await check.run_anvil(get_tree())
+	for failure: String in failures:
+		print("[alone-check] FALLA ", failure)
+	_finish(0 if failures.is_empty() else 1, "alone-%s: %d fallas" % [which, failures.size()])
 
 
 func _run_edit_test() -> void:

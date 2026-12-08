@@ -1,7 +1,8 @@
 @tool
 extends Node
 ## Actualizaciones del addon (m7-38): busca el último release en GitHub, baja su zip, lo extrae en
-## user:// y reemplaza addons/godot_agent. Después el editor se reinicia (lo hace el plugin). La
+## user:// y reemplaza addons/godot_agent y addons/forge_anvil_common, y addons/anvil si está (con el
+## zip de Anvil del mismo release, D63). Después el editor se reinicia (lo hace el plugin). La
 ## config del proyecto (project_config.tres) no viene en el zip y queda; si system_prompt.md o
 ## quota_patterns.txt cambian, la copia anterior se guarda aparte. En una copia de desarrollo (el
 ## addon es un symlink o está el plugin de dev) no se ofrece: ahí se actualiza con git.
@@ -11,7 +12,11 @@ const AddonVersion := preload("addon_version.gd")
 const REPO := "dannroda/godot-agent"
 const API_RELEASES := "https://api.github.com/repos/%s/releases"
 const ADDON_DIR := "res://addons/godot_agent"
-const ADDON_PATH_IN_ZIP := "addons/godot_agent/"
+## Los zips de cada release (m13-33): el del agente trae su carpeta y la librería común; el de Anvil, la suya.
+const AGENT_ZIP_PREFIX := "godot-agent-harness-"
+const ANVIL_ZIP_PREFIX := "anvil-"
+const AGENT_FOLDERS: PackedStringArray = ["godot_agent", "forge_anvil_common"]
+const ANVIL_FOLDER := "anvil"
 const STAGE_DIR := "user://godot_agent/update"
 ## Archivos de config que el usuario puede haber editado: si el release trae otra versión, la vieja
 ## se copia a la carpeta de respaldo antes de pisarla.
@@ -56,19 +61,31 @@ func check(include_prerelease: bool = false) -> Dictionary:
 	return {"release": release, "error": ""}
 
 
-## Baja el zip del release, lo extrae y lo valida. `{ok, dir, error}`: `dir` es la carpeta del
-## addon extraído (lista para install()).
+## Baja los zips del release, los extrae y los valida. `{ok, dirs, error}`: `dirs` es carpeta del
+## addon → carpeta extraída (lista para install()). Anvil va solo si está instalado.
 func download(release: Dictionary) -> Dictionary:
 	var stage := ProjectSettings.globalize_path(STAGE_DIR)
 	_remove_tree(stage)
 	DirAccess.make_dir_recursive_absolute(stage)
-	var zip_path := stage.path_join("addon.zip")
-	_http.download_file = zip_path
-	var response := await _fetch(str(release.zip_url))
-	_http.download_file = ""
-	if not response.error.is_empty():
-		return {"ok": false, "dir": "", "error": response.error}
-	return extract(zip_path, stage.path_join("extracted"), str(release.version))
+	var zips := {"agent.zip": [str(release.zip_url), AGENT_FOLDERS]}
+	if DirAccess.dir_exists_absolute("res://addons/" + ANVIL_FOLDER):
+		if str(release.get("anvil_zip_url", "")).is_empty():
+			return {"ok": false, "dirs": {}, "error": "The release has no Anvil zip."}
+		zips["anvil.zip"] = [str(release.anvil_zip_url), PackedStringArray([ANVIL_FOLDER])]
+	var dirs: Dictionary = {}
+	for zip_name: String in zips:
+		var zip_path := stage.path_join(zip_name)
+		_http.download_file = zip_path
+		var response := await _fetch(str(zips[zip_name][0]))
+		_http.download_file = ""
+		if not response.error.is_empty():
+			return {"ok": false, "dirs": {}, "error": response.error}
+		for folder: String in zips[zip_name][1]:
+			var extracted := extract(zip_path, stage.path_join("extracted").path_join(folder), str(release.version), folder)
+			if not extracted.ok:
+				return {"ok": false, "dirs": {}, "error": extracted.error}
+			dirs[folder] = extracted.dir
+	return {"ok": true, "dirs": dirs, "error": ""}
 
 
 # --- estático (testeable sin red) ----------------------------------------------------------------
@@ -99,9 +116,13 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 		if bool(item.get("prerelease", false)) and not include_prerelease:
 			continue
 		var zip_url := ""
+		var anvil_zip_url := ""
 		for asset: Variant in item.get("assets", []):
-			if asset is Dictionary and str(asset.get("name", "")).ends_with(".zip"):
+			var asset_name := str(asset.get("name", "")) if asset is Dictionary else ""
+			if asset_name.ends_with(".zip") and asset_name.begins_with(AGENT_ZIP_PREFIX):
 				zip_url = str(asset.get("browser_download_url", ""))
+			elif asset_name.ends_with(".zip") and asset_name.begins_with(ANVIL_ZIP_PREFIX):
+				anvil_zip_url = str(asset.get("browser_download_url", ""))
 		if zip_url.is_empty():
 			continue
 		var tag := str(item.get("tag_name", ""))
@@ -110,6 +131,7 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 			"tag": tag,
 			"notes": str(item.get("body", "")),
 			"zip_url": zip_url,
+			"anvil_zip_url": anvil_zip_url,
 			"html_url": str(item.get("html_url", "")),
 			"prerelease": bool(item.get("prerelease", false)),
 		}
@@ -118,17 +140,19 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 	return best
 
 
-## Extrae `addons/godot_agent/` del zip a `dest` y comprueba que plugin.cfg diga `version`.
-static func extract(zip_path: String, dest: String, version: String) -> Dictionary:
+## Extrae `addons/<folder>/` del zip a `dest` y comprueba que su plugin.cfg (version.cfg en la
+## librería común) diga `version`.
+static func extract(zip_path: String, dest: String, version: String, folder: String = "godot_agent") -> Dictionary:
+	var prefix := "addons/%s/" % folder
 	var reader := ZIPReader.new()
 	if reader.open(zip_path) != OK:
 		return {"ok": false, "dir": "", "error": "The downloaded file is not a valid zip."}
 	_remove_tree(dest)
 	var count := 0
 	for name: String in reader.get_files():
-		if not name.begins_with(ADDON_PATH_IN_ZIP) or name.ends_with("/"):
+		if not name.begins_with(prefix) or name.ends_with("/"):
 			continue
-		var relative := name.trim_prefix(ADDON_PATH_IN_ZIP)
+		var relative := name.trim_prefix(prefix)
 		if relative.contains("..") or relative.is_absolute_path():
 			continue
 		var target := dest.path_join(relative)
@@ -142,10 +166,10 @@ static func extract(zip_path: String, dest: String, version: String) -> Dictiona
 		count += 1
 	reader.close()
 	if count == 0:
-		return {"ok": false, "dir": "", "error": "The zip doesn't have addons/godot_agent."}
+		return {"ok": false, "dir": "", "error": "The zip doesn't have %s." % prefix.trim_suffix("/")}
 	var config := ConfigFile.new()
-	if config.load(dest.path_join("plugin.cfg")) != OK:
-		return {"ok": false, "dir": "", "error": "The zip has no plugin.cfg."}
+	if config.load(dest.path_join(_marker(dest))) != OK:
+		return {"ok": false, "dir": "", "error": "The zip has no %s." % _marker(dest)}
 	var found := str(config.get_value("plugin", "version", ""))
 	if compare_versions(found, version) != 0:
 		return {"ok": false, "dir": "", "error": "The zip is version %s, not %s." % [found, version]}
@@ -158,7 +182,7 @@ static func extract(zip_path: String, dest: String, version: String) -> Dictiona
 ## `{ok, written, removed, backed_up, error}`.
 static func install(staged: String, target: String, backup: String) -> Dictionary:
 	var new_files := _list_files(staged)
-	if not "plugin.cfg" in new_files:
+	if not _marker(staged) in new_files:
 		return {"ok": false, "written": 0, "removed": [], "backed_up": [], "error": "The new version has no plugin.cfg."}
 	var backed_up: PackedStringArray = []
 	for relative: String in USER_EDITABLE:
@@ -183,6 +207,11 @@ static func install(staged: String, target: String, backup: String) -> Dictionar
 		if DirAccess.remove_absolute(target.path_join(relative)) == OK:
 			removed.append(relative)
 	return {"ok": true, "written": written, "removed": removed, "backed_up": backed_up, "error": ""}
+
+
+## El archivo con la versión: plugin.cfg en un plugin, version.cfg en la librería común.
+static func _marker(dir: String) -> String:
+	return "version.cfg" if FileAccess.file_exists(dir.path_join("version.cfg")) else "plugin.cfg"
 
 
 static func _version_parts(text: String) -> Dictionary:

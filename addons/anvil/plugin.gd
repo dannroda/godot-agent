@@ -57,12 +57,14 @@ func _enter_tree() -> void:
 	anvil.playtest_on_manual_runs = func() -> bool: return bool(ProjectSettings.get_setting("anvil/playtest/on_manual_runs", false))
 	add_child(anvil)
 	anvil.start()
+	add_tool_menu_item(_menu_label(), _copy_config)
 	_export_plugin = load(EXPORT_PLUGIN_PATH).new()
 	_export_plugin.remove_playtest_autoload = anvil.remove_playtest_autoload
 	add_export_plugin(_export_plugin)
 
 
 func _exit_tree() -> void:
+	remove_tool_menu_item(_menu_label())
 	if _export_plugin:
 		remove_export_plugin(_export_plugin)
 		_export_plugin = null
@@ -70,6 +72,22 @@ func _exit_tree() -> void:
 		anvil.stop()
 		anvil.queue_free()
 	anvil = null
+
+
+static func _menu_label() -> String:
+	var I18n: Script = load(I18N_PATH)
+	return I18n.t("Anvil: copy the MCP config")
+
+
+## Proyecto → Herramientas: la entrada `mcpServers` para otro agente, al portapapeles.
+func _copy_config() -> void:
+	var I18n: Script = load(I18N_PATH)
+	var config: String = anvil.external_config() if is_instance_valid(anvil) else ""
+	if config.is_empty():
+		EditorInterface.get_editor_toaster().push_toast(I18n.t("The Anvil MCP server isn't listening: look at the Output for why."), EditorToaster.SEVERITY_WARNING)
+		return
+	DisplayServer.clipboard_set(config)
+	EditorInterface.get_editor_toaster().push_toast(I18n.t("Copied: paste it into your agent's MCP configuration (for example .mcp.json). Calls that change the project ask here first."))
 
 
 ## Justo antes de correr el juego: el autoload de playtest si lo pidió una tool.

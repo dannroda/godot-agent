@@ -1291,6 +1291,7 @@ func _prompt_variables() -> Dictionary:
 		"project_path": EditorContext.project_path(),
 		"godot_version": Engine.get_version_info().string,
 		"project_tools_dir": ProjectDirs.resolve(_project_config.project_tools_dir, ProjectDirs.PROJECT_TOOLS_DEFAULT),
+		"godot_tools": _anvil != null and _anvil.is_listening(),
 	}
 
 
@@ -1475,15 +1476,19 @@ func _install_update(release: Dictionary) -> void:
 	if _controller:
 		_controller.stop()
 	var backup := ProjectSettings.globalize_path(UPDATE_BACKUP_DIR % AddonVersion.version())
-	var installed := AddonUpdater.install(staged.dir, ProjectSettings.globalize_path(AddonUpdater.ADDON_DIR), backup)
-	if not installed.ok:
-		RestartResume.discard(SupervisorClient.state_dir())
-		_log.add(AgentLog.CH_UPDATE, "could not install %s: %s" % [release.version, installed.error])
-		_update_banner.set_error(installed.error)
-		return
-	_log.add(AgentLog.CH_UPDATE, "installed %s: %d files written, %d removed, backed up: %s" % [release.version, installed.written, installed.removed.size(), ", ".join(installed.backed_up) if not installed.backed_up.is_empty() else "none"])
-	if not installed.backed_up.is_empty():
-		print("Godot Agent Harness: %s" % (I18n.t("your previous %s were saved in %s") % [", ".join(installed.backed_up), backup]))
+	var backed_up: PackedStringArray = []
+	for folder: String in staged.dirs:
+		var installed := AddonUpdater.install(staged.dirs[folder], ProjectSettings.globalize_path("res://addons/" + folder), backup if folder == "godot_agent" else backup.path_join(folder))
+		if not installed.ok:
+			RestartResume.discard(SupervisorClient.state_dir())
+			_log.add(AgentLog.CH_UPDATE, "could not install %s in addons/%s: %s" % [release.version, folder, installed.error])
+			_update_banner.set_error(installed.error)
+			return
+		_log.add(AgentLog.CH_UPDATE, "installed %s in addons/%s: %d files written, %d removed, backed up: %s" % [release.version, folder, installed.written, installed.removed.size(), ", ".join(installed.backed_up) if not installed.backed_up.is_empty() else "none"])
+		if folder == "godot_agent":
+			backed_up = installed.backed_up
+	if not backed_up.is_empty():
+		print("Godot Agent Harness: %s" % (I18n.t("your previous %s were saved in %s") % [", ".join(backed_up), backup]))
 	EditorInterface.restart_editor(false)
 
 
