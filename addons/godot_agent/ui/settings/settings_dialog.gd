@@ -791,6 +791,7 @@ func _build_quota(page: VBoxContainer) -> void:
 	_reserve_check.text = I18n.t("When an account runs out, continue the One-shot with the next account of the same agent")
 	_reserve_check.tooltip_text = I18n.t("Uses the accounts in the dock's agent menu, in that order, skipping the ones still exhausted. It resumes the same session. The run only pauses when none is left.")
 	page.add_child(_reserve_check)
+	page.add_child(_hint("⚠ " + preload("../account_switch_menu.gd").terms_note()))  # el mismo aviso que el menú (m6-23)
 
 
 ## Lo del usuario (m12-57): apariencia, idioma, qué hacer al abrir, avisos y actualizaciones.

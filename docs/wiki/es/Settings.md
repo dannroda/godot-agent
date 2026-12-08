@@ -10,7 +10,7 @@
 | **Agentes** | Perfiles de agentes (ver abajo), segunda opinión, modelo por modo. |
 | **Permisos** | La [matriz de permisos](Modos-y-permisos.md#permisos) por modo, el tiempo para contestar, las listas de comandos de shell del [modo Auto](Modos-y-permisos.md#modo-auto) y las carpetas fuera del proyecto que puede usar el agente. |
 | **Después de cada turno** | Revisar los scripts, las reglas por archivo, un snapshot del proyecto en cada turno, los checks y hooks del proyecto, verificar jugando los criterios de un plan, el aviso cuando un juego que corrés vos para con un error y el pull request al cerrar una copia aparte. |
-| **One-shot** | Los valores iniciales de cada One-shot (presupuestos, checkpoints, revisión del spec), repeticiones para los loops, vueltas de QA, criterios del juego (peso y mínimo) y la cuota del plan (umbrales de aviso y pausa, qué hacer cuando se reinicia). |
+| **One-shot** | Los valores iniciales de cada One-shot (presupuestos, checkpoints, revisión del spec), repeticiones para los loops, vueltas de QA, criterios del juego (peso y mínimo) y la cuota del plan (umbrales de aviso y pausa, qué hacer cuando se reinicia, cuentas de reserva con un aviso sobre los términos de los proveedores: ver [One-shot](One-shot#cuentas-de-reserva)). |
 | **Autocompletado** | [Completado inline](Completado-inline.md). |
 | **Avanzado** | El servidor MCP propio del addon (puerto, **Regenerar token**), los límites de los resultados, la lista de tools compacta y el filtro de export. |
 

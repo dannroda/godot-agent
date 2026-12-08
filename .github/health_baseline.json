@@ -61,7 +61,7 @@
   "addons/godot_agent/ui/dock/agent_dock.gd": 3219,
   "addons/godot_agent/ui/dock/composer.gd": 1386,
   "addons/godot_agent/ui/main_screen/agent_main_screen.gd": 2074,
-  "addons/godot_agent/ui/settings/settings_dialog.gd": 1513
+  "addons/godot_agent/ui/settings/settings_dialog.gd": 1514
  },
  "func-size": {
   "addons/anvil_mcp/mcp/tools/run_tools.gd::_run_scene": 124,
