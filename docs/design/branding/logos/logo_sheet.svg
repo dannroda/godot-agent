@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<rect width="1200" height="900" fill="#1D212B"/>
+<g transform="translate(172 108)">
+<rect width="296" height="296" rx="52" fill="#262B38"/>
+<g transform="translate(38 38) scale(2.2)">
+<path d="M53.3 40.5 V20.5 M39.1 40.5 V32.8 L32.0 25.5 M67.4 40.5 V32.8 L74.5 25.5" stroke="#C9CED8" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="27.5" cy="20.8" r="6.1" fill="#F0A85A"/>
+<circle cx="53.3" cy="12.8" r="6.1" fill="#F0A85A"/>
+<circle cx="79.2" cy="20.8" r="6.1" fill="#F0A85A"/>
+<path d="M33.0 45.5 H93.5 Q95.0 45.5 95.0 47.0 V52.5 C95.0 54.0 89.5 55.2 85.7 55.7 C79.5 56.8 73.2 60.5 70.4 64.3 C68.2 67.5 67.4 70.5 67.4 73.0 V76.5 C67.4 80.8 73.5 84.5 81.3 86.5 V90.7 Q81.3 92.5 79.5 92.5 H66.1 Q53.3 84.5 40.9 92.5 H27.0 Q25.2 92.5 25.2 90.7 V86.5 C33.0 84.5 38.7 80.8 38.7 76.5 V73.0 C38.7 69.5 36.8 66.8 32.0 65.5 C23.5 63.2 15.5 60.5 10.5 56.5 C6.8 53.5 4.5 51.5 4.5 50.2 Q4.5 48.2 6.5 48.2 H31.5 V47.0 Q31.5 45.5 33.0 45.5 Z" fill="#C9CED8"/>
+</g>
+</g>
+<g transform="translate(732 108)">
+<rect width="296" height="296" rx="52" fill="#262B38"/>
+<g transform="translate(38 38) scale(2.2)">
+<path d="M19.7 10.5 H80.3 A11 11 0 0 1 91.3 21.5 V65.0 A11 11 0 0 1 80.3 76.0 H44.5 L25.6 89.5 V76.0 H19.7 A11 11 0 0 1 8.7 65.0 V21.5 A11 11 0 0 1 19.7 10.5 Z" stroke="#C9CED8" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M33.5 57.5 L54.5 36.5" stroke="#F0A85A" stroke-width="8.0" stroke-linecap="round"/>
+<path d="M46.8 25.0 H56.2 Q57.8 25.0 59.0 26.2 L70.3 37.5 Q71.5 38.7 70.3 39.9 L64.7 45.7 Q63.5 46.9 62.3 45.7 L43.7 29.7 Q42.5 28.5 43.7 27.3 L45.3 25.7 Q46.0 25.0 46.8 25.0 Z" fill="#F0A85A"/>
+</g>
+</g>
+<g transform="translate(90 472)">
+<g transform="translate(63.5 19.0) scale(0.84)">
+<path d="M53.3 40.5 V20.5 M39.1 40.5 V32.8 L32.0 25.5 M67.4 40.5 V32.8 L74.5 25.5" stroke="#C9CED8" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="27.5" cy="20.8" r="6.1" fill="#F0A85A"/>
+<circle cx="53.3" cy="12.8" r="6.1" fill="#F0A85A"/>
+<circle cx="79.2" cy="20.8" r="6.1" fill="#F0A85A"/>
+<path d="M33.0 45.5 H93.5 Q95.0 45.5 95.0 47.0 V52.5 C95.0 54.0 89.5 55.2 85.7 55.7 C79.5 56.8 73.2 60.5 70.4 64.3 C68.2 67.5 67.4 70.5 67.4 73.0 V76.5 C67.4 80.8 73.5 84.5 81.3 86.5 V90.7 Q81.3 92.5 79.5 92.5 H66.1 Q53.3 84.5 40.9 92.5 H27.0 Q25.2 92.5 25.2 90.7 V86.5 C33.0 84.5 38.7 80.8 38.7 76.5 V73.0 C38.7 69.5 36.8 66.8 32.0 65.5 C23.5 63.2 15.5 60.5 10.5 56.5 C6.8 53.5 4.5 51.5 4.5 50.2 Q4.5 48.2 6.5 48.2 H31.5 V47.0 Q31.5 45.5 33.0 45.5 Z" fill="#C9CED8"/>
+</g>
+<text x="163" y="77" font-family="'Space Grotesk', 'Inter', 'DejaVu Sans', sans-serif" font-size="52" font-weight="700" letter-spacing="-0.02em" fill="#E4E7EE">Anvil<tspan font-weight="400" fill="#A3AAB8">Mcp</tspan></text>
+</g>
+<g transform="translate(650 472)">
+<g transform="translate(37.0 18.5) scale(0.84)">
+<path d="M19.7 10.5 H80.3 A11 11 0 0 1 91.3 21.5 V65.0 A11 11 0 0 1 80.3 76.0 H44.5 L25.6 89.5 V76.0 H19.7 A11 11 0 0 1 8.7 65.0 V21.5 A11 11 0 0 1 19.7 10.5 Z" stroke="#C9CED8" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M33.5 57.5 L54.5 36.5" stroke="#F0A85A" stroke-width="8.0" stroke-linecap="round"/>
+<path d="M46.8 25.0 H56.2 Q57.8 25.0 59.0 26.2 L70.3 37.5 Q71.5 38.7 70.3 39.9 L64.7 45.7 Q63.5 46.9 62.3 45.7 L43.7 29.7 Q42.5 28.5 43.7 27.3 L45.3 25.7 Q46.0 25.0 46.8 25.0 Z" fill="#F0A85A"/>
+</g>
+<text x="137" y="76" font-family="'Space Grotesk', 'Inter', 'DejaVu Sans', sans-serif" font-size="52" font-weight="700" letter-spacing="-0.02em" fill="#E4E7EE">Forge<tspan font-weight="400" fill="#A3AAB8">Agent</tspan></text>
+</g>
+<rect y="660" width="1200" height="240" fill="#F1F2F5"/>
+<g transform="translate(90 720)">
+<g transform="translate(63.5 19.0) scale(0.84)">
+<path d="M53.3 40.5 V20.5 M39.1 40.5 V32.8 L32.0 25.5 M67.4 40.5 V32.8 L74.5 25.5" stroke="#3A4152" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="27.5" cy="20.8" r="6.1" fill="#F0A85A"/>
+<circle cx="53.3" cy="12.8" r="6.1" fill="#F0A85A"/>
+<circle cx="79.2" cy="20.8" r="6.1" fill="#F0A85A"/>
+<path d="M33.0 45.5 H93.5 Q95.0 45.5 95.0 47.0 V52.5 C95.0 54.0 89.5 55.2 85.7 55.7 C79.5 56.8 73.2 60.5 70.4 64.3 C68.2 67.5 67.4 70.5 67.4 73.0 V76.5 C67.4 80.8 73.5 84.5 81.3 86.5 V90.7 Q81.3 92.5 79.5 92.5 H66.1 Q53.3 84.5 40.9 92.5 H27.0 Q25.2 92.5 25.2 90.7 V86.5 C33.0 84.5 38.7 80.8 38.7 76.5 V73.0 C38.7 69.5 36.8 66.8 32.0 65.5 C23.5 63.2 15.5 60.5 10.5 56.5 C6.8 53.5 4.5 51.5 4.5 50.2 Q4.5 48.2 6.5 48.2 H31.5 V47.0 Q31.5 45.5 33.0 45.5 Z" fill="#3A4152"/>
+</g>
+<text x="163" y="77" font-family="'Space Grotesk', 'Inter', 'DejaVu Sans', sans-serif" font-size="52" font-weight="700" letter-spacing="-0.02em" fill="#3A4152">Anvil<tspan font-weight="400" fill="#6B7280">Mcp</tspan></text>
+</g>
+<g transform="translate(650 720)">
+<g transform="translate(37.0 18.5) scale(0.84)">
+<path d="M19.7 10.5 H80.3 A11 11 0 0 1 91.3 21.5 V65.0 A11 11 0 0 1 80.3 76.0 H44.5 L25.6 89.5 V76.0 H19.7 A11 11 0 0 1 8.7 65.0 V21.5 A11 11 0 0 1 19.7 10.5 Z" stroke="#3A4152" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M33.5 57.5 L54.5 36.5" stroke="#F0A85A" stroke-width="8.0" stroke-linecap="round"/>
+<path d="M46.8 25.0 H56.2 Q57.8 25.0 59.0 26.2 L70.3 37.5 Q71.5 38.7 70.3 39.9 L64.7 45.7 Q63.5 46.9 62.3 45.7 L43.7 29.7 Q42.5 28.5 43.7 27.3 L45.3 25.7 Q46.0 25.0 46.8 25.0 Z" fill="#F0A85A"/>
+</g>
+<text x="137" y="76" font-family="'Space Grotesk', 'Inter', 'DejaVu Sans', sans-serif" font-size="52" font-weight="700" letter-spacing="-0.02em" fill="#3A4152">Forge<tspan font-weight="400" fill="#6B7280">Agent</tspan></text>
+</g>
+</svg>
