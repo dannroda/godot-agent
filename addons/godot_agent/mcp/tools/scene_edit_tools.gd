@@ -12,7 +12,7 @@ const WriteTargets := preload("../write_targets.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const SCENE_ARG := {"type": "string", "description": "res://…tscn scene; opened if it is not the current one (default: the open one)"}
@@ -29,8 +29,8 @@ var on_action: Callable
 
 
 func tools() -> Array:
-	var scene := PermissionPolicy.GROUP_EDIT_SCENE
-	var files := PermissionPolicy.GROUP_EDIT_FILES
+	var scene := ToolGroups.GROUP_EDIT_SCENE
+	var files := ToolGroups.GROUP_EDIT_FILES
 	return WriteTargets.declare([
 		McpTool.create("add_node", scene,
 			"Adds a node to the open scene (with undo). `type` is a Godot class or a project class_name. `properties` uses Inspector property names; vectors as [x, y], colors as \"#rrggbb\", resources as res:// paths.",
@@ -78,7 +78,7 @@ func tools() -> Array:
 			{"parent": {"type": "string"}, "scene_path": {"type": "string"}, "name": {"type": "string"}, "position": TRANSFORM_ARG, "rotation_degrees": TRANSFORM_ARG, "scale": TRANSFORM_ARG, "scene": SCENE_ARG},
 			["parent", "scene_path"], _instantiate_scene),
 		# Leer (m11-71): abrir una pestaña del editor no cambia el proyecto.
-		McpTool.create("open_scene", PermissionPolicy.GROUP_READ, "Opens a scene in the editor (or makes it the current one).",
+		McpTool.create("open_scene", ToolGroups.GROUP_READ, "Opens a scene in the editor (or makes it the current one).",
 			{"path": {"type": "string"}}, ["path"], _open_scene),
 		McpTool.create("save_scene", scene, "Saves the current scene (or the given one, which must be open).",
 			{"path": {"type": "string"}}, [], _save_scene),

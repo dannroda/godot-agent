@@ -9,7 +9,7 @@ extends RefCounted
 ## con el worker andando, Godot aborta).
 
 const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const ProjectIndex := preload("../../completion/project_index.gd")
 const ProjectMap := preload("../project_map.gd")
 
@@ -32,7 +32,7 @@ var _cancel: Array = [false]
 
 func tools() -> Array:
 	return [
-		McpTool.enveloped(McpTool.create("project_map", PermissionPolicy.GROUP_READ,
+		McpTool.enveloped(McpTool.create("project_map", ToolGroups.GROUP_READ,
 			"A ranked map of the project to get oriented before reading files one by one: the scripts, scenes and resources most related to `focus`, each with its line-numbered signals, public functions, exports and enums (scripts), node tree and saved signal connections (scenes), and where each script is used. Relations come from what Godot uses: scripts attached in scenes, instanced scenes, resources in .tscn/.tres, saved connections, preload/load paths, class_name and autoload names in code, extends and groups. Without `focus` it ranks toward the scene and script open in the editor. Files in res://addons/ (plugins) are left out unless the focus is in there.",
 			{
 				"focus": {"type": "array", "items": {"type": "string"}, "description": "res:// paths, class_names, autoload names or file names (with or without extension) to rank toward"},

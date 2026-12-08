@@ -7,7 +7,7 @@ const McpTool := preload("../mcp_tool.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const SceneAccess := preload("scene_access.gd")
 const SceneEditTools := preload("scene_edit_tools.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const NativeInstall := preload("../../core/native_install.gd")
 const SupervisorState := preload("../../supervisor/supervisor_state.gd")
 const ImageHeader := preload("image_header.gd")
@@ -41,7 +41,7 @@ var supervisor_state_dir: String = ""
 
 
 func tools() -> Array:
-	var read := PermissionPolicy.GROUP_READ
+	var read := ToolGroups.GROUP_READ
 	return [
 		McpTool.create("project_info", read,
 			"Project data: Godot version, name, main scene, autoloads, input map actions, enabled plugins and renderer.",

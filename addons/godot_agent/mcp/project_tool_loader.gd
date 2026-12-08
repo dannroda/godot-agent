@@ -17,7 +17,7 @@ extends RefCounted
 const McpTool := preload("mcp_tool.gd")
 const MachineApproval := preload("../core/machine_approval.gd")
 const ProjectDirs := preload("../core/project_dirs.gd")
-const PermissionPolicy := preload("../session/permission_policy.gd")
+const ToolGroups := preload("tool_groups.gd")
 const AgentToolContext := preload("../api/agent_tool_context.gd")
 
 ## refresh() vio algo distinto (una tool nueva, editada, borrada o aprobada): por acá el plugin avisa
@@ -185,7 +185,7 @@ func _load(tool_name: String, path: String) -> Dictionary:
 		return {"error": schema_error}
 	var properties: Dictionary = (parameters as Dictionary).get("properties", {})
 	var required := PackedStringArray((parameters as Dictionary).get("required", []))
-	var tool: McpTool = McpTool.create(tool_name, PermissionPolicy.GROUP_PROJECT_TOOLS,
+	var tool: McpTool = McpTool.create(tool_name, ToolGroups.GROUP_PROJECT_TOOLS,
 		"%s (Project tool %s.)" % [description, path], properties, required, Callable())
 	var runner := ToolRunner.new()
 	runner.instance = instance

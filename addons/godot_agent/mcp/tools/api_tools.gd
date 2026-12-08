@@ -7,7 +7,7 @@ extends RefCounted
 ## de su script.
 
 const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const SEARCH_LIMIT := 40
 const BRIEF_CHARS := 110
@@ -28,7 +28,7 @@ static func editor_doc_cache_path() -> String:
 
 
 func tools() -> Array:
-	var read := PermissionPolicy.GROUP_READ
+	var read := ToolGroups.GROUP_READ
 	return [
 		McpTool.create("class_info", read,
 			"API of a class in THIS editor's Godot version (use it instead of guessing method names or signatures from memory): inheritance, methods with signatures, properties with defaults, signals, constants and enums, each with a one-line description. Works for engine classes, built-in types (Vector2, Array, String…), @GlobalScope, @GDScript and project class_names. Pass `member` for the full documentation of one method, property, signal or constant.",

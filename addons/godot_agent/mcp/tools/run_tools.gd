@@ -16,7 +16,7 @@ const CameraViews := preload("../../playtest/runtime/camera_views.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const ErrorCollector := preload("../../editor/error_collector.gd")
 const PlaytestDebugger := preload("../../playtest/playtest_debugger.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const RegressionsWorkflow := preload("../../review/regressions_workflow.gd")
 const PlaytestMemory := preload("../../review/playtest_memory.gd")
 const PlaytestRegressions := preload("../../review/playtest_regressions.gd")
@@ -67,7 +67,7 @@ const GAME_RUN_STATE_TRANSITIONS: Dictionary = {
 }
 
 ## Las del juego en ejecución: extendidas con tools/list compacto (D56).
-const PlaytestState := preload("../../session/playtest_state.gd")
+const PlaytestState := preload("../playtest_state.gd")
 const GAME_TOOLS := PlaytestState.GAME_TOOLS
 const MAX_SECONDS := 120.0
 const STARTUP_TIMEOUT_S := 20.0
@@ -429,8 +429,8 @@ func _on_reply_received(id: int, result: Dictionary) -> void:
 
 
 func tools() -> Array:
-	var run := PermissionPolicy.GROUP_RUN
-	var read := PermissionPolicy.GROUP_READ
+	var run := ToolGroups.GROUP_RUN
+	var read := ToolGroups.GROUP_READ
 	var steps_schema := {"type": "array", "description": STEPS_HELP, "items": {"type": "object", "properties": {
 		"t": {"type": "number"}, "action": {"type": "string"}, "key": {"type": "string"}, "event": {"type": "string"},
 		"click": {"type": "array", "items": {"type": "number"}}, "move": {"type": "array", "items": {"type": "number"}},
@@ -468,7 +468,7 @@ func tools() -> Array:
 				"repeat": {"type": "integer", "description": "Runs of each regression (1 to %d, default 1)" % PlaytestRegressions.MAX_REPEAT},
 				"goal": {"type": "string", "description": "Run only the regressions whose goal contains this text (default: all)"},
 			}, [], _run_regressions),
-		McpTool.create("write_regressions_workflow", PermissionPolicy.GROUP_EDIT_FILES,
+		McpTool.create("write_regressions_workflow", ToolGroups.GROUP_EDIT_FILES,
 			"Writes %s: a GitHub Actions workflow that runs the saved playtest regressions (%s/) on every push and pull request with this editor's Godot version, and uploads the report and captures when they fail. Never replaces an existing file (only the user can, from the findings panel) and does nothing while there are no saved regressions." % [RegressionsWorkflow.PATH.trim_prefix("res://"), RegressionsWorkflow.REGRESSIONS_DIR],
 			{
 				"render": {"type": "boolean", "description": "Run the regressions under Xvfb with software OpenGL instead of headless, for checks that need the game drawn (default false)"},

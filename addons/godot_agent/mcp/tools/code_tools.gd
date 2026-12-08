@@ -14,7 +14,7 @@ extends RefCounted
 const McpTool := preload("../mcp_tool.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const GdscriptOutline := preload("../gdscript_outline.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const MAX_SOURCE_BYTES := 2 * 1024 * 1024
 const MAX_LINES := 300
@@ -43,7 +43,7 @@ var list_files: Callable
 
 
 func tools() -> Array:
-	var read := PermissionPolicy.GROUP_READ
+	var read := ToolGroups.GROUP_READ
 	return [
 		McpTool.enveloped(McpTool.create("read_function", read,
 			"Reads one GDScript function: its signature, the ## comments and annotations above it and its body, with line numbers. By `name` (`jump`, or `Inner.jump` in an inner class) or by a `line` inside it (e.g. a frame of game_stack). Reads the Script Editor's unsaved text when the script has unsaved changes. Cheaper than reading the whole file.",

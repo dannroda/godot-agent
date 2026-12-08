@@ -2,6 +2,7 @@
 extends RefCounted
 ## Lo del playtest en curso que la sesión pone y run_tools.gd lee (m20-07): aparte para que la sesión no
 ## cargue run_tools, que nombra clases del editor y no parsea en la app exportada.
+## Las claves son un contrato con el server MCP, que tiene su copia en mcp/playtest_state.gd.
 
 ## Cuándo se acaba el tiempo del playtest en curso (m15-19), como meta de Engine porque hay un solo juego
 ## corriendo a la vez. No es un `static var`: asignarlo desde otro script es un set sobre el recurso

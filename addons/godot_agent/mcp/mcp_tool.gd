@@ -7,7 +7,7 @@ extends RefCounted
 ## - un resultado MCP `{content: [...], isError: bool}` (ver `text`, `error`, `image`);
 ## - un String (se envuelve como texto) o una Image (se envuelve como imagen).
 
-const PermissionPolicy := preload("../session/permission_policy.gd")
+const ToolGroups := preload("tool_groups.gd")
 
 const UntrustedText := preload("untrusted_text.gd")
 
@@ -28,19 +28,20 @@ const DESCRIBE_MAX_VALUE := 120
 ## spec son los prudentes (puede escribir y borrar). openWorldHint es false salvo en addons (baja
 ## código de internet); `hints` lo cambia en una tool.
 const GROUP_HINTS: Dictionary = {
-	PermissionPolicy.GROUP_READ: {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true},
-	PermissionPolicy.GROUP_DIAGNOSTICS: {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true},
-	PermissionPolicy.GROUP_EDIT_SCENE: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
-	PermissionPolicy.GROUP_EDIT_FILES: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
-	PermissionPolicy.GROUP_PROJECT: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
-	PermissionPolicy.GROUP_RESTART: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_READ: {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true},
+	ToolGroups.GROUP_DIAGNOSTICS: {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true},
+	ToolGroups.GROUP_EDIT_SCENE: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_EDIT_FILES: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_PROJECT: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_RESTART: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
 	# Corre el juego y lo cambia en vivo; los archivos del proyecto no.
-	PermissionPolicy.GROUP_RUN: {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false},
-	PermissionPolicy.GROUP_SHELL: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
-	PermissionPolicy.GROUP_PROJECT_TOOLS: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
-	PermissionPolicy.GROUP_ADDONS: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true},
-	PermissionPolicy.GROUP_SESSIONS_MESSAGE: {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false},
-	PermissionPolicy.GROUP_SECOND_OPINION: {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true},
+	ToolGroups.GROUP_RUN: {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false},
+	ToolGroups.GROUP_SHELL: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_PROJECT_TOOLS: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false},
+	ToolGroups.GROUP_ADDONS: {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true},
+	# Grupos de las tools que el cliente registra como proveedor extra (sesiones, segunda opinión).
+	"sessions_message": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false},
+	"second_opinion": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true},
 }
 
 var name: String = ""

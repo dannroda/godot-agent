@@ -8,12 +8,11 @@ extends RefCounted
 ## - Copiar: la copia es otro recurso (uid nuevo); también trae archivos de afuera del proyecto.
 ## - Borrar: se niega si algo lo referencia o si es una escena abierta; va a la papelera si se puede.
 
-const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
+const EditorAccess := preload("../editor_access.gd")
 
 const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
-const FsHandler := preload("../../acp/fs_handler.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const ProtectedPaths := preload("../../core/protected_paths.gd")
 
 ## Archivos de texto donde se buscan y reescriben referencias.
@@ -33,7 +32,7 @@ var unsaved_buffer: Callable
 
 
 func tools() -> Array:
-	var files := PermissionPolicy.GROUP_EDIT_FILES
+	var files := ToolGroups.GROUP_EDIT_FILES
 	var copy := McpTool.create("copy_file", files,
 		"Copies a file or folder into the project as a new resource (new uid). `from` can be res:// or an absolute path outside the project (to bring in downloaded assets); the editor imports it.",
 		{"from": {"type": "string"}, "to": {"type": "string"}},
@@ -41,7 +40,7 @@ func tools() -> Array:
 	# Traer algo de fuera del proyecto lee cualquier archivo de la máquina: pide como un comando de
 	# shell (en Auto, pregunta), no como editar archivos (revisión de seguridad, M11).
 	copy.group_resolver = func(args: Dictionary) -> String:
-		return files if str(args.get("from", "")).strip_edges().begins_with("res://") else PermissionPolicy.GROUP_SHELL
+		return files if str(args.get("from", "")).strip_edges().begins_with("res://") else ToolGroups.GROUP_SHELL
 	return WriteTargets.declare([
 		McpTool.create("move_file", files,
 			"Moves or renames a file or folder inside the project, like the editor's FileSystem dock: keeps the uid, moves the .uid/.import companions and rewrites every res:// reference in scenes, resources, scripts, shaders and project.godot, and the relative paths of scripts (preload, load, extends). If a file cannot be updated, the result says PARTIAL and lists it. Use it instead of mv (the harness rejects mv/cp/rm on project files). Not undoable from the editor.",
@@ -443,7 +442,7 @@ func _check_target(path: String, must_exist: bool) -> String:
 		return "%s is a .uid/.import companion: move or delete the file it belongs to." % path
 	# Una carpeta del proyecto que es un enlace a otro lado no sirve para mover o borrar afuera.
 	var project := ProjectSettings.globalize_path("res://").trim_suffix("/")
-	var link := FsHandler.link_escape(ProjectSettings.globalize_path(path), PackedStringArray([project]))
+	var link := EditorAccess.link_escape(ProjectSettings.globalize_path(path), PackedStringArray([project]))
 	if not link.is_empty():
 		return "%s goes outside the project through the link %s: it is not moved, copied over or deleted." % [path, ProjectSettings.localize_path(link)]
 	return ""
@@ -464,7 +463,7 @@ static func _resource_files(path: String, is_dir: bool) -> PackedStringArray:
 
 static func _open_scenes_in(path: String, is_dir: bool) -> PackedStringArray:
 	var result: PackedStringArray = []
-	for scene: String in AgentTheme.editor().get_open_scenes():
+	for scene: String in EditorAccess.editor().get_open_scenes():
 		if scene == path or (is_dir and scene.begins_with(path + "/")):
 			result.append(scene)
 	return result
@@ -544,4 +543,4 @@ func _refresh(changed: PackedStringArray) -> void:
 	if on_file_written.is_valid():
 		for path: String in changed:
 			on_file_written.call(ProjectSettings.globalize_path(path))
-	AgentTheme.editor().get_resource_filesystem().scan()
+	EditorAccess.editor().get_resource_filesystem().scan()

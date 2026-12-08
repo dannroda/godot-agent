@@ -6,7 +6,7 @@ extends RefCounted
 
 const McpTool := preload("../mcp_tool.gd")
 const UntrustedText := preload("../untrusted_text.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const SceneAccess := preload("scene_access.gd")
 
 const SCENE_ARG := {"type": "string", "description": "res://…tscn path (default: the open scene)"}
@@ -16,7 +16,7 @@ const CELLS_SHOWN := 8
 
 
 func tools() -> Array:
-	var group := PermissionPolicy.GROUP_DIAGNOSTICS
+	var group := ToolGroups.GROUP_DIAGNOSTICS
 	return [
 		McpTool.enveloped(McpTool.create("validate_physics", group,
 			"Checks the physics setup of a scene: bodies and areas without a collision shape, shapes with no shape resource or outside a body, and collision layers and masks that match nothing in the scene. Run it after adding or changing physics.",

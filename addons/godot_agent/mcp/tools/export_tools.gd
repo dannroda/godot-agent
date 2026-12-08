@@ -14,7 +14,7 @@ extends RefCounted
 
 const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const AgentProcess := preload("../../transport/agent_process.gd")
 
 const MODE_DEBUG := "debug"
@@ -42,7 +42,7 @@ var _running := false
 
 func tools() -> Array:
 	return WriteTargets.declare([
-		McpTool.create("export_project", PermissionPolicy.GROUP_PROJECT,
+		McpTool.create("export_project", ToolGroups.GROUP_PROJECT,
 			"Export the project with one of its export presets (export_presets.cfg) in a separate headless Godot, the editor's own binary, and report errors, time and the size of what it wrote. `debug` and `release` need this Godot version's export templates (Editor → Manage Export Templates); `pack` writes only the .pck and needs none, a quick \"does it export?\" check. The file goes to the harness's exports folder outside the project (named after the preset's export path), or with output=\"preset\" to the preset's own export path. export_presets.cfg is never changed.",
 			{
 				"preset": {"type": "string", "description": "Name of the export preset, as in Project → Export"},

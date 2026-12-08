@@ -12,7 +12,7 @@ const UntrustedText := preload("../untrusted_text.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const SCENE_ARG := {"type": "string", "description": "res://…tscn scene; opened if it is not the current one (default: the open one)"}
@@ -30,9 +30,9 @@ var on_action: Callable
 
 
 func tools() -> Array:
-	var scene := PermissionPolicy.GROUP_EDIT_SCENE
+	var scene := ToolGroups.GROUP_EDIT_SCENE
 	return WriteTargets.declare([
-		McpTool.enveloped(McpTool.create("animation_get", PermissionPolicy.GROUP_READ,
+		McpTool.enveloped(McpTool.create("animation_get", ToolGroups.GROUP_READ,
 			"Reads an AnimationPlayer (libraries, animations with length, loop and tracks) or an AnimatedSprite2D/3D (SpriteFrames animations). With `animation`, every key of that animation.",
 			{"node_path": {"type": "string"}, "animation": {"type": "string"}, "scene": SCENE_ARG}, ["node_path"], _animation_get), McpTool.ENVELOPE_ALL),
 		McpTool.create("animation_create", scene,

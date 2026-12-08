@@ -115,9 +115,9 @@ const DiagnosticReport := preload("core/diagnostic_report.gd")
 const UpdateBanner := preload("ui/dock/update_banner.gd")
 const SessionCoordinator := preload("session/session_coordinator.gd")
 const SessionTabs := preload("ui/dock/session_tabs.gd")
-const SessionTools := preload("mcp/tools/session_tools.gd")
+const SessionTools := preload("session/tools/session_tools.gd")
 const SecondOpinion := preload("session/second_opinion.gd")
-const SecondOpinionTools := preload("mcp/tools/second_opinion_tools.gd")
+const SecondOpinionTools := preload("session/tools/second_opinion_tools.gd")
 const TestTools := preload("mcp/tools/test_tools.gd")
 
 const ACTION_CONFLICT_DIFF := "conflict_diff"

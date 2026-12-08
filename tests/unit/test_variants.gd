@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const Variants := preload("res://addons/godot_agent/session/variants.gd")
 const VariantsDialog := preload("res://addons/godot_agent/ui/variants_dialog.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
 

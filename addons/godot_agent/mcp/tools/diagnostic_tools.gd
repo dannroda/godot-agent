@@ -12,8 +12,8 @@ const CAPTURE_MAX_SIDE := 1280
 const UntrustedText := preload("../untrusted_text.gd")
 const ErrorCollector := preload("../../editor/error_collector.gd")
 const AgentProcess := preload("../../transport/agent_process.gd")
-const EditorContext := preload("../../ui/editor_context.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const EditorAccess := preload("../editor_access.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const CsharpBuild := preload("../../core/csharp_build.gd")
 const NativeBuild := preload("../../core/native_build.gd")
 const NativeTest := preload("../../core/native_test.gd")
@@ -54,7 +54,7 @@ func setup(collector: ErrorCollector, project_dir: String) -> void:
 
 
 func tools() -> Array:
-	var diagnostics := PermissionPolicy.GROUP_DIAGNOSTICS
+	var diagnostics := ToolGroups.GROUP_DIAGNOSTICS
 	return [
 		McpTool.enveloped(McpTool.create("get_errors", diagnostics,
 			"Errors and warnings from the editor (scripts, Output) and from the game (Debugger) since a mark. Returns the current mark: pass it as `since` next time to see only what is new.",
@@ -91,7 +91,7 @@ func tools() -> Array:
 			"zoom": {"type": "number", "description": "2D zoom (1 = the scene's scale)."}},
 			["which"], _capture_editor_viewport),
 		_build_extension_tool(),
-		McpTool.create("test_extension", PermissionPolicy.GROUP_RUN,
+		McpTool.create("test_extension", ToolGroups.GROUP_RUN,
 			"Tests the project's GDExtension in a separate headless Godot, never in this editor: a crash there kills only the test process. Runs the test_*.gd files of `tests` (methods test_*(t) that call t.check(condition, \"what\"), the format of the gdextension-cpp skill) and checks that `classes` are registered. Returns the failed checks, the load errors and, after a crash, the backtrace with the extension's frames turned into functions and lines when the build has debug symbols. The test project is found like build_extension's build system: project/ or demo/ next to the SConstruct, godot/ next to rust/, or this project.",
 			{
 				"project": {"type": "string", "description": "Folder of the Godot project to test with (absolute or res://), when it isn't found by itself"},
@@ -100,7 +100,7 @@ func tools() -> Array:
 				"timeout_s": {"type": "integer", "description": "Default %d, at most %d" % [NativeTest.DEFAULT_TIMEOUT_S, NativeTest.MAX_TIMEOUT_S]},
 			},
 			[], _test_extension),
-		McpTool.create("install_extension", PermissionPolicy.GROUP_PROJECT,
+		McpTool.create("install_extension", ToolGroups.GROUP_PROJECT,
 			"Brings the tested GDExtension from its test project into this game as an addon (res://addons/<name>/ by default, or where the game already has a .gdextension with that name). Runs the same tests as test_extension first and installs only if they pass, rewrites the res:// paths of the .gdextension to the new folder and checks it against the libraries (entry_symbol, compatibility_minimum, a debug library this editor can load, missing files). Nothing changes in the open editor: the files are staged and enter the game when the editor restarts, so call restart_editor next.",
 			{
 				"project": {"type": "string", "description": "Folder of the test project (absolute or res://), when it isn't found by itself"},
@@ -118,7 +118,7 @@ func tools() -> Array:
 ## Para cualquier proyecto (m12-54): antes solo la veía uno con GDExtension. `reason` va en la
 ## tarjeta y en el mensaje con el que sigue la sesión.
 func _restart_editor_tool() -> McpTool:
-	var tool := McpTool.create("restart_editor", PermissionPolicy.GROUP_RESTART,
+	var tool := McpTool.create("restart_editor", ToolGroups.GROUP_RESTART,
 		"Saves the scenes and restarts the editor, then reopens the dock's tabs with their sessions: this one continues with a message that gives your `reason`, the others come back without one. Use it when a change only applies after a restart: a plugin enabled or disabled, a project setting that needs it (rendering method, driver), the addon updated, or new GDExtension libraries (it loads the ones on disk now and the ones install_extension staged; run test_extension first, a build that crashes takes the editor down with it). The user sees your reason on the permission card. Under the crash supervisor (`supervise`), a build that crashes the editor while starting is rolled back to the last one that started fine (or disabled, when it has none), the editor reopens and this session continues with the backtrace. Your session ends with the restart and comes back by itself.",
 		{
 			"reason": {"type": "string", "description": "Why the editor has to restart, in one short sentence for the user (for example: the plugin X was enabled and registers its types at startup)"},
@@ -134,7 +134,7 @@ func _restart_editor_tool() -> McpTool:
 
 ## Asks like a shell command: SConstruct is Python and build.rs is Rust, so a build runs code.
 func _build_extension_tool() -> McpTool:
-	var tool := McpTool.create("build_extension", PermissionPolicy.GROUP_SHELL,
+	var tool := McpTool.create("build_extension", ToolGroups.GROUP_SHELL,
 		"Builds the project's GDExtension with SCons or CMake (godot-cpp) or Cargo (gdext) and returns the compiler errors by file and line. Looks for SConstruct, CMakeLists.txt or Cargo.toml in the project folder, the folder above it (godot-cpp-template opens `project/`) and a `rust/` folder in either. The first godot-cpp build takes minutes; later ones, seconds. It doesn't load the build: this editor keeps the library it started with, and a crash in a new build would take the editor down with it. Test a new build in a separate headless Godot and tell the user when to restart the editor.",
 		{
 			"target": {"type": "string", "enum": Array(NativeBuild.TARGETS), "description": "godot-cpp target (default template_debug, which the editor and debug exports load). With Cargo, template_release builds with --release."},
@@ -633,7 +633,7 @@ func _capture_editor_viewport(args: Dictionary) -> Dictionary:
 	var which := McpTool.str_arg(args, "which", "2d")
 	if CameraViews.wants_view(args):
 		return await _capture_editor_views(args, which == "3d")
-	var image := EditorContext.capture_viewport(which == "3d")
+	var image := EditorAccess.capture_viewport(which == "3d")
 	if image == null:
 		return McpTool.error("Could not capture the %s viewport (is the editor minimized, or was the tab never opened?)." % which.to_upper())
 	return McpTool.image(image, "Editor %s viewport (%dx%d)" % [which.to_upper(), image.get_width(), image.get_height()])

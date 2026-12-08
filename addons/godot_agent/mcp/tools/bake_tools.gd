@@ -12,7 +12,7 @@ extends RefCounted
 
 const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const SceneAccess := preload("scene_access.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
 
@@ -34,7 +34,7 @@ var on_action: Callable
 
 func tools() -> Array:
 	return WriteTargets.declare([
-		McpTool.create("bake", PermissionPolicy.GROUP_EDIT_SCENE,
+		McpTool.create("bake", ToolGroups.GROUP_EDIT_SCENE,
 			"Bake the open scene: `navigation` rebuilds the navigation of NavigationRegion2D/3D nodes from their geometry (do it after adding or moving level geometry; undoable), `lightmaps` bakes LightmapGI nodes (the scene must be saved; needs the Forward+ or Mobile renderer; writes a .lmbake and .exr files next to the scene) and `occluders` bakes OccluderInstance3D nodes (the scene must be saved; writes a .occ file). Lightmaps and occluders use the editor's own Bake button and, as in the editor, are not undoable. Without `path`, every node of that kind in the scene.",
 			{
 				"kind": {"type": "string", "enum": Array(KINDS), "description": "What to bake"},

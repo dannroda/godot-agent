@@ -9,7 +9,7 @@ const SessionController := preload("res://addons/godot_agent/session/session_con
 const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
 const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 
 const OPTIONS := [
 	{"optionId": "allow", "name": "Allow", "kind": "allow_once"},

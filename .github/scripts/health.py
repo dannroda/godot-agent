@@ -41,7 +41,7 @@ LAYER_RULES = {
     "config": ["session", "mcp", "oneshot", "ui", "acp", "editor", "review"],
     "acp": ["session", "mcp", "oneshot", "ui", "editor", "review"],
     "session": ["ui", "standalone"],
-    "mcp": ["ui", "standalone"],
+    "mcp": ["ui", "standalone", "session", "acp", "oneshot"],
     "review": ["ui", "standalone"],
     "editor": ["ui", "standalone"],
     "oneshot": ["ui", "standalone"],

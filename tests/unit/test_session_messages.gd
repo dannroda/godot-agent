@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## un modo con más permisos, el mensaje en sobre no confiable y el precheck con los argumentos, que
 ## deniega antes de pedir permiso.
 
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")

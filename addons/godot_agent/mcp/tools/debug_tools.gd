@@ -15,7 +15,7 @@ extends RefCounted
 ##   deja seguir.
 
 const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const PlaytestDebugger := preload("../../playtest/playtest_debugger.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const RunTools := preload("run_tools.gd")
@@ -71,8 +71,8 @@ func setup(tools: RefCounted, playtest_debugger: RefCounted) -> void:
 
 
 func tools() -> Array:
-	var run := PermissionPolicy.GROUP_RUN
-	var read := PermissionPolicy.GROUP_READ
+	var run := ToolGroups.GROUP_RUN
+	var read := ToolGroups.GROUP_READ
 	return [
 		McpTool.create("game_breakpoint", run,
 			"Sets, clears or lists your breakpoints in the game's GDScript. When a game you launched (run_scene) reaches one it stops in the debugger: then game_stack shows where and the variables, and game_debug continues or steps. They stay for the next runs of this session, but not for games the user runs with F5; ones set before the game starts reach it a moment after launch, so code in its first frame may run before them. The user's breakpoints from the script editor also stop the game; you can't clear those. Only the main thread: code in a Thread or a WorkerThreadPool task that stops can't be seen or stepped from here.",

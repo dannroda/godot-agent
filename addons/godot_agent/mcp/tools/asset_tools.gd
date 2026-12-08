@@ -9,7 +9,7 @@ const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const AssetStore := preload("../../core/asset_store.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 ## Plugins que el agente no puede apagar ni actualizar: el propio harness.
 const PROTECTED_FOLDERS := AssetStore.PROTECTED_FOLDERS
@@ -24,8 +24,8 @@ var addons_dir: String = "res://addons"
 
 
 func tools() -> Array:
-	var read := PermissionPolicy.GROUP_READ
-	var install := McpTool.create("asset_install", PermissionPolicy.GROUP_ADDONS,
+	var read := ToolGroups.GROUP_READ
+	var install := McpTool.create("asset_install", ToolGroups.GROUP_ADDONS,
 		"Downloads an asset from the Godot Asset Store and installs it in the project (always asks the user). Only files under addons/ are installed unless include_other_files is true (zips often carry demos, READMEs and even a project.godot); existing files are never overwritten (they're listed as conflicts), except with update=true, which replaces the installed version's addons/ folder (removing the files the new version no longer has) and keeps its plugins enabled. Its plugins are enabled unless enable_plugins is false. Use the id from asset_search; addons_list with check_updates finds the updates.",
 		{
 			"asset": {"type": "string", "description": "publisher/slug"},
@@ -39,7 +39,7 @@ func tools() -> Array:
 	install.describer = func(args: Dictionary) -> String:
 		var version := McpTool.str_arg(args, "version")
 		return "%s%s%s" % ["update " if args.get("update", false) else "", McpTool.str_arg(args, "asset"), " " + version if not version.is_empty() else ""]
-	var enable := McpTool.create("plugin_enable", PermissionPolicy.GROUP_PROJECT,
+	var enable := McpTool.create("plugin_enable", ToolGroups.GROUP_PROJECT,
 		"Enables or disables an editor plugin of the project (as in Project Settings → Plugins). `plugin` is its folder under addons/ (from addons_list) or the res:// path of its plugin.cfg.",
 		{"plugin": {"type": "string"}, "enabled": {"type": "boolean"}}, ["plugin", "enabled"], _plugin_enable)
 	enable.describer = func(args: Dictionary) -> String:

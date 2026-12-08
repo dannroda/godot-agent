@@ -9,7 +9,7 @@ extends RefCounted
 
 const McpTool := preload("../mcp_tool.gd")
 const UntrustedText := preload("../untrusted_text.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const TestRunner := preload("../../core/test_runner.gd")
 const TurnChecks := preload("../../core/turn_checks.gd")
 const AgentProcess := preload("../../transport/agent_process.gd")
@@ -37,7 +37,7 @@ var _process: AgentProcess
 
 func tools() -> Array:
 	return [
-		McpTool.enveloped(McpTool.create("run_tests", PermissionPolicy.GROUP_RUN,
+		McpTool.enveloped(McpTool.create("run_tests", ToolGroups.GROUP_RUN,
 			"Runs the project's tests in a separate headless Godot process, with this editor's binary, and returns how many passed and each failure with its file:line and message. Use it instead of running Godot from the shell to test. It uses GUT or gdUnit4 if the project has them, or the check the project marked for it in its settings. Run only the tests you're working on with `paths` (and `test`), and the whole suite before finishing.",
 			{
 				"paths": {"type": "array", "items": {"type": "string"}, "description": "Test scripts or folders to run (res://…; default: all the tests)"},

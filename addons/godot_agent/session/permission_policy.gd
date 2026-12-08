@@ -8,33 +8,34 @@ const I18n := preload("../core/i18n.gd")
 const ExternalMcpServers := preload("../mcp/external_mcp_servers.gd")
 const ScopeCompass := preload("../mcp/scope_compass.gd")
 const ToolCall := preload("tool_call.gd")
+const ToolGroups := preload("../mcp/tool_groups.gd")
 
 const ALLOW := "allow"
 const ASK := "ask"
 const DENY := "deny"
 
-const GROUP_READ := "read"
-const GROUP_DIAGNOSTICS := "diagnostics"
-const GROUP_EDIT_SCENE := "edit_scene"
-const GROUP_EDIT_FILES := "edit_files"
-const GROUP_RUN := "run"
-const GROUP_SHELL := "shell"
-const GROUP_PROJECT := "project"
+const GROUP_READ := ToolGroups.GROUP_READ
+const GROUP_DIAGNOSTICS := ToolGroups.GROUP_DIAGNOSTICS
+const GROUP_EDIT_SCENE := ToolGroups.GROUP_EDIT_SCENE
+const GROUP_EDIT_FILES := ToolGroups.GROUP_EDIT_FILES
+const GROUP_RUN := ToolGroups.GROUP_RUN
+const GROUP_SHELL := ToolGroups.GROUP_SHELL
+const GROUP_PROJECT := ToolGroups.GROUP_PROJECT
 ## Instalar assets del Asset Store (m7-39): código de terceros en el proyecto, siempre se pregunta.
-const GROUP_ADDONS := "addons"
+const GROUP_ADDONS := ToolGroups.GROUP_ADDONS
 ## Subagentes de Claude Code (tool Agent, m7-43). La sesión pide permiso para cada uno
 ## (SUBAGENT_ASK_RULES); acá se permiten o no por modo, y subagent_limits los cuenta.
 const GROUP_SUBAGENTS := "subagents"
 ## Las tools propias del proyecto (m11-46): código del proyecto que corre en el editor. La aprobación
 ## por máquina es sobre ese código; este grupo, sobre cada llamada.
-const GROUP_PROJECT_TOOLS := "project_tools"
+const GROUP_PROJECT_TOOLS := ToolGroups.GROUP_PROJECT_TOOLS
 ## godot.ask_second_opinion (m11-28): gasta la cuota de otro agente.
 const GROUP_SECOND_OPINION := "second_opinion"
 ## godot.session_send: un prompt a otra pestaña, que puede estar en un modo con más permisos.
 const GROUP_SESSIONS_MESSAGE := "sessions_message"
 ## restart_editor (m11-71): reiniciar el editor pregunta siempre, en todos los modos que pueden actuar.
 ## No está en la matriz (no se cambia en Settings) ni se levanta con «siempre en esta sesión».
-const GROUP_RESTART := "restart_editor"
+const GROUP_RESTART := ToolGroups.GROUP_RESTART
 const ALWAYS_ASK_GROUPS: PackedStringArray = [GROUP_RESTART]
 ## Sin grupo conocido: siempre se pregunta (spec §7, "el resto → ask").
 const GROUP_OTHER := "other"
@@ -127,10 +128,6 @@ const MODE_RANKS: Dictionary = {
 var overrides: Dictionary = {}
 ## Subagentes a la vez por modo (m7-43): mode_key -> int. 0 o ausente = sin límite del harness
 ## (Claude Code tiene el suyo, 20).
-## Las tools que registró el server MCP del addon (las anota ToolRegistry.register): `agy acp` las
-## nombra `mcp_godot_<tool>` sin _meta, y solo el nombre de una tool propia las separa de las de un
-## server de terceros `godot_<algo>`, que tienen el mismo prefijo.
-static var godot_tool_names: Dictionary = {"methods": true, "run": true}
 var subagent_limits: Dictionary = {}
 var _session_grants: Dictionary = {}  # grupo -> true
 ## Decisiones que pisan la matriz mientras dura un rol (el evaluador del One-shot, D55): grupo -> decisión.
@@ -267,7 +264,7 @@ static func is_godot_mcp_tool(tool_call: Dictionary) -> bool:
 ## `agy acp`: `name` (o el título «Run <name>») `mcp_godot_<tool>`, con <tool> registrada por el addon.
 static func _is_agy_godot_tool(tool_call: Dictionary) -> bool:
 	var name := str(tool_call.get("name", str(tool_call.get("title", "")).trim_prefix("Run ")))
-	return name.begins_with("mcp_godot_") and godot_tool_names.has(name.trim_prefix("mcp_godot_"))
+	return name.begins_with("mcp_godot_") and ToolGroups.godot_tool_names.has(name.trim_prefix("mcp_godot_"))
 
 
 ## `tool_call` con `_meta.claudeCode.toolName = tool_name` si es una tool MCP y no lo traía.

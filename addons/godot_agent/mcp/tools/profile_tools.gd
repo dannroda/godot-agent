@@ -15,7 +15,7 @@ extends RefCounted
 ## siempre al final, también si el run falla; un timer de seguridad lo apaga si la corrutina se corta.
 
 const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const PlaytestDebugger := preload("../../playtest/playtest_debugger.gd")
 const ScriptProfile := preload("../../playtest/script_profile.gd")
 const RunTools := preload("run_tools.gd")
@@ -56,7 +56,7 @@ func tools() -> Array:
 		if tool.name == "run_scene":
 			run_tool_schema = tool.input_schema.get("properties", {})
 	return [
-		McpTool.create("profile_run", PermissionPolicy.GROUP_RUN,
+		McpTool.create("profile_run", ToolGroups.GROUP_RUN,
 			"Runs a scene like run_scene with Godot's script profiler on, and returns the hottest GDScript functions by self time: path:line, calls, self and total ms per frame, share of script time, and whether the function is typed. Use it before optimizing (which function to touch) and after (did it help). The profiler slows every call, so compare functions with each other rather than trusting absolute times. Reads the profiler through an internal editor API: in a Godot version that changes it, it returns an error saying so.",
 			{
 				"scene": run_tool_schema.get("scene", {"type": "string"}),

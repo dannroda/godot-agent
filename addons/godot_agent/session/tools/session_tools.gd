@@ -4,10 +4,10 @@ extends RefCounted
 ## las demás (qué hacen, qué archivos están editando, quién tiene el juego) y `session_send` le deja
 ## un mensaje a otra, que le llega como prompt cuando queda libre.
 
-const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
-const UntrustedText := preload("../untrusted_text.gd")
-const Variants := preload("../../session/variants.gd")
+const McpTool := preload("../../mcp/mcp_tool.gd")
+const PermissionPolicy := preload("../permission_policy.gd")
+const UntrustedText := preload("../../mcp/untrusted_text.gd")
+const Variants := preload("../variants.gd")
 
 const MESSAGE_MAX := 4000
 

@@ -6,7 +6,7 @@ const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
 const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const AssetTools := preload("res://addons/godot_agent/mcp/tools/asset_tools.gd")
-const SessionTools := preload("res://addons/godot_agent/mcp/tools/session_tools.gd")
+const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 const McpStdioShim := preload("res://addons/godot_agent/mcp/mcp_stdio_shim.gd")
 
 

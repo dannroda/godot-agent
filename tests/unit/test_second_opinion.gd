@@ -4,7 +4,7 @@ extends "test_case.gd"
 ## la respuesta en sobre, el aviso con la respuesta y la tarjeta que llega igual, rechazada sola.
 
 const SecondOpinion := preload("res://addons/godot_agent/session/second_opinion.gd")
-const SecondOpinionTools := preload("res://addons/godot_agent/mcp/tools/second_opinion_tools.gd")
+const SecondOpinionTools := preload("res://addons/godot_agent/session/tools/second_opinion_tools.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")

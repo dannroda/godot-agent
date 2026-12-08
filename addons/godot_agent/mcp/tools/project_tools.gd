@@ -8,7 +8,7 @@ extends RefCounted
 const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
 const ValueCoercion := preload("value_coercion.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const LIST_LIMIT := 400
@@ -40,9 +40,9 @@ const EVENT_HELP := "Events: a key (\"Space\", \"W\", \"Ctrl+S\", \"key:Escape\"
 
 
 func tools() -> Array:
-	var project := PermissionPolicy.GROUP_PROJECT
+	var project := ToolGroups.GROUP_PROJECT
 	return WriteTargets.declare([
-		McpTool.create("project_settings", PermissionPolicy.GROUP_READ,
+		McpTool.create("project_settings", ToolGroups.GROUP_READ,
 			"Reads project settings with their current value and default. With `prefix` (e.g. \"display/window\", \"physics/2d\"), every setting under it; without it, only the ones that differ from the default. Input actions and autoloads are in project_info.",
 			{"prefix": {"type": "string"}}, [], _project_settings),
 		McpTool.create("set_project_setting", project,

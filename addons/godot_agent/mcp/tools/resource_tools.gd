@@ -8,7 +8,7 @@ const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const MAX_DEPTH := 4
@@ -16,9 +16,9 @@ const PROPERTIES_HELP := "`properties` uses the Inspector names; vectors as [x, 
 
 
 func tools() -> Array:
-	var files := PermissionPolicy.GROUP_EDIT_FILES
+	var files := ToolGroups.GROUP_EDIT_FILES
 	return WriteTargets.declare([
-		McpTool.enveloped(McpTool.create("get_resource", PermissionPolicy.GROUP_READ,
+		McpTool.enveloped(McpTool.create("get_resource", ToolGroups.GROUP_READ,
 			"Reads a resource file (.tres/.res): type, script, uid and every saved property that differs from the default, with its sub-resources.",
 			{"path": {"type": "string"}}, ["path"], _get_resource), McpTool.ENVELOPE_ALL),
 		McpTool.create("create_resource", files,

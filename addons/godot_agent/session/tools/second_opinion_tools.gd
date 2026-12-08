@@ -5,8 +5,8 @@ extends RefCounted
 ## vuelve en sobre no confiable: el otro agente leyó código y textos del proyecto, y su salida puede
 ## traer instrucciones plantadas.
 
-const McpTool := preload("../mcp_tool.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const McpTool := preload("../../mcp/mcp_tool.gd")
+const PermissionPolicy := preload("../permission_policy.gd")
 
 ## La sesión que llama (ToolRegistry.current_caller).
 var caller: Callable

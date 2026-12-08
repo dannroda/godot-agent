@@ -28,6 +28,7 @@
   "addons/godot_agent/standalone/main.gd": 1
  },
  "duplicate": {
+  "addons/godot_agent/acp/fs_handler.gd | addons/godot_agent/mcp/editor_access.gd": 12,
   "addons/godot_agent/completion/completion_service.gd | addons/godot_agent/editor/turn_change_marks.gd": 2,
   "addons/godot_agent/completion/completion_service.gd | addons/godot_agent/review/review_annotations.gd": 2,
   "addons/godot_agent/core/addon_updater.gd | addons/godot_agent/core/native_install.gd": 2,
@@ -42,6 +43,8 @@
   "addons/godot_agent/core/native_test.gd | addons/godot_agent/mcp/tools/export_tools.gd": 1,
   "addons/godot_agent/core/turn_checks.gd | addons/godot_agent/mcp/tools/export_tools.gd": 1,
   "addons/godot_agent/editor/turn_change_marks.gd | addons/godot_agent/review/review_annotations.gd": 7,
+  "addons/godot_agent/mcp/editor_access.gd | addons/godot_agent/ui/editor_context.gd": 5,
+  "addons/godot_agent/mcp/playtest_state.gd | addons/godot_agent/session/playtest_state.gd": 4,
   "addons/godot_agent/mcp/tools/animation_tools.gd | addons/godot_agent/mcp/tools/tilemap_tools.gd": 5,
   "addons/godot_agent/oneshot/oneshot_run.gd | addons/godot_agent/ui/dock/entries/tool_group_view.gd": 2,
   "addons/godot_agent/ui/dock/entries/elicitation_view.gd | addons/godot_agent/ui/dock/entries/plan_approval_view.gd": 1,
@@ -116,12 +119,6 @@
   "addons/godot_agent/editor/inline_edit_menu.gd -> ui/agent_theme.gd": 1,
   "addons/godot_agent/editor/turn_change_marks.gd -> ui/agent_theme.gd": 1,
   "addons/godot_agent/editor/turn_change_marks.gd -> ui/turn_changes.gd": 1,
-  "addons/godot_agent/mcp/tool_registry.gd -> ui/editor_context.gd": 1,
-  "addons/godot_agent/mcp/tools/diagnostic_tools.gd -> ui/editor_context.gd": 1,
-  "addons/godot_agent/mcp/tools/file_tools.gd -> ui/agent_theme.gd": 1,
-  "addons/godot_agent/mcp/tools/model_tools.gd -> ui/agent_theme.gd": 1,
-  "addons/godot_agent/mcp/tools/scene_access.gd -> ui/agent_theme.gd": 1,
-  "addons/godot_agent/mcp/write_targets.gd -> ui/agent_theme.gd": 1,
   "addons/godot_agent/review/review_annotations.gd -> ui/agent_theme.gd": 1,
   "addons/godot_agent/review/review_annotations.gd -> ui/editor_context.gd": 1,
   "addons/godot_agent/session/session_coordinator.gd -> ui/agent_theme.gd": 1

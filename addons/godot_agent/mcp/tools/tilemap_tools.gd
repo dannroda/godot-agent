@@ -12,7 +12,7 @@ const WriteTargets := preload("../write_targets.gd")
 const UntrustedText := preload("../untrusted_text.gd")
 const SceneAccess := preload("scene_access.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const MAX_CELLS := 20000
@@ -29,10 +29,10 @@ var on_action: Callable
 
 
 func tools() -> Array:
-	var scene := PermissionPolicy.GROUP_EDIT_SCENE
+	var scene := ToolGroups.GROUP_EDIT_SCENE
 	return WriteTargets.declare([
 		# Lee la escena y su TileSet: en un sobre como scene_tree (m11-45).
-		McpTool.enveloped(McpTool.create("tilemap_get", PermissionPolicy.GROUP_READ,
+		McpTool.enveloped(McpTool.create("tilemap_get", ToolGroups.GROUP_READ,
 			"Reads a TileMapLayer: its TileSet (sources with their tiles, physics layers, terrain sets) and an ASCII map of the cells with a legend. Use `rect` for big maps.",
 			{"node_path": NODE_ARG, "rect": RECT_ARG, "scene": SCENE_ARG}, ["node_path"], _tilemap_get), McpTool.ENVELOPE_ALL),
 		McpTool.create("tileset_add_atlas", scene,

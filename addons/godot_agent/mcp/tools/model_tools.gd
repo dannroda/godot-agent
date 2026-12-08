@@ -9,11 +9,11 @@ extends RefCounted
 ## preview_model (m11-87): el modelo en un mundo propio fuera de pantalla, con luz y entorno neutros,
 ## visto desde 1 a 8 ángulos alrededor de su caja (las mismas órbitas que capture_editor_viewport).
 
-const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
+const EditorAccess := preload("../editor_access.gd")
 
 const McpTool := preload("../mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const PermissionPolicy := preload("../../session/permission_policy.gd")
+const ToolGroups := preload("../tool_groups.gd")
 const FileTools := preload("file_tools.gd")
 const ModelValidator := preload("../model_validator.gd")
 const CameraViews := preload("../../playtest/runtime/camera_views.gd")
@@ -39,7 +39,7 @@ var _files := FileTools.new()
 
 
 func tools() -> Array:
-	var tool := McpTool.create("import_model", PermissionPolicy.GROUP_EDIT_FILES,
+	var tool := McpTool.create("import_model", ToolGroups.GROUP_EDIT_FILES,
 		"Imports a 3D model (.glb, or .gltf with its .bin and textures next to it) into the project, e.g. a Blender export. Validates it first (glTF 2.0, at most 16 MB, no files outside its folder, no data: URIs, no required extensions, bounded node/mesh/accessor counts), copies it as a new resource, waits for the editor to import it and returns the nodes, meshes, materials, skins, animation names and the bounding box of the imported scene, plus any import errors. `replace: true` overwrites a model already in the project in place (it keeps its uid, so the scenes that use it update) and asks the user first. .fbx is not supported: export glTF Binary (.glb).",
 		{
 			"from": {"type": "string", "description": "Absolute path of the exported file, or a res:// path"},
@@ -51,9 +51,9 @@ func tools() -> Array:
 	# Construir, One-shot y Auto también), como copy_file desde afuera.
 	tool.group_resolver = func(args: Dictionary) -> String:
 		var from := str(args.get("from", "")).strip_edges()
-		return PermissionPolicy.GROUP_EDIT_FILES if from.begins_with("res://") and not bool(args.get("replace", false)) else PermissionPolicy.GROUP_SHELL
+		return ToolGroups.GROUP_EDIT_FILES if from.begins_with("res://") and not bool(args.get("replace", false)) else ToolGroups.GROUP_SHELL
 	tool.describer = _describe
-	var preview := McpTool.create("preview_model", PermissionPolicy.GROUP_READ,
+	var preview := McpTool.create("preview_model", ToolGroups.GROUP_READ,
 		"Renders a 3D model of the project (an imported .glb/.gltf/.blend/.obj, a scene without scripts, or a Mesh resource) on its own, off screen, with neutral light and background, from 1-8 angles orbiting its bounding box (30° up), and returns the views as images. Use it after import_model to check the model before placing it. Nothing in the open scene changes.",
 		{
 			"path": {"type": "string", "description": "res:// path of the model"},
@@ -177,7 +177,7 @@ func _import_model(args: Dictionary) -> Dictionary:
 ## Espera a que el editor importe `target`: el aviso de resources_reimported, o el .import escrito
 ## después de copiar sin escaneo ni import en curso. false si pasa el tiempo límite.
 func _wait_for_import(target: String, started: float) -> bool:
-	var filesystem = AgentTheme.editor().get_resource_filesystem()
+	var filesystem = EditorAccess.editor().get_resource_filesystem()
 	var reimported := [false]
 	var on_reimported := func(paths: PackedStringArray) -> void:
 		if target in paths:
@@ -304,7 +304,7 @@ func _preview_model(args: Dictionary) -> Dictionary:
 		world.free()
 		return McpTool.error("%s is not a 3D scene (its root is not a Node3D)." % plan.path)
 	world.add_child(model)
-	var host: Control = AgentTheme.editor().get_base_control()
+	var host: Control = EditorAccess.editor().get_base_control()
 	host.add_child(world)
 	var box := model_box(model)
 	if box.size == Vector3.ZERO:

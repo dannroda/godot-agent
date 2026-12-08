@@ -11,10 +11,10 @@ extends RefCounted
 signal tool_loop(caller: String, seen: Dictionary)
 
 const McpTool := preload("mcp_tool.gd")
-const PermissionPolicy := preload("../session/permission_policy.gd")
+const ToolGroups := preload("tool_groups.gd")
 const UntrustedText := preload("untrusted_text.gd")
 const AgentLog := preload("../core/agent_log.gd")
-const EditorContext := preload("../ui/editor_context.gd")
+const EditorAccess := preload("editor_access.gd")
 const ToolLoopGuard := preload("tool_loop_guard.gd")
 
 const LOG_SUMMARY_CHARS := 120
@@ -89,7 +89,7 @@ func register(tool: McpTool) -> void:
 	if not _tools.has(tool.name):
 		_order.append(tool.name)
 	_tools[tool.name] = tool
-	PermissionPolicy.godot_tool_names[tool.name] = true
+	ToolGroups.godot_tool_names[tool.name] = true
 
 
 ## Registra las tools de un proveedor (objeto con `tools() -> Array`) y lo mantiene vivo.
@@ -135,7 +135,7 @@ func catalog() -> Array[Dictionary]:
 		for entry: Dictionary in project_tools.call(&"entries"):
 			if entry.state == "ready":
 				continue
-			var row := {"name": entry.name, "category": PROJECT_CATEGORY, "group": PermissionPolicy.GROUP_PROJECT_TOOLS, "summary": entry.error, "description": "%s\n%s" % [entry.path, entry.error], "extended": true, "state": entry.state}
+			var row := {"name": entry.name, "category": PROJECT_CATEGORY, "group": ToolGroups.GROUP_PROJECT_TOOLS, "summary": entry.error, "description": "%s\n%s" % [entry.path, entry.error], "extended": true, "state": entry.state}
 			if held_items.has(entry.name):
 				row["held"] = held_items[entry.name]
 			result.append(row)
@@ -181,7 +181,7 @@ func list() -> Array:
 
 ## Grupos cuyas tools escriben el proyecto: en un modo del proyecto con archivos limitados (m11-39),
 ## cada una tiene que declarar write_targets o se rechaza.
-const WRITE_GROUPS: PackedStringArray = [PermissionPolicy.GROUP_EDIT_SCENE, PermissionPolicy.GROUP_EDIT_FILES, PermissionPolicy.GROUP_PROJECT, PermissionPolicy.GROUP_ADDONS]
+const WRITE_GROUPS: PackedStringArray = [ToolGroups.GROUP_EDIT_SCENE, ToolGroups.GROUP_EDIT_FILES, ToolGroups.GROUP_PROJECT, ToolGroups.GROUP_ADDONS]
 
 
 ## Las rutas que escribe `tool_name` con `args` (m11-39): `{declared, paths}`. `declared` false si la
@@ -206,7 +206,7 @@ func write_targets(tool_name: String, args: Dictionary) -> Dictionary:
 ## pestaña), con godot.run abierto en su método; {} si la tool no existe.
 func describe(tool_name: String, args: Dictionary) -> Dictionary:
 	if tool_name == METHODS_TOOL and not _tools.has(METHODS_TOOL):
-		return {"group": PermissionPolicy.GROUP_READ, "title": "godot." + METHODS_TOOL, "description": "", "targets": {"declared": true, "paths": []}}
+		return {"group": ToolGroups.GROUP_READ, "title": "godot." + METHODS_TOOL, "description": "", "targets": {"declared": true, "paths": []}}
 	if tool_name == RUN_TOOL and not _tools.has(RUN_TOOL):
 		tool_name = str(args.get("method", ""))
 		args = args.get("params") if args.get("params") is Dictionary else {}
@@ -538,7 +538,7 @@ func _limit_image(block: Dictionary) -> Dictionary:
 		return block
 	if maxi(image.get_width(), image.get_height()) <= max_image_side:
 		return block
-	image = EditorContext.fit_image(image, max_image_side)
+	image = EditorAccess.fit_image(image, max_image_side)
 	return {"type": "image", "mimeType": "image/png", "data": Marshalls.raw_to_base64(image.save_png_to_buffer())}
 
 
