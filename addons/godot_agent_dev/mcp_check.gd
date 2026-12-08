@@ -147,6 +147,8 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_expect(RegEx.create_from_string("\\d+ problems?:").search(physics) == null or physics.contains(":\n<untrusted nonce=\""), "validate_physics: la lista de problemas en sobre (revisión next2 #18) · " + physics.left(300))
 	var tilemap := await _call_text("run", {"method": "validate_tilemap", "params": {}})
 	_expect(tilemap.contains("TileMapLayer"), "validate_tilemap · " + tilemap.left(300))
+	var structure := await _call_text("run", {"method": "validate_scene", "params": {"scenes": [FIXTURE_SCENE]}})
+	_expect(structure.begins_with(FIXTURE_SCENE) and structure.contains("error"), "validate_scene · " + structure.left(300))
 
 	# Errores nuevos en la respuesta siguiente (m14-02): un script roto que el editor carga.
 	await _call_text("editor_state", {})

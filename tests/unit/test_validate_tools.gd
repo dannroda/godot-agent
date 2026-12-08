@@ -76,3 +76,65 @@ func test_tilemap() -> void:
 	assert_eq(report.issues, PackedStringArray(), "un mapa sano no tiene problemas")
 	assert_eq(report.summary, "1 TileMapLayer, 1 cells", "resumen")
 	root.free()
+
+
+## validate_scene (m14-09): NodePaths que no llevan a nada, exports vacíos y agrupado.
+func test_scene_tree_issues() -> void:
+	var root := Node2D.new()
+	var script := GDScript.new()
+	script.source_code = "extends Node\n@export var target: NodePath\n@export var weapon: Resource\n"
+	script.reload()
+	for i in 7:
+		var enemy := Node.new()
+		enemy.name = "Enemy%d" % i
+		enemy.set_script(script)
+		enemy.set(&"target", NodePath("../Missing"))
+		root.add_child(enemy)
+		enemy.owner = root
+	var remote := RemoteTransform2D.new()
+	remote.name = "Remote"
+	remote.remote_path = NodePath("../Nowhere")
+	root.add_child(remote)
+	remote.owner = root
+	var player := AnimationPlayer.new()
+	player.root_node = NodePath("../../Outside")  # se salta
+	root.add_child(player)
+	player.owner = root
+	var findings := ValidateTools.Findings.new()
+	ValidateTools.tree_issues(root, findings)
+	var text := findings.render()
+	assert_true(text.contains("- error: Exported `target` = \"../Missing\" points to no node (get_node() fails at runtime) (in Enemy0, Enemy1, Enemy2, Enemy3, Enemy4 and 2 more)"), "export roto, agrupado · " + text)
+	assert_true(text.contains("- warning: Property `remote_path` = \"../Nowhere\" points to no node (in Remote)"), "nativa: aviso")
+	assert_true(text.contains("- note: Exported `weapon` is empty"), "export vacío: nota")
+	assert_false(text.contains("root_node"), "root_node del AnimationPlayer se salta")
+	assert_true(text.find("- error") < text.find("- warning") and text.find("- warning") < text.find("- note"), "errores primero")
+	assert_eq(findings.summary(), "1 error, 1 warning, 1 note", "resumen")
+	root.get_child(0).set(&"target", NodePath("../Remote"))
+	var after := ValidateTools.Findings.new()
+	ValidateTools.tree_issues(root, after)
+	assert_true(after.render().contains("and 1 more"), "uno arreglado sale de la lista")
+	root.free()
+
+
+## validate_scene en el archivo: recursos que faltan, hermanos con el mismo nombre y ciclos.
+func test_scene_disk_issues() -> void:
+	var dir := temp_dir("validate_scene")
+	_write(dir + "/a.tscn", "[gd_scene load_steps=3 format=3]\n\n[ext_resource type=\"Script\" path=\"res://no/such_script.gd\" id=\"1\"]\n[ext_resource type=\"PackedScene\" path=\"%s/b.tscn\" id=\"2\"]\n\n[node name=\"A\" type=\"Node2D\"]\nscript = ExtResource(\"1\")\n\n[node name=\"Coin\" type=\"Node2D\" parent=\".\"]\n\n[node name=\"Coin\" type=\"Node2D\" parent=\".\"]\n\n[node name=\"B\" parent=\".\" instance=ExtResource(\"2\")]\n" % dir)
+	_write(dir + "/b.tscn", "[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"PackedScene\" path=\"%s/a.tscn\" id=\"1\"]\n\n[node name=\"B\" type=\"Node2D\"]\n\n[node name=\"Back\" parent=\".\" instance=ExtResource(\"1\")]\n" % dir)
+	var findings := ValidateTools.Findings.new()
+	ValidateTools.disk_issues(dir + "/a.tscn", findings)
+	var text := findings.render()
+	assert_true(text.contains("Missing script res://no/such_script.gd"), "script que falta · " + text)
+	assert_true(text.contains("Siblings with the same name") and text.contains("(in Coin)"), "hermanos repetidos")
+	assert_true(text.contains("cycle (the scene cannot load): %s/a.tscn → %s/b.tscn → %s/a.tscn" % [dir, dir, dir]), "ciclo")
+	assert_true(findings.has_kind("cycle"), "has_kind")
+	_write(dir + "/c.tscn", "[gd_scene format=3]\n\n[node name=\"C\" type=\"Node2D\"]\n\n[node name=\"Coin\" type=\"Node2D\" parent=\".\"]\n\n[node name=\"Coin\" type=\"Node2D\" parent=\"Other\"]\n")
+	var clean := ValidateTools.Findings.new()
+	ValidateTools.disk_issues(dir + "/c.tscn", clean)
+	assert_true(clean.is_empty(), "mismo nombre con padres distintos no es problema · " + clean.render())
+
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()

@@ -81,6 +81,7 @@ const SUMMARIES: Dictionary = {
 	# Validación
 	"validate_physics": "Checks bodies, shapes and collision layers of a scene",  # i18n
 	"validate_tilemap": "Checks the TileMapLayers of a scene",  # i18n
+	"validate_scene": "Checks a scene's node paths, missing files and duplicates",  # i18n
 	# Ajustes del proyecto
 	"set_project_setting": "Changes a project setting and saves project.godot",  # i18n
 	"export_project": "Exports the project with one of its presets, in a separate Godot",  # i18n

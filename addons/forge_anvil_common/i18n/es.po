@@ -3798,6 +3798,9 @@ msgstr "Instalar la GDExtension en el juego"
 msgid "Validate tilemap"
 msgstr "Validar tilemap"
 
+msgid "Validate scene"
+msgstr "Validar escena"
+
 msgid "No agent"
 msgstr "Sin agente"
 
@@ -4599,6 +4602,9 @@ msgstr "Revisa cuerpos, formas y capas de colisión de una escena"
 
 msgid "Checks the TileMapLayers of a scene"
 msgstr "Revisa las TileMapLayers de una escena"
+
+msgid "Checks a scene's node paths, missing files and duplicates"
+msgstr "Revisa rutas de nodos, archivos que faltan y repetidos de una escena"
 
 msgid "Changes a project setting and saves project.godot"
 msgstr "Cambia un ajuste del proyecto y guarda project.godot"

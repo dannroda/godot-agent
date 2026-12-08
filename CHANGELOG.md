@@ -10,6 +10,7 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ### Added
 
+- `godot.validate_scene`: checks the structure of one or more scenes without running them. It reports NodePaths that lead to no node, missing scripts and resources, siblings with the same name, scenes that instance each other in a cycle, and empty exports, and groups repeated findings.
 - **Move an existing Google Antigravity profile to `agy acp`.** A profile that still runs the `antigravity-acp` downloaded from the ACP registry shows **Switch to agy acp** in Settings → Agents when the Antigravity CLI is installed: it keeps the profile's id, name, environment and account, and brings the orchestrator models and plan mode.
 
 ## [0.4.2] - 2026-12-03
