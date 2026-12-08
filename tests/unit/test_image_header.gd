@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Tamaño de imágenes desde la cabecera, para list_files (m11-76).
 
-const ImageHeader := preload("res://addons/anvil/mcp/tools/image_header.gd")
+const ImageHeader := preload("res://addons/anvil_mcp/mcp/tools/image_header.gd")
 
 
 func test_sizes() -> void:

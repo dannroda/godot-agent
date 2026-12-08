@@ -300,7 +300,7 @@ func _check_model_card(model: String) -> void:
 
 func _check_diagnostic_report() -> void:
 	if not EditorInterface.is_plugin_enabled("godot_agent"):
-		return  # el informe es del dock del agente: con Anvil solo (check alone-anvil) no hay
+		return  # el informe es del dock del agente: con AnvilMcp solo (check alone-anvil) no hay
 	var home := OS.get_environment("HOME") if not OS.get_environment("HOME").is_empty() else OS.get_environment("USERPROFILE")
 	for script_path: String in ["res://addons/godot_agent/ui/dock/agent_dock.gd", "res://addons/godot_agent/ui/log_panel/agent_log_panel.gd"]:
 		var owner: Node = null

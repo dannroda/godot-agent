@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sube la versión de Forge (plugin.cfg), Anvil (plugin.cfg) y la librería común (version.cfg, la que
+# Sube la versión de ForgeAgent (plugin.cfg), AnvilMcp (plugin.cfg) y la librería común (version.cfg, la que
 # leen ACP y MCP): las tres van siempre juntas. Imprime la nueva. Uso: bump-version.sh patch|minor|major|X.Y.Z
 set -eu
 CFG=addons/godot_agent/plugin.cfg
@@ -24,7 +24,7 @@ case "$1" in
 		NEXT="$1"
 		;;
 esac
-for FILE in "$CFG" addons/anvil/plugin.cfg addons/forge_anvil_common/version.cfg; do
+for FILE in "$CFG" addons/anvil_mcp/plugin.cfg addons/forge_anvil_common/version.cfg; do
 	if ! grep -q "^version=\"$CURRENT\"$" "$FILE"; then
 		echo "$FILE does not have version=\"$CURRENT\" like $CFG" >&2
 		exit 1

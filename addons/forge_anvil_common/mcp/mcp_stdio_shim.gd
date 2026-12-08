@@ -2,7 +2,7 @@ extends SceneTree
 ## Shim stdio → HTTP para agentes que no soportan MCP por HTTP (spec §4.3). Lee mensajes
 ## JSON-RPC por stdin (uno por línea), los reenvía por POST al server MCP del editor y escribe las
 ## respuestas en stdout. URL y token llegan por env (GODOT_AGENT_MCP_URL, GODOT_AGENT_MCP_TOKEN), o
-## del archivo de conexión de Anvil (GODOT_AGENT_MCP_CONNECTION, D63): se vuelve a leer en cada conexión
+## del archivo de conexión de AnvilMcp (GODOT_AGENT_MCP_CONNECTION, D63): se vuelve a leer en cada conexión
 ## nueva, así que la misma config sigue andando cuando el editor reinicia con otro puerto.
 ## Corre en un proyecto vacío propio (ver StdioShimInstaller): no carga nada del proyecto del
 ## usuario ni del addon.
@@ -143,7 +143,7 @@ func _post(body: String) -> Array:
 			_session_id = ""  # el editor reinició el server: el cliente tiene que reinicializar
 		return [status, data.get_string_from_utf8()]
 	if not _connection_file.is_empty() and _port <= 0:
-		return [0, "the Godot editor with Anvil is not open in this project (%s doesn't exist)" % _connection_file]
+		return [0, "the Godot editor with AnvilMcp is not open in this project (%s doesn't exist)" % _connection_file]
 	return [0, "could not connect to the editor"]
 
 

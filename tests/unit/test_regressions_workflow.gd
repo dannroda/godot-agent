@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## render), escritura sin pisar uno que exista, y una comprobación estructural del YAML.
 
 const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 
 func test_editor_version_names_the_release() -> void:

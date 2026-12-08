@@ -1,13 +1,13 @@
 @tool
 extends Node
-## Anvil: el server MCP "godot" con las tools del editor (spec §5). Arma el registro, los proveedores,
+## AnvilMcp: el server MCP "godot" con las tools del editor (spec §5). Arma el registro, los proveedores,
 ## el debugger del playtest y el server, y los apaga. Funciona con cualquier agente: un cliente que
 ## corre en el mismo editor (el dock del agente) se engancha por la API de abajo, que se publica en
 ## Engine.get_meta(META). Ningún cliente hace preload de este archivo.
 ##
-## Handshake: Anvil publica `Engine.set_meta(META, self)` y, si ya hay un cliente, llama
+## Handshake: AnvilMcp publica `Engine.set_meta(META, self)` y, si ya hay un cliente, llama
 ## `Engine.get_meta(CLIENT_META).call(self)`; al irse, lo llama con null. El cliente hace lo mismo
-## al revés: deja su Callable en CLIENT_META y, si Anvil ya está, se engancha.
+## al revés: deja su Callable en CLIENT_META y, si AnvilMcp ya está, se engancha.
 
 const ToolRegistry := preload("tool_registry.gd")
 const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
@@ -45,8 +45,8 @@ const EditorUndo := preload("../editor/editor_undo.gd")
 
 ## Sube cuando un cambio de la API rompe a un cliente; el cliente no se engancha a otra versión.
 const VERSION := 1
-const META := &"anvil"
-const CLIENT_META := &"anvil_client"
+const META := &"anvil_mcp"
+const CLIENT_META := &"anvil_mcp_client"
 const SERVER_NAME := McpServer.SERVER_NAME
 ## Lo que tarda como mucho una tool que escribe en esperar a que el editor termine de importar (m14-02).
 const IMPORT_WAIT_S := 8
@@ -54,12 +54,12 @@ const IMPORT_WAIT_S := 8
 const AUTO_ALLOWED: PackedStringArray = [ToolGroups.GROUP_READ, ToolGroups.GROUP_DIAGNOSTICS]
 const PROMPT_TIMEOUT_S := 300
 ## El caller de un agente externo (D63): su token se guarda entre arranques y sus llamadas preguntan
-## en el diálogo de Anvil aunque haya un cliente, porque no son de ninguna pestaña.
+## en el diálogo de AnvilMcp aunque haya un cliente, porque no son de ninguna pestaña.
 const EXTERNAL_CALLER := "external"
-const EXTERNAL_TOKEN_PATH := "user://anvil/external_token"
-## Cómo se conecta otro agente (addons/anvil/CONNECT.md lo explica): la URL de este arranque, el token
+const EXTERNAL_TOKEN_PATH := "user://anvil_mcp/external_token"
+## Cómo se conecta otro agente (addons/anvil_mcp/CONNECT.md lo explica): la URL de este arranque, el token
 ## y las entradas mcpServers listas. En .godot/, que git y el export dejan afuera; solo para el usuario.
-const CONNECTION_PATH := "res://.godot/anvil/connection.json"
+const CONNECTION_PATH := "res://.godot/anvil_mcp/connection.json"
 const PROMPT_TEXT_CHARS := 1500
 
 # --- señales para el cliente ------------------------------------------------------------------------
@@ -92,7 +92,7 @@ var is_approved: Callable = func(_key: String) -> bool: return false
 ## Callable() -> Array: los checks del proyecto (godot.run_tests).
 var turn_checks: Callable = func() -> Array: return []
 
-# --- hooks del cliente (opcionales; sin cliente, Anvil decide solo) -------------------------------------
+# --- hooks del cliente (opcionales; sin cliente, AnvilMcp decide solo) -------------------------------------
 
 ## Callable(caller, group, title, description) -> bool (puede ser async). Pide permiso para una llamada.
 var authorizer: Callable
@@ -128,13 +128,13 @@ var _plugin: EditorPlugin
 var _store: AssetStore
 ## Grupos que el usuario permitió hasta reiniciar el editor, desde el diálogo propio.
 var _grants: Dictionary = {}
-## La configuración propia de Anvil, para volver a ella cuando el cliente se va (release_client).
+## La configuración propia de AnvilMcp, para volver a ella cuando el cliente se va (release_client).
 var _own_defaults: Dictionary = {}
 
 
 func _init(plugin: EditorPlugin) -> void:
 	_plugin = plugin
-	name = "Anvil"
+	name = "AnvilMcp"
 
 
 ## Lo del log que el server, el registro y run_tools escriben con `agent_log.add`.
@@ -361,7 +361,7 @@ func build() -> bool:
 
 # --- API del cliente --------------------------------------------------------------------------------
 
-## El cliente se desengancha: sus hooks se van y vuelve lo que Anvil tenía al arrancar.
+## El cliente se desengancha: sus hooks se van y vuelve lo que AnvilMcp tenía al arrancar.
 func release_client() -> void:
 	for hook: StringName in [&"authorizer", &"guard", &"precheck", &"result_note", &"unsaved_buffer", &"restarter", &"restart_note"]:
 		set(hook, Callable())
@@ -441,7 +441,7 @@ func _write_connection(external: String) -> Error:
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify({
-		"about": "Anvil, the \"godot\" MCP server of the Godot editor open in this project. How to connect: res://addons/anvil/CONNECT.md. Valid while the editor is open; the url changes when it restarts, the token doesn't.",
+		"about": "AnvilMcp, the \"godot\" MCP server of the Godot editor open in this project. How to connect: res://addons/anvil_mcp/CONNECT.md. Valid while the editor is open; the url changes when it restarts, the token doesn't.",
 		"project": EditorAccess.project_path(),
 		"url": url(),
 		"token": external,
@@ -567,7 +567,7 @@ func undo(info: Dictionary) -> String:
 	return EditorUndo.undo(info)
 
 
-## Todo el Output del editor y el juego desde que arrancó Anvil.
+## Todo el Output del editor y el juego desde que arrancó AnvilMcp.
 func output_text() -> String:
 	return errors.output_text() if errors else ""
 
@@ -642,11 +642,11 @@ func _authorize(caller: String, group: String, title: String, description: Strin
 
 
 ## Pregunta en el editor (sin un cliente que tenga su propia tarjeta de permiso). Sin respuesta en
-## PROMPT_TIMEOUT_S, o si Anvil se apaga mientras tanto, se niega.
+## PROMPT_TIMEOUT_S, o si AnvilMcp se apaga mientras tanto, se niega.
 func _ask_in_editor(group: String, title: String, description: String) -> bool:
 	var dialog := ConfirmationDialog.new()
 	dialog.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	dialog.title = I18n.t("Anvil: an agent asks to use an editor tool")
+	dialog.title = I18n.t("AnvilMcp: an agent asks to use an editor tool")
 	dialog.dialog_text = "%s\n\n%s" % [title, description.left(PROMPT_TEXT_CHARS)]
 	dialog.dialog_autowrap = true
 	dialog.ok_button_text = I18n.t("Allow")

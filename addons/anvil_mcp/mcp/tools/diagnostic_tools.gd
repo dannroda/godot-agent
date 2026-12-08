@@ -23,7 +23,7 @@ const NativeInstall := preload("res://addons/forge_anvil_common/core/native_inst
 const ExtensionSnapshot := preload("res://addons/forge_anvil_common/supervisor/extension_snapshot.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
-const CHECKER_SCRIPT := "res://addons/anvil/mcp/tools/script_checker.gd"
+const CHECKER_SCRIPT := "res://addons/anvil_mcp/mcp/tools/script_checker.gd"
 const MAX_SCRIPTS := 400
 const CHECK_TIMEOUT_S := 60.0
 ## Margen para que lleguen las últimas líneas de stderr después del exit.

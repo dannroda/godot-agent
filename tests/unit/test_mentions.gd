@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Menciones que traen contexto (m11-08): @errors, @output, @game y @docs:Clase.
 
 const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 

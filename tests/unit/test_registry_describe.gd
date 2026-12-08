@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m20-06: lo que la app aparte necesita para autorizar una llamada al editor.
 
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 

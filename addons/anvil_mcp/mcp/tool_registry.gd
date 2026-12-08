@@ -33,7 +33,7 @@ const RUN_TOOL := "run"
 ## Categoría de las tools propias del proyecto (m11-46) en el catálogo.
 const PROJECT_CATEGORY := "agent_tools"
 
-## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio Anvil.
+## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio AnvilMcp.
 var agent_log: Object
 ## Callable(group: String, title: String, description: String) -> bool (se espera con await).
 ## Sin authorizer se permite todo (tests).

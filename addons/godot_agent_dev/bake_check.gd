@@ -11,8 +11,8 @@ extends RefCounted
 ## la carpeta se borra al final; nada se guarda.
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const BakeTools := preload("res://addons/anvil/mcp/tools/bake_tools.gd")
-const ExportTools := preload("res://addons/anvil/mcp/tools/export_tools.gd")
+const BakeTools := preload("res://addons/anvil_mcp/mcp/tools/bake_tools.gd")
+const ExportTools := preload("res://addons/anvil_mcp/mcp/tools/export_tools.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const FIXTURES := "res://tests/fixtures/bake"
 const TMP := "res://tests/tmp/bake"
@@ -31,7 +31,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 			_plugin = node
 	if _plugin == null:
 		return PackedStringArray(["no se encontró el plugin"])
-	_registry = Engine.get_meta(&"anvil").get(&"registry")
+	_registry = Engine.get_meta(&"anvil_mcp").get(&"registry")
 	var model: SessionModel = _plugin.get(&"_model")
 	var saved_mode := model.harness_mode
 	model.set_harness_mode(SessionModel.HarnessMode.AUTO)  # edit_scene y project allow: sin tarjetas

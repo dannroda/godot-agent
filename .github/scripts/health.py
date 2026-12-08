@@ -26,10 +26,10 @@ import pathlib
 import re
 import sys
 
-# Forge (el agente), Anvil (el server MCP) y su librería común: ninguno hace preload de otro, salvo
+# ForgeAgent (el agente), AnvilMcp (el server MCP) y su librería común: ninguno hace preload de otro, salvo
 # los dos plugins de la librería (ADDON_DEPENDS).
-ADDONS = [pathlib.Path("addons/godot_agent"), pathlib.Path("addons/anvil"), pathlib.Path("addons/forge_anvil_common")]
-ADDON_DEPENDS = {"godot_agent": ["forge_anvil_common"], "anvil": ["forge_anvil_common"], "forge_anvil_common": []}
+ADDONS = [pathlib.Path("addons/godot_agent"), pathlib.Path("addons/anvil_mcp"), pathlib.Path("addons/forge_anvil_common")]
+ADDON_DEPENDS = {"godot_agent": ["forge_anvil_common"], "anvil_mcp": ["forge_anvil_common"], "forge_anvil_common": []}
 BASELINE = pathlib.Path(".github/health_baseline.json")
 FILE_MAX = 1000
 FUNC_MAX = 80

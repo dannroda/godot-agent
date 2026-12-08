@@ -4,7 +4,7 @@ extends "test_case.gd"
 ## proyecto, con `reason` en la tarjeta.
 
 const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
-const DiagnosticTools := preload("res://addons/anvil/mcp/tools/diagnostic_tools.gd")
+const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 

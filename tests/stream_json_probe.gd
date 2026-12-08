@@ -12,9 +12,9 @@ extends SceneTree
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
 const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ReadTools := preload("res://addons/anvil/mcp/tools/read_tools.gd")
+const ReadTools := preload("res://addons/anvil_mcp/mcp/tools/read_tools.gd")
 const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 
 const TIMEOUT_S := 600.0

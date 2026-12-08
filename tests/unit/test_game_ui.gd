@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const GameUi := preload("res://addons/forge_anvil_common/playtest/runtime/game_ui.gd")
 const Probe := preload("res://addons/forge_anvil_common/playtest/runtime/playtest_probe.gd")
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 
 ## Un movimiento relativo encima de un control que frena el mouse no le llega al juego: look_at decía

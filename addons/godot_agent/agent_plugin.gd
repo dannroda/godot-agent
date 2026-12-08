@@ -92,11 +92,11 @@ const SessionTools := preload("session/tools/session_tools.gd")
 const SecondOpinion := preload("session/second_opinion.gd")
 const SecondOpinionTools := preload("session/tools/second_opinion_tools.gd")
 
-## El server MCP del editor (Anvil), si está: se publica en Engine.get_meta(ANVIL_META) y llama
-## al Callable de ANVIL_CLIENT_META al aparecer y al irse. Forge no depende de él: sin Anvil, las
+## El server MCP del editor (AnvilMcp), si está: se publica en Engine.get_meta(ANVIL_META) y llama
+## al Callable de ANVIL_CLIENT_META al aparecer y al irse. ForgeAgent no depende de él: sin AnvilMcp, las
 ## sesiones solo llevan los MCP de terceros.
-const ANVIL_META := &"anvil"
-const ANVIL_CLIENT_META := &"anvil_client"
+const ANVIL_META := &"anvil_mcp"
+const ANVIL_CLIENT_META := &"anvil_mcp_client"
 const ANVIL_VERSION := 1
 const ACTION_CONFLICT_DIFF := "conflict_diff"
 const ACTION_CONFLICT_USE_AGENT := "conflict_use_agent"
@@ -182,12 +182,12 @@ var _turn_marks: TurnChangeMarks
 var _turn_counter: TurnCounter
 ## Snapshots por turno de todas las sesiones (m11-01); `available` queda en false sin git.
 var _turn_snapshots: TurnSnapshots
-## La API de Anvil (mcp/anvil.gd) mientras está enganchado; null sin él. Sin tipo: Forge no hace
-## preload de Anvil.
+## La API de AnvilMcp (mcp/anvil.gd) mientras está enganchado; null sin él. Sin tipo: ForgeAgent no hace
+## preload de AnvilMcp.
 var _anvil: Object = null
-## Las señales de Anvil conectadas: [[señal, Callable]], para soltarlas al desengancharse.
+## Las señales de AnvilMcp conectadas: [[señal, Callable]], para soltarlas al desengancharse.
 var _anvil_connections: Array = []
-## Los proveedores de tools de Forge registrados en Anvil (sesiones y segunda opinión).
+## Los proveedores de tools de ForgeAgent registrados en AnvilMcp (sesiones y segunda opinión).
 var _anvil_providers: Array = []
 ## Errores de un run manual del juego → aviso con «Arreglar con el agente» (m11-55).
 var _run_errors: RunErrorWatcher
@@ -701,7 +701,7 @@ func _game_unavailable(allow_breaked: bool) -> String:
 	if not EditorInterface.is_playing_scene():
 		return I18n.t("No game is running.")
 	if _anvil == null:
-		return I18n.t("The editor tools (Anvil) are not installed, so the game cannot be captured.")
+		return I18n.t("The editor tools (AnvilMcp) are not installed, so the game cannot be captured.")
 	match str(_anvil.game_unavailable(allow_breaked)):
 		"no_game":
 			return I18n.t("No game is running.")
@@ -1073,7 +1073,7 @@ func _undo_tool_call(call_id: String) -> void:
 	var call := model.tool_call(call_id)
 	if call == null or not call.can_undo():
 		return
-	var reason: String = _anvil.undo(call.undo_info) if _anvil else I18n.t("the editor tools (Anvil) are not installed")
+	var reason: String = _anvil.undo(call.undo_info) if _anvil else I18n.t("the editor tools (AnvilMcp) are not installed")
 	if reason.is_empty():
 		call.undo_done = true
 		model.touch_tool_call(call)
@@ -1090,14 +1090,14 @@ func _asset_store() -> AssetStore:
 	return _store
 
 
-## Anvil apareció (o se fue, con null): Forge le pone sus hooks y escucha sus señales. Las sesiones
+## AnvilMcp apareció (o se fue, con null): ForgeAgent le pone sus hooks y escucha sus señales. Las sesiones
 ## que ya estaban abiertas no reciben el server hasta que se reabren.
 func _attach_anvil(anvil: Object) -> void:
 	_detach_anvil()
 	if anvil == null:
 		return
 	if not anvil.has_method(&"api_version") or int(anvil.api_version()) != ANVIL_VERSION:
-		_log.add(AgentLog.CH_MCP, "the editor tools (Anvil) speak another API version: the godot.* tools stay off")
+		_log.add(AgentLog.CH_MCP, "the editor tools (AnvilMcp) speak another API version: the godot.* tools stay off")
 		return
 	_anvil = anvil
 	anvil.authorizer = func(caller: String, group: String, title: String, description: String) -> bool:
@@ -1114,7 +1114,7 @@ func _attach_anvil(anvil: Object) -> void:
 		return _restart_and_resume(supervise, reason, _session_of(_anvil.current_caller() if _anvil else ""), RESTART_DELAY_S)
 	anvil.restart_note = func() -> String: return _restart_warning(_session_of(_anvil.current_caller() if _anvil else ""))
 	anvil.playtest_on_manual_runs = func() -> bool: return _project_config != null and _project_config.playtest_on_manual_runs
-	# Con el agente, mandan sus ajustes del proyecto y sus aprobaciones (los mismos de antes de Anvil).
+	# Con el agente, mandan sus ajustes del proyecto y sus aprobaciones (los mismos de antes de AnvilMcp).
 	anvil.is_approved = _settings.is_command_approved
 	anvil.turn_checks = func() -> Array: return _project_config.turn_checks if _project_config else []
 	_configure_anvil()
@@ -1170,7 +1170,7 @@ func _connect_anvil(signal_name: StringName, callable: Callable) -> void:
 	_anvil_connections.append([signal_name, callable])
 
 
-## Suelta a Anvil: sus hooks ya no apuntan a este plugin y las tools de Forge salen de su registro.
+## Suelta a AnvilMcp: sus hooks ya no apuntan a este plugin y las tools de ForgeAgent salen de su registro.
 func _detach_anvil() -> void:
 	if _anvil == null:
 		return

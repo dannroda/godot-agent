@@ -23,4 +23,4 @@ run/main_run_args=""
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/anvil/plugin.cfg", "res://addons/godot_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg", "res://addons/scope_compass/plugin.cfg")
+enabled=PackedStringArray("res://addons/anvil_mcp/plugin.cfg", "res://addons/godot_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg", "res://addons/scope_compass/plugin.cfg")

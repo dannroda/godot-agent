@@ -1,16 +1,16 @@
 @tool
 extends RefCounted
 ## m13-33: cada plugin anda sin el otro.
-## - forge: con Anvil deshabilitado, una sesión del agente falso arranca y responde y mcpServers no
-##   trae el server godot; al volver a habilitar Anvil, Forge se engancha y lo vuelve a ofrecer.
-## - anvil: con Forge deshabilitado, mcp_check entero contra el server de Anvil. Sin Forge las tools
+## - forge: con AnvilMcp deshabilitado, una sesión del agente falso arranca y responde y mcpServers no
+##   trae el server godot; al volver a habilitar AnvilMcp, ForgeAgent se engancha y lo vuelve a ofrecer.
+## - anvil: con ForgeAgent deshabilitado, mcp_check entero contra el server de AnvilMcp. Sin ForgeAgent las tools
 ##   de escritura preguntarían en un diálogo del editor: el check pone un authorizer que aprueba.
 
 const McpCheck := preload("mcp_check.gd")
 const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const FORGE := "godot_agent"
-const ANVIL := "anvil"
+const ANVIL := "anvil_mcp"
 const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 
 var failures: Array[String] = []
@@ -33,21 +33,21 @@ static func _has_godot(servers: Array) -> bool:
 	return servers.any(func(entry: Dictionary) -> bool: return str(entry.get("name", "")) == "godot")
 
 
-## `dev` es el plugin de dev: da el dock y el plugin de Forge.
+## `dev` es el plugin de dev: da el dock y el plugin de ForgeAgent.
 func run_forge(tree: SceneTree, dev: Object) -> Array[String]:
 	_tree = tree
 	EditorInterface.set_plugin_enabled(ANVIL, false)
-	await _wait(func() -> bool: return not Engine.has_meta(&"anvil"), 10.0)
-	_expect(not Engine.has_meta(&"anvil"), "Anvil deshabilitado saca su meta")
+	await _wait(func() -> bool: return not Engine.has_meta(&"anvil_mcp"), 10.0)
+	_expect(not Engine.has_meta(&"anvil_mcp"), "AnvilMcp deshabilitado saca su meta")
 	var plugin: Object = dev.call(&"_find_by_script", MAIN_PLUGIN_SCRIPT)
 	var dock: Control = dev.call(&"_find_dock")
 	if plugin == null or dock == null:
-		failures.append("no se encontró el plugin de Forge o su dock")
+		failures.append("no se encontró el plugin de ForgeAgent o su dock")
 		EditorInterface.set_plugin_enabled(ANVIL, true)
 		return failures
-	_expect(plugin.get(&"_anvil") == null, "Forge soltó a Anvil")
-	_expect(not _has_godot(plugin.call(&"_mcp_servers")), "sin Anvil, mcpServers no trae godot")
-	_expect(str(dock.get(&"_controller").call(&"system_prompt")).contains("are not installed in this editor"), "sin Anvil, el prompt dice que no hay tools godot.*")
+	_expect(plugin.get(&"_anvil") == null, "ForgeAgent soltó a AnvilMcp")
+	_expect(not _has_godot(plugin.call(&"_mcp_servers")), "sin AnvilMcp, mcpServers no trae godot")
+	_expect(str(dock.get(&"_controller").call(&"system_prompt")).contains("are not installed in this editor"), "sin AnvilMcp, el prompt dice que no hay tools godot.*")
 	var model: Object = dock.get(&"_model")
 	var profile := AgentProfile.from_dict({
 		"id": "fake", "display_name": "Agente falso", "command": OS.get_executable_path(),
@@ -55,15 +55,15 @@ func run_forge(tree: SceneTree, dev: Object) -> Array[String]:
 			"--script", "res://tests/fake_agent.gd", "--", "--scenario=res://tests/scripts/basic.json"],
 	})
 	if not await dock.get(&"_controller").call(&"start", profile):
-		failures.append("sin Anvil no arrancó la sesión: %s" % model.get(&"failure_message"))
+		failures.append("sin AnvilMcp no arrancó la sesión: %s" % model.get(&"failure_message"))
 	else:
 		dock.call(&"_on_submitted", "Hola")
 		var answered: bool = await _wait(func() -> bool: return not model.call(&"is_busy") and (model.call(&"entries") as Array).any(func(e: Variant) -> bool: return e.get(&"kind") == 1))
-		_expect(answered, "sin Anvil el agente responde")
+		_expect(answered, "sin AnvilMcp el agente responde")
 	EditorInterface.set_plugin_enabled(ANVIL, true)
 	await _wait(func() -> bool: return plugin.get(&"_anvil") != null, 10.0)
-	_expect(plugin.get(&"_anvil") != null, "con Anvil de vuelta, Forge se engancha")
-	_expect(_has_godot(plugin.call(&"_mcp_servers")), "con Anvil de vuelta, mcpServers trae godot")
+	_expect(plugin.get(&"_anvil") != null, "con AnvilMcp de vuelta, ForgeAgent se engancha")
+	_expect(_has_godot(plugin.call(&"_mcp_servers")), "con AnvilMcp de vuelta, mcpServers trae godot")
 	return failures
 
 
@@ -71,17 +71,17 @@ func run_anvil(tree: SceneTree) -> Array[String]:
 	_tree = tree
 	EditorInterface.set_plugin_enabled(FORGE, false)
 	await _wait(func() -> bool: return not EditorInterface.is_plugin_enabled(FORGE), 10.0)
-	if not Engine.has_meta(&"anvil"):
-		failures.append("sin Forge, Anvil no publicó su meta")
+	if not Engine.has_meta(&"anvil_mcp"):
+		failures.append("sin ForgeAgent, AnvilMcp no publicó su meta")
 	else:
-		var anvil: Object = Engine.get_meta(&"anvil")
-		_expect(not anvil.get(&"authorizer").is_valid(), "sin Forge, Anvil no tiene el authorizer de Forge")
+		var anvil: Object = Engine.get_meta(&"anvil_mcp")
+		_expect(not anvil.get(&"authorizer").is_valid(), "sin ForgeAgent, AnvilMcp no tiene el authorizer de ForgeAgent")
 		anvil.set(&"authorizer", func(_caller: String, _group: String, _title: String, _description: String) -> bool: return true)
 		failures.append_array(await McpCheck.new().run(tree))
 		# Un agente externo: el archivo de conexión trae la URL de este arranque, y la config stdio llega
 		# al server leyéndolo.
-		var connection: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/anvil/connection.json"))
-		_expect(connection is Dictionary and str(connection.get("url")) == str(anvil.call(&"url")), "el archivo de conexión trae la URL de Anvil")
+		var connection: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/anvil_mcp/connection.json"))
+		_expect(connection is Dictionary and str(connection.get("url")) == str(anvil.call(&"url")), "el archivo de conexión trae la URL de AnvilMcp")
 		var config: Variant = JSON.parse_string(str(anvil.call(&"external_config")))
 		var entry: Dictionary = config.get("mcpServers", {}).get("godot", {}) if config is Dictionary else {}
 		_expect(not str(entry).contains(str(connection.get("token", "-")) if connection is Dictionary else "-"), "la config para pegar no lleva el token")

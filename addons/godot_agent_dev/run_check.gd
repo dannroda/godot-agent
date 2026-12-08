@@ -21,7 +21,7 @@ const GAME_SCENE := "res://tests/fixtures/playtest_game/playtest_game.tscn"
 const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
 const FlipbookDialog := preload("res://addons/godot_agent/ui/flipbook_dialog.gd")
 const EditorWindows := preload("res://addons/godot_agent/ui/editor_windows.gd")
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
 ## Argumentos extra para el juego (p. ej. "--rendering-driver opengl3" bajo Xvfb, sin GPU).
@@ -46,7 +46,7 @@ func run_run(tree: SceneTree) -> PackedStringArray:
 			model = node.get(&"_model")
 		elif script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
 			plugin_config = node.get(&"_project_config")
-			_run_tools = Engine.get_meta(&"anvil").get(&"run_tools")
+			_run_tools = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 	if _server == null or model == null:
 		failures.append("no se encontró el server o el modelo")
 		return failures

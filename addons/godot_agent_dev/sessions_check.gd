@@ -20,8 +20,8 @@ func run(tree: SceneTree, main_plugin: Object, dock: Control, prefix: String) ->
 	var failures: PackedStringArray = []
 	var tabs: Control = main_plugin.get(&"_tabs")
 	var coordinator: Object = main_plugin.get(&"_coordinator")
-	var registry: Object = Engine.get_meta(&"anvil").get(&"registry")
-	var server: Object = Engine.get_meta(&"anvil").get(&"server")
+	var registry: Object = Engine.get_meta(&"anvil_mcp").get(&"registry")
+	var server: Object = Engine.get_meta(&"anvil_mcp").get(&"server")
 	var bar: TabBar = tabs.get(&"_bar")
 	if bar.tab_count != 1 or bar.get_tab_button_icon(0) != null:
 		failures.append("la primera sesión no va sola y sin botón de cerrar")

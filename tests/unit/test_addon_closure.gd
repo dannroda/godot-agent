@@ -1,14 +1,14 @@
 extends "test_case.gd"
-## m13-33: Forge (godot_agent), Anvil y la librería común no se cargan entre sí. Cada uno solo
+## m13-33: ForgeAgent (godot_agent), AnvilMcp y la librería común no se cargan entre sí. Cada uno solo
 ## referencia su carpeta y la librería común; la librería, solo a sí misma. Así cada zip anda solo.
 
 const DEPENDS := {
 	"res://addons/godot_agent/": ["res://addons/forge_anvil_common/"],
-	"res://addons/anvil/": ["res://addons/forge_anvil_common/"],
+	"res://addons/anvil_mcp/": ["res://addons/forge_anvil_common/"],
 	"res://addons/forge_anvil_common/": [],
 }
-## Las tools de proyecto viejas extienden el script de Forge; él extiende el de Anvil.
-const ALLOWED := {"res://addons/godot_agent/api/agent_tool.gd": "res://addons/anvil/api/agent_tool.gd"}
+## Las tools de proyecto viejas extienden el script de ForgeAgent; él extiende el de AnvilMcp.
+const ALLOWED := {"res://addons/godot_agent/api/agent_tool.gd": "res://addons/anvil_mcp/api/agent_tool.gd"}
 const REFERENCE := "(?:preload|load|extends)\\(?\\s*\"([^\"]+)\"\\s*\\)?|\\[ext_resource[^\\]]*path=\"([^\"]+)\""
 
 

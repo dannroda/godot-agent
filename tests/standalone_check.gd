@@ -15,7 +15,7 @@ const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
 const McpPublication := preload("res://addons/forge_anvil_common/mcp/mcp_publication.gd")
 const AccountQuotaBook := preload("res://addons/godot_agent/core/account_quota_book.gd")
 const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const PROJECT := "user://standalone_check_project"
 

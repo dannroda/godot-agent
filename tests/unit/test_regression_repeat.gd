@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m11-42: repetir las regresiones N veces, pass^k, marcar las inestables y que una inestable no
 ## rompa el CI salvo que se pida.
 
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
 const RegressionCli := preload("res://addons/forge_anvil_common/playtest/regression_cli.gd")

@@ -43,7 +43,7 @@ class McpConnection:
 var registry: Object
 ## (caller, tool_name, args) -> Dictionary: `godot_agent/describe` para quien puede pedirlo; {} si no.
 var describer: Callable
-## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio Anvil.
+## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio AnvilMcp.
 var agent_log: Object
 ## Token Bearer: se genera en cada start().
 var token: String = ""
@@ -138,7 +138,7 @@ func session_token(session: String) -> String:
 	return new_token
 
 
-## Un token fijo para `session` (el de los agentes externos de Anvil, que se guarda entre arranques).
+## Un token fijo para `session` (el de los agentes externos de AnvilMcp, que se guarda entre arranques).
 func add_session_token(fixed_token: String, session: String) -> void:
 	_session_tokens[fixed_token] = session
 

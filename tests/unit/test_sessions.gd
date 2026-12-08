@@ -7,7 +7,7 @@ const SessionModel := preload("res://addons/godot_agent/session/session_model.gd
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 

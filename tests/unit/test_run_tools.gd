@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Partes puras de run_scene (spec §6): normalización de los pasos de input y Output nuevo del panel.
 
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
@@ -109,7 +109,7 @@ func test_game_run_transitions() -> void:
 			assert_true(target in states and target != state, "destino válido desde %s" % RunTools.GameRunState.keys()[state])
 		if state != RunTools.GameRunState.IDLE:
 			assert_true(RunTools.GameRunState.LAUNCHING in RunTools.GAME_RUN_STATE_TRANSITIONS[state] or state == RunTools.GameRunState.LAUNCHING, "un run_scene nuevo arranca desde %s" % RunTools.GameRunState.keys()[state])
-	var source := FileAccess.get_file_as_string("res://addons/anvil/mcp/tools/run_tools.gd")
+	var source := FileAccess.get_file_as_string("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 	var writes := RegEx.create_from_string("\\brun_state\\s*=[^=]").search_all(source)
 	assert_eq(writes.size(), 1, "run_state se asigna en un solo lugar (_set_run_state)")
 	assert_false(source.contains("_state.has(\"started\")") or source.contains("_state.has(\"stopped\")") or source.contains("_state.has(\"breaked\")") or source.contains("_state.has(\"ready\")"), "sin claves de ciclo de vida en _state")

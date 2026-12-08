@@ -7,7 +7,7 @@ extends "mcp_check.gd"
 ## - el botón "↶ undo" de un tool call (unido por nombre y argumentos).
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const EditorUndo := preload("res://addons/anvil/editor/editor_undo.gd")
+const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"

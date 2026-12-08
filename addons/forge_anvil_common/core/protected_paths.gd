@@ -5,9 +5,9 @@ extends RefCounted
 ## las dos. En Windows y macOS el sistema de archivos no distingue mayúsculas: `Addons/Godot_Agent`
 ## es la misma carpeta, así que la comparación tampoco.
 
-## Las carpetas del harness: Forge (el agente), Anvil (el server MCP) y su librería común.
-const HARNESS_ADDONS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil", "res://addons/forge_anvil_common"]
-const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/godot_agent", "res://addons/anvil", "res://addons/forge_anvil_common", "res://.godot"]
+## Las carpetas del harness: ForgeAgent (el agente), AnvilMcp (el server MCP) y su librería común.
+const HARNESS_ADDONS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
+const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://.godot"]
 
 
 ## Si `path` (res://) está en una de las carpetas del harness.

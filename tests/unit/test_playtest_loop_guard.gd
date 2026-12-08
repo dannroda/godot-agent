@@ -1,7 +1,7 @@
 extends "res://tests/unit/test_case.gd"
 ## m11-49: el detector de loops del playtest.
 
-const Guard := preload("res://addons/anvil/mcp/tools/playtest_loop_guard.gd")
+const Guard := preload("res://addons/anvil_mcp/mcp/tools/playtest_loop_guard.gd")
 const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
 
 

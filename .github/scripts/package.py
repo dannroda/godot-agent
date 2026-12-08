@@ -1,4 +1,4 @@
-"""Arma un zip del release: el de Forge (addons/godot_agent/) o el de Anvil (addons/anvil/), cada uno
+"""Arma un zip del release: el de ForgeAgent (addons/godot_agent/) o el de AnvilMcp (addons/anvil_mcp/), cada uno
 con la librería común (addons/forge_anvil_common/), que es la misma en los dos.
 
 Toma lo que está en git de esas carpetas (nada de la config local ni del plugin de dev) y le
@@ -17,7 +17,7 @@ import tarfile
 import zipfile
 
 REPO = "dannroda/godot-agent"
-PLUGINS = {"forge": "addons/godot_agent/", "anvil": "addons/anvil/"}
+PLUGINS = {"forge": "addons/godot_agent/", "anvil": "addons/anvil_mcp/"}
 COMMON = "addons/forge_anvil_common/"
 EXTRA = ["README.md", "README.es.md", "CHANGELOG.md", "LICENSE"]
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")

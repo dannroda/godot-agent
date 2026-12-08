@@ -5,7 +5,7 @@ extends RefCounted
 ## del archivo: res://agent_tools/build_level.gd es godot.build_level.
 ##
 ##     @tool
-##     extends "res://addons/anvil/api/agent_tool.gd"
+##     extends "res://addons/anvil_mcp/api/agent_tool.gd"
 ##
 ##     func _description() -> String:
 ##         return "Builds a level from a CSV of tile names."

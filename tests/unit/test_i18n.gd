@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## cada texto de la interfaz tenga su traducción al español.
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-## Forge, Anvil y la librería común comparten un catálogo (forge_anvil_common/i18n/es.po).
-const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil", "res://addons/forge_anvil_common"]
+## ForgeAgent, AnvilMcp y la librería común comparten un catálogo (forge_anvil_common/i18n/es.po).
+const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
 ## Los checks del editor comparan con I18n.t() textos del addon (m13-20).
 const DEV_DIR := "res://addons/godot_agent_dev"
 const MARKER := "# i18n"

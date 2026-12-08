@@ -116,12 +116,12 @@ func _write(path: String, text: String) -> void:
 ## m13-33: el zip de cada addon por su nombre, y la librería común con su version.cfg.
 func test_two_zips_and_common_library() -> void:
 	var release := {"tag_name": "v0.5.0", "draft": false, "assets": [
-		{"name": "anvil-v0.5.0.zip", "browser_download_url": "https://example.com/anvil.zip"},
+		{"name": "anvil-mcp-v0.5.0.zip", "browser_download_url": "https://example.com/anvil.zip"},
 		{"name": "godot-agent-harness-v0.5.0.zip", "browser_download_url": "https://example.com/agent.zip"},
 	]}
 	var picked := AddonUpdater.pick_release([release], false)
 	assert_eq(picked.zip_url, "https://example.com/agent.zip", "el del agente, aunque venga segundo")
-	assert_eq(picked.anvil_zip_url, "https://example.com/anvil.zip", "y el de Anvil aparte")
+	assert_eq(picked.anvil_zip_url, "https://example.com/anvil.zip", "y el de AnvilMcp aparte")
 	var root := _clean("updater_common")
 	var zip := root.path_join("agent.zip")
 	_zip(zip, {

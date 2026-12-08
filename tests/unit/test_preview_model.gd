@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## y arma las órbitas alrededor de la caja del modelo. El dibujo de verdad lo mira mcp_check en el
 ## editor (acá no hay GPU).
 
-const ModelTools := preload("res://addons/anvil/mcp/tools/model_tools.gd")
+const ModelTools := preload("res://addons/anvil_mcp/mcp/tools/model_tools.gd")
 const ModelPreview := preload("res://addons/forge_anvil_common/mcp/model_preview.gd")
 const CameraViews := preload("res://addons/forge_anvil_common/playtest/runtime/camera_views.gd")
 

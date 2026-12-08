@@ -90,7 +90,7 @@ func _two_tabs(plugin: Node, tabs: Object, primary: Control, profile: AgentProfi
 	plugin.set(&"restart_override", func(supervise: bool, reason: String) -> String:
 		restarts.append([supervise, reason])
 		return "")
-	var registry: Object = Engine.get_meta(&"anvil").get(&"registry")
+	var registry: Object = Engine.get_meta(&"anvil_mcp").get(&"registry")
 	var results: Array = []
 	(func() -> void: results.append(await registry.call(&"call_tool", "restart_editor", {"reason": REASON}, second_id))).call()
 	await _until(func() -> bool: return not (second_model.get(&"pending_permissions") as Array).is_empty())

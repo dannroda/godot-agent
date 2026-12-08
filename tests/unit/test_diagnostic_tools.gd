@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Salida del validador de scripts y ubicaciones de errores (spec §6).
 
-const DiagnosticTools := preload("res://addons/anvil/mcp/tools/diagnostic_tools.gd")
+const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
 const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 const EditorLogger := preload("res://addons/forge_anvil_common/core/editor_logger.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")

@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
-## La vista previa de un modelo 3D: lo que comparten godot.preview_model (Anvil) y la tarjeta 3D del
-## chat (Forge). Solo estáticos.
+## La vista previa de un modelo 3D: lo que comparten godot.preview_model (AnvilMcp) y la tarjeta 3D del
+## chat (ForgeAgent). Solo estáticos.
 
 const CameraViews := preload("../playtest/runtime/camera_views.gd")
 

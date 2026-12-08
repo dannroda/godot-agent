@@ -4,10 +4,10 @@ extends "test_case.gd"
 ## no instala si los tests no pasan.
 
 const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
-const DiagnosticTools := preload("res://addons/anvil/mcp/tools/diagnostic_tools.gd")
+const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
 const SupervisorState := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
-const ReadTools := preload("res://addons/anvil/mcp/tools/read_tools.gd")
-const FileTools := preload("res://addons/anvil/mcp/tools/file_tools.gd")
+const ReadTools := preload("res://addons/anvil_mcp/mcp/tools/read_tools.gd")
+const FileTools := preload("res://addons/anvil_mcp/mcp/tools/file_tools.gd")
 const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
 const ExtensionSnapshot := preload("res://addons/forge_anvil_common/supervisor/extension_snapshot.gd")
 

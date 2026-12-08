@@ -2,17 +2,17 @@
 extends Node
 ## Puente desde la 0.4.2 (m13-33, D63). El updater de esa versión extrae solo addons/godot_agent, y
 ## desde la separación el agente necesita addons/forge_anvil_common (y las tools del editor están en
-## addons/anvil). Si falta la librería común, plugin.gd carga esto en lugar de agent_plugin.gd: ofrece
-## bajar del mismo release lo que falta, lo instala, habilita Anvil y reinicia el editor. No carga
+## addons/anvil_mcp). Si falta la librería común, plugin.gd carga esto en lugar de agent_plugin.gd: ofrece
+## bajar del mismo release lo que falta, lo instala, habilita AnvilMcp y reinicia el editor. No carga
 ## ningún otro script: todo lo demás del addon depende de la librería que falta.
 ## shortcut: solo hace falta para quien actualiza desde la 0.4.2; se borra cuando nadie quede ahí.
 
 const DOWNLOAD := "https://github.com/dannroda/godot-agent/releases/download/v%s/%s"
 const RELEASES := "https://github.com/dannroda/godot-agent/releases"
 ## Carpeta que falta → zip del release que la trae (con %s, la versión).
-const ZIPS := {"forge_anvil_common": "godot-agent-harness-v%s.zip", "anvil": "anvil-v%s.zip"}
+const ZIPS := {"forge_anvil_common": "godot-agent-harness-v%s.zip", "anvil_mcp": "anvil-mcp-v%s.zip"}
 const COMMON_MARK := "res://addons/forge_anvil_common/version.cfg"
-const ANVIL_CFG := "res://addons/anvil/plugin.cfg"
+const ANVIL_CFG := "res://addons/anvil_mcp/plugin.cfg"
 const STAGE_DIR := "user://godot_agent/update/missing_parts"
 const TIMEOUT_S := 120.0
 
@@ -55,7 +55,7 @@ static func missing() -> PackedStringArray:
 	if needed():
 		result.append("forge_anvil_common")
 	if not FileAccess.file_exists(ANVIL_CFG):
-		result.append("anvil")
+		result.append("anvil_mcp")
 	return result
 
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	var folders := missing()
 	var dialog := ConfirmationDialog.new()
 	dialog.title = "Godot Agent Harness %s" % version
-	dialog.dialog_text = "Since this version, the editor tools are a separate plugin (Anvil) and both use a shared library. The update didn't bring them: download %s from the %s release, enable Anvil and restart the editor?" % ["addons/" + " and addons/".join(folders), version]
+	dialog.dialog_text = "Since this version, the editor tools are a separate plugin (AnvilMcp) and both use a shared library. The update didn't bring them: download %s from the %s release, enable AnvilMcp and restart the editor?" % ["addons/" + " and addons/".join(folders), version]
 	dialog.dialog_autowrap = true
 	dialog.ok_button_text = "Download and restart"
 	dialog.confirmed.connect(_install.bind(version, folders))
@@ -90,7 +90,7 @@ func _install(version: String, folders: PackedStringArray) -> void:
 		if not problem.is_empty():
 			_fail(problem, version)
 			return
-	if "anvil" in folders:
+	if "anvil_mcp" in folders:
 		var enabled: PackedStringArray = ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray())
 		if not ANVIL_CFG in enabled:
 			enabled.append(ANVIL_CFG)
@@ -103,7 +103,7 @@ func _fail(problem: String, version: String) -> void:
 	push_error("Godot Agent Harness: %s." % problem)
 	var dialog := AcceptDialog.new()
 	dialog.title = "Godot Agent Harness %s" % version
-	dialog.dialog_text = "The download failed: %s.\n\nDownload godot-agent-harness-v%s.zip and anvil-v%s.zip from %s, unzip both into the project and restart the editor." % [problem, version, version, RELEASES]
+	dialog.dialog_text = "The download failed: %s.\n\nDownload godot-agent-harness-v%s.zip and anvil-mcp-v%s.zip from %s, unzip both into the project and restart the editor." % [problem, version, version, RELEASES]
 	dialog.dialog_autowrap = true
 	EditorInterface.get_base_control().add_child(dialog)
 	dialog.popup_centered(Vector2i(560, 0))

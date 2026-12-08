@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## script) y las negativas de la tool que no necesitan el editor.
 
 const ScriptProfile := preload("res://addons/forge_anvil_common/playtest/script_profile.gd")
-const ProfileTools := preload("res://addons/anvil/mcp/tools/profile_tools.gd")
-const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const ProfileTools := preload("res://addons/anvil_mcp/mcp/tools/profile_tools.gd")
+const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const FIXTURE := "res://tests/fixtures/profile_fixture.gd"
 
 

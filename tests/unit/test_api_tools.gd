@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Tools de la API del motor (m3-08): class_info y search_api contra el binario que corre el test.
 
-const ApiTools := preload("res://addons/anvil/mcp/tools/api_tools.gd")
+const ApiTools := preload("res://addons/anvil_mcp/mcp/tools/api_tools.gd")
 
 
 func _tools() -> ApiTools:

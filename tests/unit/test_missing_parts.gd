@@ -26,5 +26,5 @@ func test_extract_folder() -> void:
 	assert_false(FileAccess.file_exists(dest.path_join("plugin.cfg")), "solo esa carpeta")
 	assert_false(MissingParts.extract_folder(zip, "forge_anvil_common", root.path_join("out2"), "0.6.0").is_empty(), "otra versión no")
 	assert_false(DirAccess.dir_exists_absolute(root.path_join("out2")), "y no escribe nada")
-	assert_false(MissingParts.extract_folder(zip, "anvil", root.path_join("out3"), "0.5.0").is_empty(), "un zip sin la carpeta no")
+	assert_false(MissingParts.extract_folder(zip, "anvil_mcp", root.path_join("out3"), "0.5.0").is_empty(), "un zip sin la carpeta no")
 	assert_eq(MissingParts.missing(), PackedStringArray(), "en este repo no falta nada")

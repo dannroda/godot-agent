@@ -1,11 +1,11 @@
 {
  "dead": {
-  "addons/anvil/mcp/gdscript_outline.gd::const KIND_CONST": 1,
-  "addons/anvil/mcp/gdscript_outline.gd::const KIND_SIGNAL": 1,
-  "addons/anvil/mcp/gdscript_outline.gd::const KIND_VAR": 1,
-  "addons/anvil/mcp/tool_registry.gd::func get_tool": 1,
-  "addons/anvil/mcp/tool_registry.gd::func is_extended": 1,
-  "addons/anvil/mcp/tools/run_tools.gd::func set_playtest_loop_handler": 1,
+  "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_CONST": 1,
+  "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_SIGNAL": 1,
+  "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_VAR": 1,
+  "addons/anvil_mcp/mcp/tool_registry.gd::func get_tool": 1,
+  "addons/anvil_mcp/mcp/tool_registry.gd::func is_extended": 1,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::func set_playtest_loop_handler": 1,
   "addons/forge_anvil_common/core/native_install.gd::func _arch": 1,
   "addons/forge_anvil_common/supervisor/restart_guard.gd::const NODE_NAME": 1,
   "addons/forge_anvil_common/supervisor/supervisor_state.gd::const GOOD_DIR": 1,
@@ -28,14 +28,14 @@
   "addons/godot_agent/standalone/main.gd": 1
  },
  "duplicate": {
-  "addons/anvil/mcp/editor_access.gd | addons/godot_agent/acp/fs_handler.gd": 12,
-  "addons/anvil/mcp/editor_access.gd | addons/godot_agent/ui/editor_context.gd": 5,
-  "addons/anvil/mcp/playtest_state.gd | addons/godot_agent/session/playtest_state.gd": 4,
-  "addons/anvil/mcp/tools/animation_tools.gd | addons/anvil/mcp/tools/tilemap_tools.gd": 5,
-  "addons/anvil/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/csharp_build.gd": 1,
-  "addons/anvil/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/native_build.gd": 1,
-  "addons/anvil/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/native_test.gd": 1,
-  "addons/anvil/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/turn_checks.gd": 1,
+  "addons/anvil_mcp/mcp/editor_access.gd | addons/godot_agent/acp/fs_handler.gd": 12,
+  "addons/anvil_mcp/mcp/editor_access.gd | addons/godot_agent/ui/editor_context.gd": 5,
+  "addons/anvil_mcp/mcp/playtest_state.gd | addons/godot_agent/session/playtest_state.gd": 4,
+  "addons/anvil_mcp/mcp/tools/animation_tools.gd | addons/anvil_mcp/mcp/tools/tilemap_tools.gd": 5,
+  "addons/anvil_mcp/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/csharp_build.gd": 1,
+  "addons/anvil_mcp/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/native_build.gd": 1,
+  "addons/anvil_mcp/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/native_test.gd": 1,
+  "addons/anvil_mcp/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/turn_checks.gd": 1,
   "addons/forge_anvil_common/core/addon_updater.gd | addons/forge_anvil_common/core/native_install.gd": 2,
   "addons/forge_anvil_common/core/csharp_build.gd | addons/forge_anvil_common/core/native_build.gd": 1,
   "addons/forge_anvil_common/core/csharp_build.gd | addons/forge_anvil_common/core/native_test.gd": 1,
@@ -53,7 +53,7 @@
   "addons/godot_agent/ui/settings/hooks_editor.gd | addons/godot_agent/ui/settings/turn_checks_editor.gd": 5
  },
  "file-size": {
-  "addons/anvil/mcp/tools/run_tools.gd": 1558,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd": 1558,
   "addons/godot_agent/agent_plugin.gd": 3021,
   "addons/godot_agent/oneshot/oneshot_run.gd": 2243,
   "addons/godot_agent/session/session_controller.gd": 2831,
@@ -64,10 +64,10 @@
   "addons/godot_agent/ui/settings/settings_dialog.gd": 1513
  },
  "func-size": {
-  "addons/anvil/mcp/tools/run_tools.gd::_run_scene": 124,
-  "addons/anvil/mcp/tools/run_tools.gd::normalize_steps": 112,
-  "addons/anvil/mcp/tools/run_tools.gd::tools": 118,
-  "addons/anvil/mcp/tools/value_coercion.gd::convert_value": 116,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::_run_scene": 124,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::normalize_steps": 112,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::tools": 118,
+  "addons/anvil_mcp/mcp/tools/value_coercion.gd::convert_value": 116,
   "addons/forge_anvil_common/completion/project_index.gd::build": 89,
   "addons/forge_anvil_common/core/native_install.gd::check": 90,
   "addons/forge_anvil_common/core/native_install.gd::plan": 104,
@@ -119,11 +119,11 @@
   "addons/godot_agent/session/session_coordinator.gd -> ui/agent_theme.gd": 1
  },
  "nesting": {
-  "addons/anvil/mcp/tools/project_tools.gd::parse_event": 6,
-  "addons/anvil/mcp/tools/run_tools.gd::_expand_text_steps": 6,
-  "addons/anvil/mcp/tools/run_tools.gd::normalize_steps": 6,
-  "addons/anvil/mcp/tools/tilemap_tools.gd::_cells": 6,
-  "addons/anvil/mcp/tools/value_coercion.gd::convert_value": 6,
+  "addons/anvil_mcp/mcp/tools/project_tools.gd::parse_event": 6,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::_expand_text_steps": 6,
+  "addons/anvil_mcp/mcp/tools/run_tools.gd::normalize_steps": 6,
+  "addons/anvil_mcp/mcp/tools/tilemap_tools.gd::_cells": 6,
+  "addons/anvil_mcp/mcp/tools/value_coercion.gd::convert_value": 6,
   "addons/forge_anvil_common/completion/project_index.gd::_parse_scene": 6,
   "addons/forge_anvil_common/core/native_install.gd::referenced_paths": 6,
   "addons/forge_anvil_common/core/test_runner.gd::parse_junit": 6,
@@ -143,9 +143,9 @@
   "addons/godot_agent/ui/image_viewer.gd::_on_canvas_input": 6
  },
  "process-wait": {
-  "addons/anvil/mcp/tools/diagnostic_tools.gd": 1,
-  "addons/anvil/mcp/tools/export_tools.gd": 1,
-  "addons/anvil/mcp/tools/test_tools.gd": 1,
+  "addons/anvil_mcp/mcp/tools/diagnostic_tools.gd": 1,
+  "addons/anvil_mcp/mcp/tools/export_tools.gd": 1,
+  "addons/anvil_mcp/mcp/tools/test_tools.gd": 1,
   "addons/forge_anvil_common/core/csharp_build.gd": 1,
   "addons/forge_anvil_common/core/native_build.gd": 1,
   "addons/forge_anvil_common/core/native_test.gd": 1

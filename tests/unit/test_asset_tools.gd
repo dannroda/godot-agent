@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Tools del Asset Store y de plugins (m7-39): addons_list, plugin_enable (sin tocar el harness),
 ## el informe de asset_install y los permisos.
 
-const AssetTools := preload("res://addons/anvil/mcp/tools/asset_tools.gd")
+const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Todos los scripts del addon compilan (atrapa errores de parseo sin abrir el editor).
 
-const ROOTS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil", "res://addons/forge_anvil_common", "res://addons/godot_agent_dev"]
+const ROOTS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://addons/godot_agent_dev"]
 
 
 func test_all_scripts_compile() -> void:
@@ -41,7 +41,7 @@ func test_no_save_with_preview() -> void:
 				offenders.append("%s:%d" % [path, number])
 	assert_eq(offenders, PackedStringArray(), "guardados con vista previa")
 	assert_eq(allowed_save_all, 1, "plugin._save_all_scenes sigue siendo el único save_all_scenes")
-	var tools := FileAccess.get_file_as_string("res://addons/anvil/mcp/tools/scene_edit_tools.gd")
+	var tools := FileAccess.get_file_as_string("res://addons/anvil_mcp/mcp/tools/scene_edit_tools.gd")
 	assert_true(tools.contains("EditorInterface.save_scene_as(scene_path, false)"), "la tool save_scene guarda sin vista previa")
 
 

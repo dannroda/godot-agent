@@ -10,8 +10,8 @@ const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.
 const Recipes := preload("../core/recipes.gd")
 const ProjectModes := preload("../core/project_modes.gd")
 
-## Las carpetas del harness (Forge, Anvil y la librería común): cualquiera de los dos plugins las saltea.
-const HARNESS_DIRS: PackedStringArray = ["res://addons/godot_agent/", "res://addons/anvil/", "res://addons/forge_anvil_common/"]
+## Las carpetas del harness (ForgeAgent, AnvilMcp y la librería común): cualquiera de los dos plugins las saltea.
+const HARNESS_DIRS: PackedStringArray = ["res://addons/godot_agent/", "res://addons/anvil_mcp/", "res://addons/forge_anvil_common/"]
 ## Spec, progreso e informes del One-shot (D41). Su .gdignore ya los deja afuera; esto es por las dudas.
 const ONESHOT_FILES_DIR := "res://.godot_agent/"
 

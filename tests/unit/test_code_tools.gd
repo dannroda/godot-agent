@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## m11-83: GdscriptOutline arma las declaraciones de un GDScript con sus líneas, y read_function lee
 ## una función por nombre o por una línea, del disco o del texto sin guardar del Script Editor.
 
-const GdscriptOutline := preload("res://addons/anvil/mcp/gdscript_outline.gd")
-const CodeTools := preload("res://addons/anvil/mcp/tools/code_tools.gd")
+const GdscriptOutline := preload("res://addons/anvil_mcp/mcp/gdscript_outline.gd")
+const CodeTools := preload("res://addons/anvil_mcp/mcp/tools/code_tools.gd")
 
 const SAMPLE := """extends Node
 class_name Sample

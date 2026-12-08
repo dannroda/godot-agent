@@ -9,7 +9,7 @@ extends RefCounted
 ## capturas en `<prefijo>_*.png`.
 
 const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
-const AssetTools := preload("res://addons/anvil/mcp/tools/asset_tools.gd")
+const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
 
 const ASSET_ID := "kobewi/simple-todo"
 const QUERY := "simple todo"

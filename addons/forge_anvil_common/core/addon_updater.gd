@@ -1,8 +1,8 @@
 @tool
 extends Node
 ## Actualizaciones del addon (m7-38): busca el último release en GitHub, baja su zip, lo extrae en
-## user:// y reemplaza addons/godot_agent y addons/forge_anvil_common, y addons/anvil si está (con el
-## zip de Anvil del mismo release, D63). Después el editor se reinicia (lo hace el plugin). La
+## user:// y reemplaza addons/godot_agent y addons/forge_anvil_common, y addons/anvil_mcp si está (con el
+## zip de AnvilMcp del mismo release, D63). Después el editor se reinicia (lo hace el plugin). La
 ## config del proyecto (project_config.tres) no viene en el zip y queda; si system_prompt.md o
 ## quota_patterns.txt cambian, la copia anterior se guarda aparte. En una copia de desarrollo (el
 ## addon es un symlink o está el plugin de dev) no se ofrece: ahí se actualiza con git.
@@ -12,11 +12,11 @@ const AddonVersion := preload("addon_version.gd")
 const REPO := "dannroda/godot-agent"
 const API_RELEASES := "https://api.github.com/repos/%s/releases"
 const ADDON_DIR := "res://addons/godot_agent"
-## Los zips de cada release (m13-33): el del agente trae su carpeta y la librería común; el de Anvil, la suya.
+## Los zips de cada release (m13-33): el del agente trae su carpeta y la librería común; el de AnvilMcp, la suya.
 const AGENT_ZIP_PREFIX := "godot-agent-harness-"
-const ANVIL_ZIP_PREFIX := "anvil-"
+const ANVIL_ZIP_PREFIX := "anvil-mcp-"
 const AGENT_FOLDERS: PackedStringArray = ["godot_agent", "forge_anvil_common"]
-const ANVIL_FOLDER := "anvil"
+const ANVIL_FOLDER := "anvil_mcp"
 const STAGE_DIR := "user://godot_agent/update"
 ## Archivos de config que el usuario puede haber editado: si el release trae otra versión, la vieja
 ## se copia a la carpeta de respaldo antes de pisarla.
@@ -62,7 +62,7 @@ func check(include_prerelease: bool = false) -> Dictionary:
 
 
 ## Baja los zips del release, los extrae y los valida. `{ok, dirs, error}`: `dirs` es carpeta del
-## addon → carpeta extraída (lista para install()). Anvil va solo si está instalado.
+## addon → carpeta extraída (lista para install()). AnvilMcp va solo si está instalado.
 func download(release: Dictionary) -> Dictionary:
 	var stage := ProjectSettings.globalize_path(STAGE_DIR)
 	_remove_tree(stage)
@@ -70,7 +70,7 @@ func download(release: Dictionary) -> Dictionary:
 	var zips := {"agent.zip": [str(release.zip_url), AGENT_FOLDERS]}
 	if DirAccess.dir_exists_absolute("res://addons/" + ANVIL_FOLDER):
 		if str(release.get("anvil_zip_url", "")).is_empty():
-			return {"ok": false, "dirs": {}, "error": "The release has no Anvil zip."}
+			return {"ok": false, "dirs": {}, "error": "The release has no AnvilMcp zip."}
 		zips["anvil.zip"] = [str(release.anvil_zip_url), PackedStringArray([ANVIL_FOLDER])]
 	var dirs: Dictionary = {}
 	for zip_name: String in zips:

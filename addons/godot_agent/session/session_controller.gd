@@ -90,8 +90,8 @@ C# in this project (it has a .csproj):
 - After changing C#, run `godot.validate_scripts`: it compiles with dotnet build and returns the errors by file and line. The game runs the new code only after a build."""
 
 ## m7-56: el proyecto se organiza con Scope Compass (plugin activado y compass/).
-## Sin Anvil (m13-33, D63) el prompt sigue nombrando las tools godot.*: esto va al final y lo aclara.
-const NO_GODOT_TOOLS_NOTE := "\nThe editor tools (the \"godot\" MCP server, the Anvil plugin) are not installed in this editor, so none of the `godot.*` tools named above are available: use your own file tools, and this editor's binary from the shell to run or check the project. If the user needs a scene, resource or editor change those tools would do, tell them that enabling Anvil adds them."
+## Sin AnvilMcp (m13-33, D63) el prompt sigue nombrando las tools godot.*: esto va al final y lo aclara.
+const NO_GODOT_TOOLS_NOTE := "\nThe editor tools (the \"godot\" MCP server, the AnvilMcp plugin) are not installed in this editor, so none of the `godot.*` tools named above are available: use your own file tools, and this editor's binary from the shell to run or check the project. If the user needs a scene, resource or editor change those tools would do, tell them that enabling AnvilMcp adds them."
 const SCOPE_COMPASS_RULES := """
 Scope Compass in this project (its board is in compass/):
 - The board is how this project is organized: its milestones, tasks (with steps, decisions and notes) and documents (specs, design) live there. Before using it, read `compass/AGENTS.md`: the rules of the board.

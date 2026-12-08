@@ -7066,23 +7066,23 @@ msgstr "%d %% libre"
 msgid "The Antigravity CLI (agy) and a Google account"
 msgstr "El CLI de Antigravity (agy) y una cuenta de Google"
 
-msgid "The editor tools (Anvil) are not installed, so the game cannot be captured."
-msgstr "Las herramientas del editor (Anvil) no están instaladas, así que no se puede capturar el juego."
+msgid "The editor tools (AnvilMcp) are not installed, so the game cannot be captured."
+msgstr "Las herramientas del editor (AnvilMcp) no están instaladas, así que no se puede capturar el juego."
 
-msgid "the editor tools (Anvil) are not installed"
-msgstr "las herramientas del editor (Anvil) no están instaladas"
+msgid "the editor tools (AnvilMcp) are not installed"
+msgstr "las herramientas del editor (AnvilMcp) no están instaladas"
 
-msgid "Anvil: an agent asks to use an editor tool"
-msgstr "Anvil: un agente pide usar una herramienta del editor"
+msgid "AnvilMcp: an agent asks to use an editor tool"
+msgstr "AnvilMcp: un agente pide usar una herramienta del editor"
 
 msgid "Allow this kind of tool until the editor restarts"
 msgstr "Permitir este tipo de herramienta hasta que se reinicie el editor"
 
-msgid "Anvil: copy the MCP config"
-msgstr "Anvil: copiar la config MCP"
+msgid "AnvilMcp: copy the MCP config"
+msgstr "AnvilMcp: copiar la config MCP"
 
-msgid "The Anvil MCP server isn't listening: look at the Output for why."
-msgstr "El server MCP de Anvil no está escuchando: mirá en Salida por qué."
+msgid "The AnvilMcp MCP server isn't listening: look at the Output for why."
+msgstr "El server MCP de AnvilMcp no está escuchando: mirá en Salida por qué."
 
 msgid "Copied: paste it into your agent's MCP configuration (for example .mcp.json). Calls that change the project ask here first."
 msgstr "Copiada: pegala en la config MCP de tu agente (por ejemplo, .mcp.json). Las llamadas que cambian el proyecto preguntan acá antes."

@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## Versión de los addons: una sola fuente, `version` en version.cfg de la librería común (la actualiza
-## el workflow de release junto con los plugin.cfg de Forge y Anvil, que van con la misma). La usan el
+## el workflow de release junto con los plugin.cfg de ForgeAgent y AnvilMcp, que van con la misma). La usan el
 ## clientInfo de ACP y el serverInfo del MCP.
 
 const PLUGIN_CFG := "res://addons/forge_anvil_common/version.cfg"

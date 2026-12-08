@@ -8,8 +8,8 @@ const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.
 const PRESETS_PATH := "res://export_presets.cfg"
 const FILTER := "addons/godot_agent/*"
 const ADDON_DIR := "addons/godot_agent"
-## Anvil y la librería común, si están instaladas: tampoco van en un juego exportado.
-const EXTRA_ADDON_FILTERS: PackedStringArray = ["addons/anvil/*", "addons/forge_anvil_common/*"]
+## AnvilMcp y la librería común, si están instaladas: tampoco van en un juego exportado.
+const EXTRA_ADDON_FILTERS: PackedStringArray = ["addons/anvil_mcp/*", "addons/forge_anvil_common/*"]
 ## Archivos de prueba de una carpeta: si el filtro deja afuera todos, deja afuera cualquiera. Uno
 ## con un nombre y una extensión que no existen hace que `*.gd, *.cfg` no cuente como excluida.
 const _PROBE_FILES: PackedStringArray = ["plugin.cfg", "core/agent_log.gd", "__probe__/x/y.probe"]

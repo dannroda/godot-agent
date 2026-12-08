@@ -1,11 +1,11 @@
 extends "test_case.gd"
 ## ToolRegistry y McpTool (spec §5–6): validación, política, truncado, imágenes y errores.
 
-const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const AssetTools := preload("res://addons/anvil/mcp/tools/asset_tools.gd")
+const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
 const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
 const McpStdioShim := preload("res://addons/forge_anvil_common/mcp/mcp_stdio_shim.gd")
 
@@ -169,7 +169,7 @@ func test_default_describe() -> void:
 
 ## Revisión de seguridad (M11): copy_file desde fuera del proyecto pide como un comando de shell.
 func test_copy_from_outside_asks_as_shell() -> void:
-	const FileTools := preload("res://addons/anvil/mcp/tools/file_tools.gd")
+	const FileTools := preload("res://addons/anvil_mcp/mcp/tools/file_tools.gd")
 	var file_tools := FileTools.new()  # el handler es suyo: que viva toda la prueba
 	var copy: McpTool = null
 	for tool: McpTool in file_tools.tools():
