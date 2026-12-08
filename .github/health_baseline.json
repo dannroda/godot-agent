@@ -53,7 +53,7 @@
   "addons/godot_agent/ui/settings/hooks_editor.gd | addons/godot_agent/ui/settings/turn_checks_editor.gd": 5
  },
  "file-size": {
-  "addons/godot_agent/agent_plugin.gd": 3199,
+  "addons/godot_agent/agent_plugin.gd": 3040,
   "addons/godot_agent/mcp/tools/run_tools.gd": 1557,
   "addons/godot_agent/oneshot/oneshot_run.gd": 2243,
   "addons/godot_agent/session/session_controller.gd": 2828,
@@ -64,10 +64,9 @@
   "addons/godot_agent/ui/settings/settings_dialog.gd": 1513
  },
  "func-size": {
-  "addons/godot_agent/agent_plugin.gd::_enter_tree": 251,
-  "addons/godot_agent/agent_plugin.gd::_exit_tree": 138,
+  "addons/godot_agent/agent_plugin.gd::_enter_tree": 248,
+  "addons/godot_agent/agent_plugin.gd::_exit_tree": 109,
   "addons/godot_agent/agent_plugin.gd::_on_dock_action": 120,
-  "addons/godot_agent/agent_plugin.gd::_start_mcp_server": 168,
   "addons/godot_agent/completion/project_index.gd::build": 89,
   "addons/godot_agent/core/native_install.gd::check": 90,
   "addons/godot_agent/core/native_install.gd::plan": 104,

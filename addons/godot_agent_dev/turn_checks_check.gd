@@ -56,7 +56,7 @@ func run(tree: SceneTree, dock: Control) -> PackedStringArray:
 	var saved := {"checks": config.get(&"turn_checks"), "servers": config.get(&"mcp_servers"),
 		"explained": settings.call(&"get_value", HarnessSettings.KEY_MCP_APPROVAL_EXPLAINED, false),
 		"provider": provider, "is_approved": _controller.get(&"is_command_approved"), "approve": _controller.get(&"approve_command")}
-	var loader: Object = plugin.get(&"_project_tools")
+	var loader: Object = Engine.get_meta(&"anvil").get(&"project_tools")
 	var saved_tools := {"dir": loader.get(&"dir"), "is_approved": loader.get(&"is_approved")}
 	await _run(plugin, config)
 	_controller.call(&"stop")
@@ -200,8 +200,8 @@ func _run(plugin: Object, config: Object) -> void:
 
 func _project_tool(plugin: Object, config: Object, store: Object) -> void:
 	config.set(&"turn_checks", [])  # sin checks: el turno de la tool no dispara otro arreglo
-	var loader: Object = plugin.get(&"_project_tools")
-	var registry: Object = plugin.get(&"_registry")
+	var loader: Object = Engine.get_meta(&"anvil").get(&"project_tools")
+	var registry: Object = Engine.get_meta(&"anvil").get(&"registry")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TOOLS_DIR))
 	loader.set(&"dir", TOOLS_DIR)
 	loader.set(&"is_approved", store.is_command_approved)

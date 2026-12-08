@@ -153,7 +153,7 @@ func test_manual_run_without_probe_continues() -> void:
 	tools._on_session_continued()
 	assert_eq(tools.run_state, RunTools.GameRunState.STARTED, "continuado sin probe: corre otra vez")
 	assert_eq(tools.run_state_name(), RunTools.MANUAL_STARTED_NAME, "y sigue siendo un run manual")
-	var logged := tools.agent_log.entries().filter(func(entry: Variant) -> bool: return str(entry).contains("unexpected transition"))
+	var logged: Array = tools.agent_log.entries().filter(func(entry: Variant) -> bool: return str(entry).contains("unexpected transition"))
 	assert_true(logged.is_empty(), "BREAKED → STARTED es una transición esperada · %s" % [logged])
 	tools._set_run_state(RunTools.GameRunState.LAUNCHING)
 	tools._on_session_started()

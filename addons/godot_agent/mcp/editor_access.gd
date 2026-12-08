@@ -11,6 +11,11 @@ static func editor() -> Object:
 	return Engine.get_singleton(&"EditorInterface") if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface") else null
 
 
+## La carpeta del proyecto, absoluta y sin la barra final (la misma clave que usa la app aparte).
+static func project_path() -> String:
+	return ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
+
+
 ## Captura del viewport 2D o 3D del editor, achicada a MAX_IMAGE_SIDE, o null.
 static func capture_viewport(three_d: bool) -> Image:
 	var ei := editor()

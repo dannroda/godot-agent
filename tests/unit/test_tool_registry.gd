@@ -30,6 +30,18 @@ func test_list() -> void:
 	assert_eq(tools[0].inputSchema.required, ["text"], "required en el schema")
 
 
+## m13-33: un cliente que se desengancha saca sus tools; las demás quedan como estaban.
+func test_unregister_provider() -> void:
+	var registry := _registry()
+	var session_tools := SessionTools.new()
+	registry.register_provider(session_tools, true)
+	assert_true(registry.has_tool("session_send"), "registradas")
+	registry.unregister_provider(session_tools)
+	assert_false(registry.has_tool("session_send") or registry.has_tool("sessions"), "fuera del registro")
+	assert_eq(registry.list().map(func(tool: Dictionary) -> String: return tool.name), ["echo", "broken", "picture"], "las otras, en su orden")
+	registry.unregister_provider(session_tools)  # dos veces no rompe
+
+
 func test_validation() -> void:
 	var registry := _registry()
 	var missing: Dictionary = await registry.call_tool("echo", {})
@@ -79,7 +91,7 @@ func test_limits() -> void:
 func test_log() -> void:
 	var registry := _registry()
 	await registry.call_tool("echo", {"text": "hola"})
-	var entries := registry.agent_log.entries()
+	var entries: Array[Dictionary] = registry.agent_log.entries()
 	assert_eq(entries.size(), 1, "una entrada")
 	assert_eq(entries[0].channel, AgentLog.CH_MCP, "canal mcp")
 	assert_true(str(entries[0].message).contains("godot.echo") and str(entries[0].message).contains("ms"), "nombre y duración")

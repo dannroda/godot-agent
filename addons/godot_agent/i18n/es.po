@@ -7065,3 +7065,9 @@ msgstr "%d %% libre"
 
 msgid "The Antigravity CLI (agy) and a Google account"
 msgstr "El CLI de Antigravity (agy) y una cuenta de Google"
+
+msgid "The editor tools (Anvil) are not installed, so the game cannot be captured."
+msgstr "Las herramientas del editor (Anvil) no están instaladas, así que no se puede capturar el juego."
+
+msgid "the editor tools (Anvil) are not installed"
+msgstr "las herramientas del editor (Anvil) no están instaladas"

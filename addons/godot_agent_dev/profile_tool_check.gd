@@ -37,7 +37,7 @@ func run_profile_tool(tree: SceneTree) -> PackedStringArray:
 			model = node.get(&"_model")
 		elif script and script.resource_path == MAIN_PLUGIN:
 			plugin_config = node.get(&"_project_config")
-			_profile_tools = node.get(&"_profile_tools")
+			_profile_tools = Engine.get_meta(&"anvil").get(&"profile_tools")
 	if _server == null or model == null or _profile_tools == null:
 		failures.append("no se encontró el server, el modelo o ProfileTools")
 		return failures

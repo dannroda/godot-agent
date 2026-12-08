@@ -82,7 +82,7 @@ func _run() -> void:
 
 
 func _propose(plugin: Node, tabs: Object, first_model: Object) -> void:
-	var registry: Object = plugin.get(&"_registry")
+	var registry: Object = Engine.get_meta(&"anvil").get(&"registry")
 	var results: Array = []
 	(func() -> void: results.append(await registry.call(&"call_tool", "propose_variants", {"goal": GOAL, "variants": VARIANTS}, "s1"))).call()
 	await _until(func() -> bool: return plugin.get(&"_variants_dialog") != null and (plugin.get(&"_variants_dialog") as Window).visible, WAIT_S)

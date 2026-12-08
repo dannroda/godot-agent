@@ -145,7 +145,7 @@ var cleanup: Callable
 var regressions_running: bool = false
 
 ## Dónde avisar de una transición del juego que no está en GAME_RUN_STATE_TRANSITIONS (la pone el plugin).
-var agent_log: AgentLog
+var agent_log: Object
 
 ## El juego visto por el debugger desde el último run_scene (m13-11). Lo cambia solo
 ## _set_run_state(); los avisos del debugger pueden llegar también de un run manual.

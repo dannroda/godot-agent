@@ -46,7 +46,7 @@ func run_run(tree: SceneTree) -> PackedStringArray:
 			model = node.get(&"_model")
 		elif script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
 			plugin_config = node.get(&"_project_config")
-			_run_tools = node.get(&"_run_tools")
+			_run_tools = Engine.get_meta(&"anvil").get(&"run_tools")
 	if _server == null or model == null:
 		failures.append("no se encontró el server o el modelo")
 		return failures

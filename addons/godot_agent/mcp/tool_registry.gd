@@ -33,7 +33,8 @@ const RUN_TOOL := "run"
 ## Categoría de las tools propias del proyecto (m11-46) en el catálogo.
 const PROJECT_CATEGORY := "agent_tools"
 
-var agent_log: AgentLog
+## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio Anvil.
+var agent_log: Object
 ## Callable(group: String, title: String, description: String) -> bool (se espera con await).
 ## Sin authorizer se permite todo (tests).
 var authorizer: Callable
@@ -103,6 +104,20 @@ func register_provider(provider: Object, extended: bool = false) -> void:
 		_categories[tool.name] = category
 		if extended:
 			_extended[tool.name] = true
+
+
+## Saca las tools de un proveedor (el de un cliente que se desengancha).
+func unregister_provider(provider: Object) -> void:
+	if not provider in _providers:
+		return
+	_providers.erase(provider)
+	for tool: McpTool in provider.call(&"tools"):
+		_tools.erase(tool.name)
+		var index := _order.find(tool.name)
+		if index >= 0:
+			_order.remove_at(index)
+		_categories.erase(tool.name)
+		_extended.erase(tool.name)
 
 
 ## «read_tools.gd» → «read», «scene_edit_tools.gd» → «scene_edit»; sin script, «».

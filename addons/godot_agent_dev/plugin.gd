@@ -1038,7 +1038,7 @@ func _run_crash_test(when: String) -> void:
 		_finish(1, "no se encontró el plugin godot_agent")
 		return
 	if when in ["during", "during_script"]:
-		var run_tools: Object = main_plugin.get(&"_run_tools")
+		var run_tools: Object = Engine.get_meta(&"anvil").get(&"run_tools")
 		run_tools.call(&"_run_scene", {"scene": RUN_FIXTURE, "seconds": 60})
 		var deadline := Time.get_ticks_msec() + 20000
 		while Time.get_ticks_msec() < deadline and not (EditorInterface.is_playing_scene() and not PlaytestAutoload.is_registered()):
@@ -1367,7 +1367,7 @@ func _check_crash_card(dock: Control, model: Object, shot_path: String) -> void:
 	if not full_in_log:
 		failures.append("el Agent Log no tiene la línea completa")
 	# El agente falso vuelca session/new con el token del server MCP en los headers: redactado.
-	var mcp_server: Object = main_plugin.get(&"_mcp_server")
+	var mcp_server: Object = Engine.get_meta(&"anvil").get(&"server")
 	var token := str(mcp_server.get(&"token")) if mcp_server else ""
 	var tail: PackedStringArray = (dock.get(&"_controller") as Object).get(&"_stderr_tail")
 	if not token.is_empty() and (details.contains(token) or details.contains(token.left(8))):

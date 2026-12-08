@@ -57,7 +57,7 @@ func run(tree: SceneTree, dock: Control) -> PackedStringArray:
 	var config: Object = plugin.get(&"_project_config")
 	var controller: Object = dock.get(&"_controller")
 	var saved := {"hooks": config.get(&"hooks"), "approved": runner.get(&"is_approved"), "approve": controller.get(&"approve_command"), "debounce": runner.get(&"debounce_s")}
-	var loader: Object = plugin.get(&"_project_tools")
+	var loader: Object = Engine.get_meta(&"anvil").get(&"project_tools")
 	var saved_tools := {"dir": loader.get(&"dir"), "approved": loader.get(&"is_approved")} if loader else {}
 	await _run(runner, config, controller)
 	if loader:
@@ -180,7 +180,7 @@ func _run(runner: Node, config: Object, controller: Object) -> void:
 	await _idle(runner)
 
 	# 6. Una tool del proyecto desde un hook: sin aprobar su código no existe; aprobada, corre.
-	var loader: Object = plugin_node.get(&"_project_tools")
+	var loader: Object = Engine.get_meta(&"anvil").get(&"project_tools")
 	_expect(loader != null, "el plugin tiene el loader de tools del proyecto")
 	if loader:
 		var tools_dir := ProjectSettings.globalize_path(TOOLS_DIR)

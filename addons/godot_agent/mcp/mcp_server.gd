@@ -44,7 +44,8 @@ class McpConnection:
 var registry: Object
 ## (caller, tool_name, args) -> Dictionary: `godot_agent/describe` para quien puede pedirlo; {} si no.
 var describer: Callable
-var agent_log: AgentLog
+## Con `add(channel, message, raw)`: el AgentLog del cliente o el propio Anvil.
+var agent_log: Object
 ## Token Bearer: se genera en cada start().
 var token: String = ""
 ## Un tools/call que sigue corriendo después de esto pasa a SSE (si el cliente lo acepta).

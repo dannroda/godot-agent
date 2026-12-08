@@ -76,7 +76,7 @@ func _replay(tree: SceneTree, results: Array[Dictionary], items: Array) -> void:
 	for node: Node in tree.root.find_children("*", "Node", true, false):
 		var script := node.get_script() as Script
 		if script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
-			run_tools = node.get(&"_run_tools")
+			run_tools = Engine.get_meta(&"anvil").get(&"run_tools")
 	var saved := Regressions.new().list()
 	var passed_runs := results.filter(func(result: Dictionary) -> bool: return result.got == "pass").size()
 	print("[playtest-suite] regresiones guardadas: %d de %d que pasaron" % [saved.size(), passed_runs])

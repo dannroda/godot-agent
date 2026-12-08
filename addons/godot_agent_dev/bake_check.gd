@@ -31,7 +31,7 @@ func run(tree: SceneTree) -> PackedStringArray:
 			_plugin = node
 	if _plugin == null:
 		return PackedStringArray(["no se encontró el plugin"])
-	_registry = _plugin.get(&"_registry")
+	_registry = Engine.get_meta(&"anvil").get(&"registry")
 	var model: SessionModel = _plugin.get(&"_model")
 	var saved_mode := model.harness_mode
 	model.set_harness_mode(SessionModel.HarnessMode.AUTO)  # edit_scene y project allow: sin tarjetas
