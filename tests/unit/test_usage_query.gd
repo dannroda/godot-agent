@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## UsageQuery (m13-05): el comando de cuota corre como un turno oculto y devuelve su texto.
 
 const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const UsageQuery := preload("res://addons/godot_agent/session/usage_query.gd")
 
 var _sent: Array[Dictionary] = []

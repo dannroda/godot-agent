@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## instantiate_scene ubica la instancia antes de agregarla (m11-86): un solo paso de undo.
 
-const SceneEditTools := preload("res://addons/godot_agent/mcp/tools/scene_edit_tools.gd")
+const SceneEditTools := preload("res://addons/anvil/mcp/tools/scene_edit_tools.gd")
 
 
 func test_place_3d() -> void:

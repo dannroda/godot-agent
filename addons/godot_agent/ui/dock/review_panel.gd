@@ -24,9 +24,9 @@ const GithubReviews := preload("../../core/github_reviews.gd")
 const EditorContext := preload("../editor_context.gd")
 const EditorWindows := preload("../editor_windows.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
-const PlaytestMemory := preload("../../review/playtest_memory.gd")
-const PlaytestRegressions := preload("../../review/playtest_regressions.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const FindingLocator := preload("finding_locator.gd")
 
 const LIST_MAX_HEIGHT := 180

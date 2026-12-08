@@ -9,9 +9,9 @@ extends RefCounted
 signal url_found(url: String)
 signal finished(ok: bool, message: String)
 
-const AgentProcess := preload("../transport/agent_process.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const AgentProfile := preload("../core/agent_profile.gd")
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 ## Líneas de salida que se guardan para explicar un error.
 const TAIL_LINES := 6

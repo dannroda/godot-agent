@@ -5,7 +5,7 @@ const ProjectWriteGuard := preload("res://addons/godot_agent/session/project_wri
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const OPTIONS := [
 	{"optionId": "allow", "name": "Allow", "kind": "allow_once"},
 	{"optionId": "reject", "name": "Reject", "kind": "reject_once"},

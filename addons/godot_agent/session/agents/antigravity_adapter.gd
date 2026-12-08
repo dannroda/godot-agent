@@ -4,7 +4,7 @@ extends "agent_adapter.gd"
 ## grupo de modelos, sin gastar tokens (m11-13).
 
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 ## Su skill de run_workflow: el harness de antigravity-acp (1.4.3) la escribe en <cwd>/skills/ en cada
 ## session/new. No se puede evitar desde afuera: el adapter no pasa materialized_skills_dir y no hay
 ## opción ni variable para eso, y el cwd de la sesión tiene que ser el proyecto (m18-03).

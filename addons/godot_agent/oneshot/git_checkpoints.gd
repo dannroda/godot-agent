@@ -8,7 +8,7 @@ extends RefCounted
 ## un Thread para no trabar el editor. Todo se limita a la carpeta del proyecto (pathspec `.`) y
 ## excluye `.godot/`, aunque el repo no lo ignore (D24).
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const BRANCH_PREFIX := "agent/"
 ## Mensajes de commit (en inglés, como todo lo que queda en el repo).

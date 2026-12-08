@@ -9,7 +9,7 @@ signal command_requested(text: String)
 const SessionModel := preload("../../session/session_model.gd")
 const SessionController := preload("../../session/session_controller.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const QrView := preload("qr_view.gd")
 
 const TOOLTIP := "Remote Control: continue this session from claude.ai/code or the Claude app on your phone."  # i18n

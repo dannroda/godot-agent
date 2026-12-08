@@ -6,7 +6,7 @@ extends RefCounted
 const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const Handoff := preload("res://addons/godot_agent/session/handoff.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")

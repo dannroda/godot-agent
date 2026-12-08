@@ -3,10 +3,10 @@ extends "test_case.gd"
 ## atrás un archivo o todo, sin tocar la rama, el index ni HEAD del usuario.
 
 const TurnSnapshots := preload("res://addons/godot_agent/session/turn_snapshots.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const TurnChanges := preload("res://addons/godot_agent/ui/turn_changes.gd")
 const SessionCoordinator := preload("res://addons/godot_agent/session/session_coordinator.gd")
 

@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Asset Store (m7-39): ruta de búsqueda, respuestas del store, releases compatibles, plan de
 ## instalación del zip, instalación y plugins del proyecto.
 
-const AssetStore := preload("res://addons/godot_agent/core/asset_store.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 const GODOT_472 := {"major": 4, "minor": 7, "patch": 2}
 

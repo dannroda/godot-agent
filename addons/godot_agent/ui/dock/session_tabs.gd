@@ -24,7 +24,7 @@ const BUSY_COLOR := Color("#4fc1a6")
 const UNREAD_COLOR := Color("#6ea8fe")
 
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const EditorWindows := preload("../editor_windows.gd")
 const SessionModel := preload("../../session/session_model.gd")
 const DesktopNotifier := preload("../../editor/desktop_notifier.gd")

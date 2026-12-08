@@ -7,8 +7,8 @@ extends RefCounted
 ## Deja project_config.tres como estaba.
 
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ShellRules := preload("res://addons/godot_agent/session/shell_rules.gd")
 const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")

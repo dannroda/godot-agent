@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Completado (M8b): lexer GDScript y modelo n-gram (entrenamiento, actualización por archivo y
 ## generación).
 
-const GdLexer := preload("res://addons/godot_agent/completion/local/gd_lexer.gd")
-const NGramModel := preload("res://addons/godot_agent/completion/local/ngram_model.gd")
+const GdLexer := preload("res://addons/forge_anvil_common/completion/local/gd_lexer.gd")
+const NGramModel := preload("res://addons/forge_anvil_common/completion/local/ngram_model.gd")
 const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
 const LocalProvider := preload("res://addons/godot_agent/completion/local/local_provider.gd")
 const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")

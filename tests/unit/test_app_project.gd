@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m20-13: la app aparte con un proyecto propio. Lo del usuario se lee de la carpeta elegida
 ## (ProjectDirs.root), su user:// se calcula como Godot, y AppLauncher arma la copia del addon.
 
-const ProjectDirs := preload("res://addons/godot_agent/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")
 const AppLauncher := preload("res://addons/godot_agent/standalone/app_launcher.gd")
 

@@ -10,10 +10,10 @@ extends RefCounted
 ## borra las copias y sus ramas.
 
 const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
-const SupervisorClient := preload("res://addons/godot_agent/supervisor/supervisor_client.gd")
+const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PlaytestRegressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const TARGET_PLUGIN := "godot_agent"
 const FIXTURES := "res://tests/fixtures/regressions/pass"

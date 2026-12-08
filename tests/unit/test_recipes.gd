@@ -2,11 +2,11 @@ extends "test_case.gd"
 ## Recetas (m11-30): la carpeta, la lectura y validación, la expansión del prompt, el formulario y la
 ## corrida en el controller (checks de la receta, reintentos, aprobación por máquina, aviso final).
 
-const ProjectDirs := preload("res://addons/godot_agent/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const Recipes := preload("res://addons/godot_agent/core/recipes.gd")
-const TurnChecks := preload("res://addons/godot_agent/core/turn_checks.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")

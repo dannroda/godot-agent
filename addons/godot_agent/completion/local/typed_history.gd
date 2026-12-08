@@ -4,7 +4,7 @@ extends RefCounted
 ## editor. Es la fuente con más peso por recencia, al estilo de fish: la última línea que empieza
 ## igual gana. Solo vive en memoria.
 
-const LineIndex := preload("line_index.gd")
+const LineIndex := preload("res://addons/forge_anvil_common/completion/local/line_index.gd")
 
 const CAPACITY := 400
 ## Puntaje de la coincidencia más reciente y de las siguientes.

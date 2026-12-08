@@ -4,8 +4,8 @@ extends "res://tests/unit/test_case.gd"
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionExport := preload("res://addons/godot_agent/session/session_export.gd")
 const SessionExportDialog := preload("res://addons/godot_agent/ui/dock/session_export_dialog.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const PROJECT := "/home/ana/games/pong"
 const HOME := "/home/ana"

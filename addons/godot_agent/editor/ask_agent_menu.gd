@@ -5,7 +5,7 @@ extends EditorContextMenuPlugin
 ## nodos como @mención, la selección de código como bloque con su ruta y sus líneas) sin mandarlo.
 ## Una instancia por slot: el editor la registra en uno solo.
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 
 ## Selecciones más largas se cortan: el agente puede leer el archivo entero con la @mención.

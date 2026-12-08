@@ -5,7 +5,7 @@ extends AcceptDialog
 ## Idea del Flipbook de ui/widgets.gd de Autopilot (ramenvr/autopilot, Apache 2.0).
 
 const AgentTheme := preload("agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const EditorWindows := preload("editor_windows.gd")
 
 const DEFAULT_FPS := 4.0

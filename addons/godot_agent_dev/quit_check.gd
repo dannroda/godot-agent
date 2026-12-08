@@ -7,8 +7,8 @@ extends RefCounted
 ## editor como lo cierra el usuario; el script de shell mira después que no quede ninguno.
 
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentProcess := preload("res://addons/godot_agent/transport/agent_process.gd")
-const ProcessTree := preload("res://addons/godot_agent/transport/process_tree.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const ProcessTree := preload("res://addons/forge_anvil_common/transport/process_tree.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const SCENARIO := "res://tests/scripts/quit.json"
 const PIDS := "res://tests/tmp/quit_pids.txt"

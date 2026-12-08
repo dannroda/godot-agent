@@ -13,7 +13,7 @@ extends RefCounted
 ## vez el run le pide otro enfoque al agente; si la misma huella vuelve a llegar, pausa.
 ## El hallazgo trae `text` en inglés (va en el prompt del agente) y `label` traducido (la UI).
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 ## Tool calls recientes que se miran para las repeticiones.
 const WINDOW := 40

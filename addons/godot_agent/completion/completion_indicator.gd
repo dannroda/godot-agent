@@ -5,7 +5,7 @@ extends Button
 
 signal toggle_requested
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 enum IndicatorState { ACTIVE, THINKING, ERROR, OFF }
 

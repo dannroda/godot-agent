@@ -6,12 +6,12 @@ extends VBoxContainer
 ## agente llega a ellas por godot.methods / godot.run. Un filtro busca por nombre, descripción y grupo.
 
 const FolderRow := preload("folder_row.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const PermissionPolicy := preload("../../session/permission_policy.gd")
 const SessionModel := preload("../../session/session_model.gd")
-const ToolSummaries := preload("../../mcp/tool_summaries.gd")
-const MachineApproval := preload("../../core/machine_approval.gd")
+const ToolSummaries := preload("res://addons/forge_anvil_common/mcp/tool_summaries.gd")
+const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
 
 ## Nombre del proveedor (ToolRegistry.category_of) → título del grupo, en el orden en que se muestran.
 const CATEGORY_LABELS: Dictionary = {

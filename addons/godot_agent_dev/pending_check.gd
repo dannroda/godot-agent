@@ -6,8 +6,8 @@ extends RefCounted
 ## restart_editor bajo el supervisor (m19-05 #7), como la tool: se aprieta con restart_override,
 ## sin reiniciar el editor de la prueba. Una instalación que falló (last_install.json) se avisa.
 
-const NativeInstall := preload("res://addons/godot_agent/core/native_install.gd")
-const SupervisorState := preload("res://addons/godot_agent/supervisor/supervisor_state.gd")
+const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
+const SupervisorState := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
 const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
 const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"

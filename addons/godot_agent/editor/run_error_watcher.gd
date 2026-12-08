@@ -13,9 +13,9 @@ signal error_found(info: Dictionary)
 ## `{by: "user"|"agent", count, lines}`.
 signal game_ended(info: Dictionary)
 
-const ErrorCollector := preload("error_collector.gd")
-const I18n := preload("../core/i18n.gd")
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 ## Líneas de error que van al aviso y al prompt; el Agent Log tiene todas.
 const MAX_LINES := 12
 const ERROR_KINDS: PackedStringArray = ["error", "script", "shader"]

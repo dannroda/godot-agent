@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Updater del addon (m7-38): versiones, elección del release, extracción del zip e instalación.
 
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 
 func test_compare_versions() -> void:

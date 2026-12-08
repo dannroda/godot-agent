@@ -5,22 +5,16 @@ extends Node
 ## el plugin no recompile todo esto (m16-15).
 
 const AgentExportPlugin := preload("export/agent_export_plugin.gd")
-## shortcut: Anvil todavía vive en este addon y el plugin lo arranca; cuando sea su propio plugin
-## (m13-33, fase 3) este preload se va y Forge solo lo encuentra por Engine meta.
-const Anvil := preload("mcp/anvil.gd")
 const PlaytestState := preload("session/playtest_state.gd")
-## shortcut: la carpeta de las tools del proyecto se elige en Extensiones; cuando Anvil sea su propio
-## plugin (m13-33, fase 3) ese ajuste pasa a él.
-const ProjectToolLoader := preload("mcp/project_tool_loader.gd")
 const EditorSurfaces := preload("ui/editor_surfaces.gd")
 const AgentIcon := preload("ui/agent_icon.gd")
-const AgentProcess := preload("transport/agent_process.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const EditorWindows := preload("ui/editor_windows.gd")
 const AgentTheme := preload("ui/agent_theme.gd")
 const AgentDockScene := preload("ui/dock/agent_dock.tscn")
 const AgentMainScreenScene := preload("ui/main_screen/agent_main_screen.tscn")
 const AgentLogPanelScene := preload("ui/log_panel/agent_log_panel.tscn")
-const AgentLog := preload("core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const HarnessSettings := preload("core/harness_settings.gd")
 const AgentProfile := preload("core/agent_profile.gd")
 const SettingsDialog := preload("ui/settings/settings_dialog.gd")
@@ -28,7 +22,7 @@ const ExtensionsWindow := preload("ui/extensions/extensions_window.gd")
 const ClaudeExtensions := preload("extensions/claude_extensions.gd")
 const AgentAdapters := preload("session/agents/agent_adapters.gd")
 const AgentAdapter := preload("session/agents/agent_adapter.gd")
-const I18n := preload("core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SessionHistory := preload("session/session_history.gd")
 const AccountQuotaBook := preload("core/account_quota_book.gd")
 const AccountChoices := preload("session/agents/account_choices.gd")
@@ -43,9 +37,9 @@ const TerminalHandler := preload("acp/terminal_handler.gd")
 const PermissionPolicy := preload("session/permission_policy.gd")
 const ProjectConfig := preload("config/project_config.gd")
 const Recipes := preload("core/recipes.gd")
-const ProjectDirs := preload("core/project_dirs.gd")
-const ExternalMcpServers := preload("mcp/external_mcp_servers.gd")
-const ScopeCompass := preload("mcp/scope_compass.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
 const ChatEntry := preload("session/chat_entry.gd")
 const ToolCall := preload("session/tool_call.gd")
 const DiffDialog := preload("ui/diff_dialog.gd")
@@ -70,17 +64,17 @@ const AskAgentMenu := preload("editor/ask_agent_menu.gd")
 const ModeModels := preload("core/mode_models.gd")
 const AgentAccounts := preload("session/agents/agent_accounts.gd")
 const ProjectModes := preload("core/project_modes.gd")
-const UntrustedText := preload("mcp/untrusted_text.gd")
-const AssetStore := preload("core/asset_store.gd")
-const SupervisorClient := preload("supervisor/supervisor_client.gd")
-const NativeBuild := preload("core/native_build.gd")
-const NativeInstall := preload("core/native_install.gd")
-const PlaytestRegressions := preload("review/playtest_regressions.gd")
-const RegressionsWorkflow := preload("review/regressions_workflow.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
+const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
+const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
+const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
 const RunErrorWatcher := preload("editor/run_error_watcher.gd")
 const HookRunner := preload("editor/hook_runner.gd")
 const ProjectHooks := preload("core/project_hooks.gd")
-const MachineApproval := preload("core/machine_approval.gd")
+const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
 const ReviewAnnotations := preload("review/review_annotations.gd")
 const ReviewStore := preload("review/review_store.gd")
 const HarnessPrompts := preload("session/harness_prompts.gd")
@@ -88,8 +82,8 @@ const AgentDock := preload("ui/dock/agent_dock.gd")
 const OneShotRun := preload("oneshot/oneshot_run.gd")
 const GameCriteria := preload("oneshot/game_criteria.gd")
 const CompletionService := preload("completion/completion_service.gd")
-const AddonUpdater := preload("core/addon_updater.gd")
-const AddonVersion := preload("core/addon_version.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const DiagnosticReport := preload("core/diagnostic_report.gd")
 const UpdateBanner := preload("ui/dock/update_banner.gd")
 const SessionCoordinator := preload("session/session_coordinator.gd")
@@ -124,7 +118,7 @@ const ACTION_OVERWRITE_REGRESSIONS_WORKFLOW := "overwrite_regressions_workflow"
 const ACTION_FIX_RUN_ERROR := "fix_run_error"
 const ACTION_CANCEL_MUTATION := "cancel_mutation"
 const ACTION_OPEN_MUTANT := "open_mutant"
-const MutationTesting := preload("playtest/mutation/mutation_testing.gd")
+const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
 ## «Send to the agent» del aviso de un hook de prompt (m11-24); `data` es el prompt.
 const ACTION_SEND_HOOK_PROMPT := "send_hook_prompt"
 ## Botones de la comparación de variantes (m11-90); payload {id} de la pestaña de la variante.
@@ -191,8 +185,6 @@ var _turn_snapshots: TurnSnapshots
 ## La API de Anvil (mcp/anvil.gd) mientras está enganchado; null sin él. Sin tipo: Forge no hace
 ## preload de Anvil.
 var _anvil: Object = null
-## El Anvil que arrancó este plugin (shortcut hasta la fase 3 de m13-33).
-var _own_anvil: Anvil = null
 ## Las señales de Anvil conectadas: [[señal, Callable]], para soltarlas al desengancharse.
 var _anvil_connections: Array = []
 ## Los proveedores de tools de Forge registrados en Anvil (sesiones y segunda opinión).
@@ -245,8 +237,8 @@ func _enter_tree() -> void:
 
 	_export_plugin = AgentExportPlugin.new()
 	_export_plugin.setup(func() -> void:
-		if _own_anvil:
-			_own_anvil.remove_playtest_autoload())
+		if _anvil:
+			_anvil.remove_playtest_autoload())
 	_export_plugin.on_export_begin = func(path: String) -> void:
 		if _hooks:
 			_hooks.fire({"event": ProjectHooks.EVENT_EXPORT, "path": path, "by": ProjectHooks.BY_USER})
@@ -337,7 +329,6 @@ func _enter_tree() -> void:
 	Engine.set_meta(ANVIL_CLIENT_META, _attach_anvil)
 	if Engine.has_meta(ANVIL_META):
 		_attach_anvil(Engine.get_meta(ANVIL_META))
-	_start_own_anvil()
 
 	_review_annotations = ReviewAnnotations.new()
 	_review_annotations.setup(_controller.review, _model, _settings.accent_color())
@@ -537,10 +528,6 @@ func _exit_tree() -> void:
 	if Engine.get_meta(ANVIL_CLIENT_META, Callable()) == Callable(self, &"_attach_anvil"):
 		Engine.remove_meta(ANVIL_CLIENT_META)
 	_detach_anvil()
-	if _own_anvil:
-		_own_anvil.stop()
-		_own_anvil.queue_free()
-		_own_anvil = null
 	if _remote_activity:
 		_remote_activity.queue_free()
 		_remote_activity = null
@@ -729,7 +716,7 @@ func _game_unavailable(allow_breaked: bool) -> String:
 ## Justo antes de correr el juego: alta del autoload de playtest si el run lo pidió el harness
 ## (run_scene) o si Settings lo activa también para los runs manuales (spec §6).
 func build() -> bool:
-	return _own_anvil.build() if _own_anvil else true
+	return true
 
 
 ## Solo con la API vieja (4.7). En 4.8+ la main screen es un EditorDock (ver EditorSurfaces).
@@ -1103,23 +1090,6 @@ func _asset_store() -> AssetStore:
 	return _store
 
 
-## shortcut: mientras Anvil vive en este addon (m13-33, fase 3), el plugin lo arranca con la
-## configuración del proyecto. Cuando sea su propio plugin, lo arranca él con la suya.
-func _start_own_anvil() -> void:
-	if Engine.has_meta(ANVIL_META):
-		return
-	_own_anvil = Anvil.new(_plugin)
-	_own_anvil.port = _settings.mcp_port()
-	_own_anvil.max_output_chars = _project_config.max_output_chars
-	_own_anvil.max_image_side = _project_config.max_image_side
-	_own_anvil.compact = _project_config.compact_tools
-	_own_anvil.project_tools_dir = _project_config.project_tools_dir
-	_own_anvil.is_approved = _settings.is_command_approved
-	_own_anvil.turn_checks = func() -> Array: return _project_config.turn_checks if _project_config else []
-	add_child(_own_anvil)
-	_own_anvil.start()
-
-
 ## Anvil apareció (o se fue, con null): Forge le pone sus hooks y escucha sus señales. Las sesiones
 ## que ya estaban abiertas no reciben el server hasta que se reabren.
 func _attach_anvil(anvil: Object) -> void:
@@ -1144,6 +1114,10 @@ func _attach_anvil(anvil: Object) -> void:
 		return _restart_and_resume(supervise, reason, _session_of(_anvil.current_caller() if _anvil else ""), RESTART_DELAY_S)
 	anvil.restart_note = func() -> String: return _restart_warning(_session_of(_anvil.current_caller() if _anvil else ""))
 	anvil.playtest_on_manual_runs = func() -> bool: return _project_config != null and _project_config.playtest_on_manual_runs
+	# Con el agente, mandan sus ajustes del proyecto y sus aprobaciones (los mismos de antes de Anvil).
+	anvil.is_approved = _settings.is_command_approved
+	anvil.turn_checks = func() -> Array: return _project_config.turn_checks if _project_config else []
+	_configure_anvil()
 	_log.add_secret(str(anvil.token()))
 	_run_errors = RunErrorWatcher.new()
 	_run_errors.errors = anvil.errors
@@ -1186,6 +1160,11 @@ func _attach_anvil(anvil: Object) -> void:
 		anvil.register_provider(provider, true)
 
 
+func _configure_anvil() -> void:
+	if _anvil and _project_config:
+		_anvil.configure(_project_config.max_output_chars, _project_config.max_image_side, _project_config.compact_tools, _project_config.project_tools_dir)
+
+
 func _connect_anvil(signal_name: StringName, callable: Callable) -> void:
 	_anvil.connect(signal_name, callable)
 	_anvil_connections.append([signal_name, callable])
@@ -1201,9 +1180,7 @@ func _detach_anvil() -> void:
 				_anvil.disconnect(pair[0], pair[1])
 		for provider: Object in _anvil_providers:
 			_anvil.unregister_provider(provider)
-		for hook: StringName in [&"authorizer", &"guard", &"precheck", &"result_note", &"unsaved_buffer", &"restarter", &"restart_note"]:
-			_anvil.set(hook, Callable())
-		_anvil.playtest_on_manual_runs = func() -> bool: return false
+		_anvil.release_client()
 	_anvil_connections.clear()
 	_anvil_providers.clear()
 	_anvil = null
@@ -1313,7 +1290,7 @@ func _prompt_variables() -> Dictionary:
 		"project_name": str(ProjectSettings.get_setting("application/config/name", "")),
 		"project_path": EditorContext.project_path(),
 		"godot_version": Engine.get_version_info().string,
-		"project_tools_dir": ProjectToolLoader.resolve_dir(_project_config.project_tools_dir),
+		"project_tools_dir": ProjectDirs.resolve(_project_config.project_tools_dir, ProjectDirs.PROJECT_TOOLS_DEFAULT),
 	}
 
 
@@ -1348,7 +1325,7 @@ func _set_project_folder(kind: String, path: String) -> String:
 	var property: String = {ExtensionsWindow.FOLDER_RECIPES: "recipes_dir", ExtensionsWindow.FOLDER_MODES: "modes_dir", ExtensionsWindow.FOLDER_PROJECT_TOOLS: "project_tools_dir"}.get(kind, "")
 	if property.is_empty() or _project_config == null:
 		return "Unknown folder: %s" % kind
-	var normalized := ProjectToolLoader.normalize_dir(path) if kind == ExtensionsWindow.FOLDER_PROJECT_TOOLS else ProjectDirs.normalize(path)
+	var normalized := ProjectDirs.normalize(path) if kind == ExtensionsWindow.FOLDER_PROJECT_TOOLS else ProjectDirs.normalize(path)
 	if normalized.is_empty():
 		return I18n.t("«%s» can't be used: pick a visible folder inside the project, outside addons/godot_agent.") % path
 	var before: Variant = _project_config.get(property)
@@ -1576,7 +1553,7 @@ func _get_extensions_window() -> ExtensionsWindow:
 			_extensions_window.hide()
 			(dock as AgentDock).open_recipe(slug))
 	_extensions_window.modes_dir_provider = _modes_dir
-	_extensions_window.project_tools_dir_provider = func() -> String: return ProjectToolLoader.resolve_dir(_project_config.project_tools_dir if _project_config else "")
+	_extensions_window.project_tools_dir_provider = func() -> String: return ProjectDirs.resolve(_project_config.project_tools_dir if _project_config else "", ProjectDirs.PROJECT_TOOLS_DEFAULT)
 	_extensions_window.folder_setter = _set_project_folder
 	_extensions_window.mode_use_requested.connect(func(slug: String) -> void:
 		var dock := _tabs.dock(_active_session_id()) as AgentDock if _tabs else null
@@ -1618,8 +1595,7 @@ func _on_settings_saved() -> void:
 		controller.fs.extra_roots = _project_config.extra_fs_roots
 		if controller.cwd == EditorContext.project_path():  # una copia (m11-09) tiene los suyos
 			controller.snapshots = _turn_snapshots if _project_config.turn_snapshots else null
-	if _own_anvil:
-		_own_anvil.configure(_project_config.max_output_chars, _project_config.max_image_side, _project_config.compact_tools, _project_config.project_tools_dir)
+	_configure_anvil()
 	_main_screen.call(&"set_defaults", _oneshot_defaults())
 	_oneshot.loops.repeats = _project_config.loop_repeats
 	_oneshot.qa_max_rounds = _project_config.qa_rounds

@@ -11,7 +11,7 @@ const AgentAccounts := preload("agent_accounts.gd")
 const AgentAdapters := preload("agent_adapters.gd")
 const AgentProfile := preload("../../core/agent_profile.gd")
 const AccountQuotaBook := preload("../../core/account_quota_book.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
 ## [{profile (listo para lanzar, con la cuenta aplicada), profile_id, account_dir, name, label,

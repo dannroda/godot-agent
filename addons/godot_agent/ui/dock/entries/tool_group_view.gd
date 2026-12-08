@@ -7,7 +7,7 @@ extends "entry_view.gd"
 const ToolCall := preload("../../../session/tool_call.gd")
 const ShellCommand := preload("../../../session/shell_command.gd")
 const DiffCard := preload("diff_card.gd")
-const TestRunner := preload("../../../core/test_runner.gd")
+const TestRunner := preload("res://addons/forge_anvil_common/core/test_runner.gd")
 
 const ImageViewer := preload("../../image_viewer.gd")
 const ModelCard := preload("model_card.gd")

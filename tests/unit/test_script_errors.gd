@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m16-25: con debugger, los errores de un game_script al correr los avisa el editor con el motivo
 ## de la pausa («mensaje (0 - archivo:línea - at function: f)»), sin un Logger registrado.
 
-const ScriptKit := preload("res://addons/godot_agent/playtest/runtime/script_kit.gd")
+const ScriptKit := preload("res://addons/forge_anvil_common/playtest/runtime/script_kit.gd")
 
 
 func test_reported_own_error() -> void:

@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Partes puras de run_scene (spec §6): normalización de los pasos de input y Output nuevo del panel.
 
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
 func test_normalize_steps() -> void:
@@ -109,7 +109,7 @@ func test_game_run_transitions() -> void:
 			assert_true(target in states and target != state, "destino válido desde %s" % RunTools.GameRunState.keys()[state])
 		if state != RunTools.GameRunState.IDLE:
 			assert_true(RunTools.GameRunState.LAUNCHING in RunTools.GAME_RUN_STATE_TRANSITIONS[state] or state == RunTools.GameRunState.LAUNCHING, "un run_scene nuevo arranca desde %s" % RunTools.GameRunState.keys()[state])
-	var source := FileAccess.get_file_as_string("res://addons/godot_agent/mcp/tools/run_tools.gd")
+	var source := FileAccess.get_file_as_string("res://addons/anvil/mcp/tools/run_tools.gd")
 	var writes := RegEx.create_from_string("\\brun_state\\s*=[^=]").search_all(source)
 	assert_eq(writes.size(), 1, "run_state se asigna en un solo lugar (_set_run_state)")
 	assert_false(source.contains("_state.has(\"started\")") or source.contains("_state.has(\"stopped\")") or source.contains("_state.has(\"breaked\")") or source.contains("_state.has(\"ready\")"), "sin claves de ciclo de vida en _state")
@@ -175,8 +175,8 @@ func test_late_replies_are_dropped() -> void:
 
 ## Qué pausas del debugger son del código del harness y se siguen solas (m16-22).
 func test_is_harness_break() -> void:
-	assert_true(RunTools.is_harness_break("Cannot call method 'get_visible_rect' on a null value. (0 - res://addons/godot_agent/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "error en game_ui.gd")
+	assert_true(RunTools.is_harness_break("Cannot call method 'get_visible_rect' on a null value. (0 - res://addons/forge_anvil_common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "error en game_ui.gd")
 	assert_false(RunTools.is_harness_break("Cannot call method 'queue_free' on a null value. (0 - res://player.gd:12 - at function: _ready)"), "error del juego")
-	assert_false(RunTools.is_harness_break("Breakpoint (0 - res://addons/godot_agent/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "un breakpoint no se sigue")
+	assert_false(RunTools.is_harness_break("Breakpoint (0 - res://addons/forge_anvil_common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "un breakpoint no se sigue")
 	assert_false(RunTools.is_harness_break("Text with res://addons/godot_agent/ inside (0 - res://player.gd:3 - at function: f)"), "solo cuenta el frame de la pila, no el mensaje")
 	assert_false(RunTools.is_harness_break(""), "sin motivo")

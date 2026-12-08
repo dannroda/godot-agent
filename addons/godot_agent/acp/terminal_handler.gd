@@ -9,9 +9,9 @@ signal output_changed(terminal_id: String, output: String, exit_code: Variant)
 signal terminal_exited(terminal_id: String)
 
 const AcpClient := preload("acp_client.gd")
-const AgentLog := preload("../core/agent_log.gd")
-const AgentProcess := preload("../transport/agent_process.gd")
-const CommandResolver := preload("../transport/command_resolver.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
 
 ## Tope por defecto de bytes retenidos por terminal si el agente no indica `outputByteLimit`.
 const DEFAULT_BYTE_LIMIT := 262144

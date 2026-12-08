@@ -3,7 +3,7 @@ extends Node
 ## Cada llamada se autoriza acá, con el modo y la tarjeta de la pestaña que la hace (el editor no tiene
 ## cómo), y recién después va al editor con el token que publicó (m20-05), que ningún agente ve.
 
-const McpPublication := preload("../mcp/mcp_publication.gd")
+const McpPublication := preload("res://addons/forge_anvil_common/mcp/mcp_publication.gd")
 
 ## La carpeta del proyecto: la que el editor tiene abierta.
 var project: String = ""

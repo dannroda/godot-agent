@@ -6,7 +6,7 @@ extends ConfirmationDialog
 
 signal _decided(result: Dictionary)
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("agent_theme.gd")
 const ExtensionsUi := preload("extensions/extensions_ui.gd")
 const Variants := preload("../session/variants.gd")

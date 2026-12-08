@@ -10,10 +10,10 @@ const FindingsParser := preload("findings_parser.gd")
 const AtomicFile := preload("../core/atomic_file.gd")
 const ChatEntry := preload("../session/chat_entry.gd")
 const ToolCall := preload("../session/tool_call.gd")
-const PlaytestMemory := preload("playtest_memory.gd")
-const PlaytestRegressions := preload("playtest_regressions.gd")
-const I18n := preload("../core/i18n.gd")
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const SEVERITY_LABELS: Dictionary = {
 	"bug": "bug",  # i18n

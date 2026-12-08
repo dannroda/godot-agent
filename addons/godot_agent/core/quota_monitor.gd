@@ -12,8 +12,8 @@ extends RefCounted
 
 signal changed
 
-const AgentLog := preload("agent_log.gd")
-const I18n := preload("i18n.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 enum QuotaState { UNKNOWN, NORMAL, WARNING, PAUSE_SCHEDULED, LIMITED }
 

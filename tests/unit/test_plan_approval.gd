@@ -4,7 +4,7 @@ extends "test_case.gd"
 ## vence, y aprobar pasa a Construir sin session/set_mode antes de contestar. Lo editado y los
 ## motivos vuelven al agente como prompts del harness.
 
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")

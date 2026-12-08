@@ -18,8 +18,8 @@ const SessionController := preload("session_controller.gd")
 const PermissionPolicy := preload("permission_policy.gd")
 const PermissionRequest := preload("permission_request.gd")
 const AgentProfile := preload("../core/agent_profile.gd")
-const AgentLog := preload("../core/agent_log.gd")
-const I18n := preload("../core/i18n.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ChatEntry := preload("chat_entry.gd")
 
 ## El id de sesión del oráculo para el plugin y el server MCP: _controller_of lo resuelve sin pestaña.

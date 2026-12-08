@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## El agente corre Godot con el binario del editor (D43): entorno, shim al frente del PATH y que
 ## el shim lance de verdad este binario.
 
-const EditorBinary := preload("res://addons/godot_agent/transport/editor_binary.gd")
+const EditorBinary := preload("res://addons/forge_anvil_common/transport/editor_binary.gd")
 
 
 func test_child_env() -> void:

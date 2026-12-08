@@ -12,10 +12,10 @@ const SessionExport := preload("res://addons/godot_agent/session/session_export.
 const SessionDigest := preload("res://addons/godot_agent/session/session_digest.gd")
 const ClaudeAdapter := preload("res://addons/godot_agent/session/agents/claude_adapter.gd")
 const AgentAdapter := preload("res://addons/godot_agent/session/agents/agent_adapter.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const UserMessageView := preload("res://addons/godot_agent/ui/dock/entries/user_message_view.gd")
 const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const FIXTURE := "res://tests/fixtures/outside_input/transcript.jsonl"
 const SESSION := "00000000-0000-4000-8000-000000000001"

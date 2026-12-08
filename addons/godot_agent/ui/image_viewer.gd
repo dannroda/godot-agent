@@ -5,9 +5,9 @@ extends AcceptDialog
 ## Se libera al cerrarse. Uso: `ImageViewer.open(image, "Captura", self)`, o `ImageViewer.attach()`
 ## para que un clic en una miniatura la abra.
 
-const ProjectDirs := preload("../core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const AgentTheme := preload("agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const EditorWindows := preload("editor_windows.gd")
 
 const MIN_ZOOM := 0.05

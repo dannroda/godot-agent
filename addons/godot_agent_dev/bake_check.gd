@@ -11,8 +11,8 @@ extends RefCounted
 ## la carpeta se borra al final; nada se guarda.
 
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const BakeTools := preload("res://addons/godot_agent/mcp/tools/bake_tools.gd")
-const ExportTools := preload("res://addons/godot_agent/mcp/tools/export_tools.gd")
+const BakeTools := preload("res://addons/anvil/mcp/tools/bake_tools.gd")
+const ExportTools := preload("res://addons/anvil/mcp/tools/export_tools.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const FIXTURES := "res://tests/fixtures/bake"
 const TMP := "res://tests/tmp/bake"

@@ -12,7 +12,7 @@ signal send_item_now_requested(index: int)
 
 const AgentTheme := preload("../agent_theme.gd")
 const PromptQueue := preload("../../session/prompt_queue.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 ## Caracteres de cada fila (el texto completo va en el tooltip).
 const ROW_CHARS := 120

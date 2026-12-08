@@ -44,7 +44,7 @@ const ChatEntry := preload("chat_entry.gd")
 const ToolCall := preload("tool_call.gd")
 const PermissionRequest := preload("permission_request.gd")
 const ElicitationRequest := preload("elicitation_request.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const ModeModels := preload("../core/mode_models.gd")
 
 enum SessionState {

@@ -4,9 +4,9 @@ extends RefCounted
 ## del plugin, con la escena de prueba tests/fixtures/main_fixture.tscn abierta, y prueba el shim
 ## stdio. Devuelve la lista de fallas (vacía si todo anduvo).
 
-const AgentProcess := preload("res://addons/godot_agent/transport/agent_process.gd")
-const StdioShimInstaller := preload("res://addons/godot_agent/mcp/stdio_shim_installer.gd")
-const SERVER_SCRIPT := "res://addons/godot_agent/mcp/mcp_server.gd"
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const StdioShimInstaller := preload("res://addons/forge_anvil_common/mcp/stdio_shim_installer.gd")
+const SERVER_SCRIPT := "res://addons/forge_anvil_common/mcp/mcp_server.gd"
 const FIXTURE_SCENE := "res://tests/fixtures/main_fixture.tscn"
 const VIEWS_SCENE := "res://tests/fixtures/camera_views.tscn"
 const BAD_SCRIPT := "res://tests/tmp/mcp_bad_script.gd"
@@ -203,7 +203,7 @@ func _check_import_model() -> void:
 ## m11-87: preview_model dibuja el triángulo importado en su mundo propio (de frente se ve: hay
 ## píxeles que no son el fondo), y una escena con scripts no se instancia.
 func _check_preview_model(model: String) -> void:
-	var ModelTools: Script = load("res://addons/godot_agent/mcp/tools/model_tools.gd")
+	var ModelTools: Script = load("res://addons/anvil/mcp/tools/model_tools.gd")
 	var result: Dictionary = await _call("run", {"method": "preview_model", "params": {"path": model, "angles": 2}})
 	var images: Array = result.get("content", []).filter(func(block: Dictionary) -> bool: return block.get("type") == "image")
 	_expect(not result.get("isError", false) and images.size() == 2, "preview_model: dos vistas · " + _text(result).left(300))

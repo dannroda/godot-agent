@@ -1,11 +1,11 @@
 extends "test_case.gd"
 ## McpServer por HTTP real en 127.0.0.1 (spec §5).
 
-const McpServer := preload("res://addons/godot_agent/mcp/mcp_server.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
-const StdioShimInstaller := preload("res://addons/godot_agent/mcp/stdio_shim_installer.gd")
-const AgentProcess := preload("res://addons/godot_agent/transport/agent_process.gd")
+const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
+const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const StdioShimInstaller := preload("res://addons/forge_anvil_common/mcp/stdio_shim_installer.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const TIMEOUT_MS := 5000
 
 var _server: McpServer

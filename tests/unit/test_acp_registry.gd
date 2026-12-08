@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## Registro de agentes ACP (m11-12): elegir cómo se instala cada agente, armar su perfil y
 ## descomprimir los binarios.
 
-const AcpRegistry := preload("res://addons/godot_agent/core/acp_registry.gd")
+const AcpRegistry := preload("res://addons/forge_anvil_common/core/acp_registry.gd")
 const AcpRegistryDialog := preload("res://addons/godot_agent/ui/settings/acp_registry_dialog.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 const DATA := {"version": "1.0.0", "agents": [
 	{"id": "kilo", "name": "Kilo", "version": "7.8", "authors": ["Kilo Code"], "distribution": {

@@ -4,7 +4,7 @@ extends SceneTree
 ## Uso: godot --headless --path <repo> --script tests/export_check.gd
 ## Arma proyectos temporales en user://export_check/ con una copia del addon, exporta cada uno con
 ## --export-pack (mismo binario que corre este script), abre el .zip con ZIPReader y revisa:
-## - ningún archivo bajo addons/godot_agent/,
+## - ningún archivo bajo addons/godot_agent/, addons/anvil/ ni addons/forge_anvil_common/ (m13-33),
 ## - el autoload de playtest no está en project.binary,
 ## - ninguna clase del addon en global_script_class_cache.cfg,
 ## - ninguna tool del proyecto (m11-46): res://agent_tools/ o la carpeta de la config extienden un
@@ -12,15 +12,16 @@ extends SceneTree
 ## Advierte (no falla) si uid_cache.bin conserva rutas del addon (4.4, docs/decisions.md D8).
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
-const ADDON_SRC := "res://addons/godot_agent"
+## Las tres carpetas del harness: Forge, Anvil y la librería común. Con el plugin, se habilitan los dos.
+const ADDON_DIRS: PackedStringArray = ["godot_agent", "anvil", "forge_anvil_common"]
 const WORK_DIR := "user://export_check"
 const PRESET := "ExportCheck"
-const ADDON_PATH_MARK := "addons/godot_agent/"
 const AUTOLOAD_NAME := "GodotAgentPlaytest"
-const AUTOLOAD_SCRIPT := "res://addons/godot_agent/playtest/runtime/playtest_probe.gd"
+const AUTOLOAD_SCRIPT := "res://addons/forge_anvil_common/playtest/runtime/playtest_probe.gd"
 const PLUGIN_CFG := "res://addons/godot_agent/plugin.cfg"
-const FILTER := "addons/godot_agent/*"
-const TOOL_SOURCE := "@tool\nextends \"res://addons/godot_agent/api/agent_tool.gd\"\n\nfunc _description() -> String:\n\treturn \"Export check.\"\n"
+const PLUGIN_CFGS: PackedStringArray = ["res://addons/anvil/plugin.cfg", PLUGIN_CFG]
+const FILTER := "addons/godot_agent/*, addons/anvil/*, addons/forge_anvil_common/*"
+const TOOL_SOURCE := "@tool\nextends \"res://addons/anvil/api/agent_tool.gd\"\n\nfunc _description() -> String:\n\treturn \"Export check.\"\n"
 const CONFIG_TRES := "[gd_resource type=\"Resource\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://addons/godot_agent/config/project_config.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\nproject_tools_dir = \"res://%s\"\n"
 const KEEP_ORPHAN_ENV := "GODOT_AGENT_TEST_KEEP_ORPHAN_AUTOLOAD"
 const ORPHAN_ERROR_MARK := "was still registered at export time"
@@ -34,7 +35,7 @@ const SCENARIOS: Array[Dictionary] = [
 	{ "name": "plugin_on_tools_en_otra_carpeta", "plugin": true, "filter": false, "orphan": false, "expect_clean": true, "tools_dir": "tools/agent" },
 	# Filtros más amplios que el del addon (m0-07): Godot los evalúa como glob y también lo excluyen.
 	{ "name": "plugin_off_filtro_addons", "plugin": false, "filter": true, "filter_text": "*.psd, addons/*", "orphan": false, "expect_clean": true },
-	{ "name": "plugin_off_filtro_comodin", "plugin": false, "filter": true, "filter_text": "res://*/godot_agent/*", "orphan": false, "expect_clean": true },
+	{ "name": "plugin_off_filtro_comodin", "plugin": false, "filter": true, "filter_text": "res://*/godot_agent/*, res://*/anvil/*, res://*/forge_anvil_common/*", "orphan": false, "expect_clean": true },
 	# Control: sin plugin ni filtro el addon TIENE que aparecer; si no, el detector no sirve.
 	{ "name": "control_plugin_off_sin_filtro", "plugin": false, "filter": false, "orphan": false, "expect_clean": false },
 ]
@@ -61,7 +62,8 @@ func _run_scenario(scenario: Dictionary) -> bool:
 	var abs_dir := ProjectSettings.globalize_path(project_dir)
 	_remove_dir(project_dir)
 	DirAccess.make_dir_recursive_absolute(abs_dir)
-	_copy_dir(ADDON_SRC, project_dir + "/addons/godot_agent")
+	for addon: String in ADDON_DIRS:
+		_copy_dir("res://addons/" + addon, project_dir + "/addons/" + addon)
 	_write(project_dir + "/project.godot", _project_godot(scenario, false))
 	_write(project_dir + "/export_presets.cfg", _export_presets(scenario))
 	_write(project_dir + "/main.tscn", '[gd_scene format=3]\n\n[node name="Main" type="Node"]\n')
@@ -116,7 +118,7 @@ func _inspect_zip(zip_path: String, leaks: PackedStringArray, warnings: PackedSt
 		leaks.append("no se pudo abrir el zip")
 		return
 	for file: String in zip.get_files():
-		if file.contains(ADDON_PATH_MARK):
+		if _has_addon_path(file.to_utf8_buffer()):
 			leaks.append("archivo exportado: " + file)
 		if file.contains(tools_mark):
 			leaks.append("tool del proyecto exportada: " + file)
@@ -131,14 +133,18 @@ func _inspect_zip(zip_path: String, leaks: PackedStringArray, warnings: PackedSt
 			if _bytes_contain(data, PLUGIN_CFG):
 				warnings.append("project.binary conserva editor_plugins/enabled con la ruta del plugin")
 		elif file.ends_with("global_script_class_cache.cfg"):
-			if _bytes_contain(data, ADDON_PATH_MARK):
+			if _has_addon_path(data):
 				leaks.append("clases del addon en global_script_class_cache.cfg")
 		elif file.ends_with("uid_cache.bin"):
-			if _bytes_contain(data, ADDON_PATH_MARK):
+			if _has_addon_path(data):
 				warnings.append("uid_cache.bin conserva rutas del addon (D8)")
-		elif file.ends_with(".remap") and _bytes_contain(data, ADDON_PATH_MARK):
+		elif file.ends_with(".remap") and _has_addon_path(data):
 			leaks.append("remap apunta al addon: " + file)
 	zip.close()
+
+
+func _has_addon_path(data: PackedByteArray) -> bool:
+	return Array(ADDON_DIRS).any(func(addon: String) -> bool: return _bytes_contain(data, "addons/%s/" % addon))
 
 
 func _project_godot(scenario: Dictionary, with_orphan: bool) -> String:
@@ -146,7 +152,7 @@ func _project_godot(scenario: Dictionary, with_orphan: bool) -> String:
 	if with_orphan:
 		text += '\n[autoload]\n\n%s="*%s"\n' % [AUTOLOAD_NAME, AUTOLOAD_SCRIPT]
 	if scenario.plugin:
-		text += '\n[editor_plugins]\n\nenabled=PackedStringArray("%s")\n' % PLUGIN_CFG
+		text += '\n[editor_plugins]\n\nenabled=PackedStringArray("%s")\n' % '", "'.join(PLUGIN_CFGS)
 	return text
 
 

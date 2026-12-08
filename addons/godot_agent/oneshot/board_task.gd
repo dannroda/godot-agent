@@ -6,7 +6,7 @@ extends RefCounted
 ## a review. Lo hace el agente y no el harness: el tablero tiene etags y reglas propias
 ## (compass/AGENTS.md), y el agente ya las sigue.
 
-const ScopeCompass := preload("../mcp/scope_compass.gd")
+const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
 
 ## Tope de la descripción en el objetivo: el agente lee la tarea entera con show_task.
 const MAX_DESCRIPTION := 4000

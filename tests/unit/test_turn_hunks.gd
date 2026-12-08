@@ -5,7 +5,7 @@ extends "test_case.gd"
 ## subcarpeta del repo (como una copia aparte o un monorepo).
 
 const TurnSnapshots := preload("res://addons/godot_agent/session/turn_snapshots.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 const BEFORE := "func a():\n\treturn 1\n\n\nfunc b():\n\treturn 2\n\n\n\n\nfunc c():\n\treturn 3\n"
 const AFTER := "func a():\n\treturn 10\n\n\nfunc b():\n\treturn 2\n\n\n\n\nfunc c():\n\treturn 30\n"

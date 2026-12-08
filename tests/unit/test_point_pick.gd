@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m11-37: el nodo del juego bajo un punto de la captura: Controles (el que se dibuja último, no el
 ## fondo), Sprite2D/Polygon2D del mundo 2D con cámara, y nada si el punto cae en el vacío.
 
-const PointPick := preload("res://addons/godot_agent/playtest/runtime/point_pick.gd")
+const PointPick := preload("res://addons/forge_anvil_common/playtest/runtime/point_pick.gd")
 
 
 func test_controls_and_2d() -> void:

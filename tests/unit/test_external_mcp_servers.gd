@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## MCP servers de terceros (m7-34) y su grupo de permisos (m7-35).
 
-const ExternalMcpServers := preload("res://addons/godot_agent/mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const McpServersPage := preload("res://addons/godot_agent/ui/settings/mcp_servers_page.gd")

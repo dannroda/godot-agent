@@ -9,7 +9,7 @@ signal close_requested(id: String)
 signal account_changes_requested(ids: PackedStringArray)
 
 const AgentTheme := preload("../ui/agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const QuotaMonitor := preload("../core/quota_monitor.gd")
 const SessionTabs := preload("../ui/dock/session_tabs.gd")
 

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m20-05: el editor publica su MCP para la app aparte en un archivo 0600 por proyecto.
 
-const McpPublication := preload("res://addons/godot_agent/mcp/mcp_publication.gd")
+const McpPublication := preload("res://addons/forge_anvil_common/mcp/mcp_publication.gd")
 
 const PROJECT := "/nonexistent/test_mcp_publication/"
 

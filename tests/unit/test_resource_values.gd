@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Recursos inline y arrays tipados en ValueCoercion, y la descripción de get_resource (m4-13).
 
-const ValueCoercion := preload("res://addons/godot_agent/mcp/tools/value_coercion.gd")
-const ResourceTools := preload("res://addons/godot_agent/mcp/tools/resource_tools.gd")
+const ValueCoercion := preload("res://addons/anvil/mcp/tools/value_coercion.gd")
+const ResourceTools := preload("res://addons/anvil/mcp/tools/resource_tools.gd")
 
 
 func test_inline_resource() -> void:

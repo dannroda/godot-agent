@@ -6,7 +6,7 @@ const ElicitationView := preload("res://addons/godot_agent/ui/dock/entries/elici
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
 
 

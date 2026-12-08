@@ -10,9 +10,9 @@ extends "../completion_provider.gd"
 
 const ProjectContext := preload("../project_context.gd")
 const ContextRules := preload("context_rules.gd")
-const LineIndex := preload("line_index.gd")
-const NGramModel := preload("ngram_model.gd")
-const GdLexer := preload("gd_lexer.gd")
+const LineIndex := preload("res://addons/forge_anvil_common/completion/local/line_index.gd")
+const NGramModel := preload("res://addons/forge_anvil_common/completion/local/ngram_model.gd")
+const GdLexer := preload("res://addons/forge_anvil_common/completion/local/gd_lexer.gd")
 const TypedHistory := preload("typed_history.gd")
 const Ranker := preload("ranker.gd")
 const PostProcessor := preload("../post_processor.gd")

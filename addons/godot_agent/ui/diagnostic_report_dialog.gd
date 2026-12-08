@@ -4,7 +4,7 @@ extends ConfirmationDialog
 ## issue. Solo valores de listas cerradas (ver DiagnosticReport): el texto lo dice antes de copiar.
 
 const DiagnosticReport := preload("../core/diagnostic_report.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("agent_theme.gd")
 
 ## Lo que se copió (para los tests y el check del dock).

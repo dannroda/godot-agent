@@ -8,7 +8,7 @@ extends RefCounted
 
 const LineDiff := preload("../core/line_diff.gd")
 const PermissionRequest := preload("permission_request.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const TOOL_NAME := "ExitPlanMode"
 const KIND_SWITCH_MODE := "switch_mode"

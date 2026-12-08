@@ -15,7 +15,7 @@ const TurnChanges := preload("../ui/turn_changes.gd")
 const TurnSnapshots := preload("../session/turn_snapshots.gd")
 const LineDiff := preload("../core/line_diff.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const GUTTER_NAME := "godot_agent_turn"
 const BAND_NAME := "GodotAgentTurnBand"

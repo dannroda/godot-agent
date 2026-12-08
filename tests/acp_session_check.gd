@@ -8,7 +8,7 @@ const TestUserDir := preload("res://tests/test_user_dir.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const FsHandler := preload("res://addons/godot_agent/acp/fs_handler.gd")
@@ -16,7 +16,7 @@ const PermissionRequest := preload("res://addons/godot_agent/session/permission_
 const ShellRules := preload("res://addons/godot_agent/session/shell_rules.gd")
 const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
 const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const EditorBinary := preload("res://addons/godot_agent/transport/editor_binary.gd")
+const EditorBinary := preload("res://addons/forge_anvil_common/transport/editor_binary.gd")
 const TMP_DIR := "res://tests/tmp"
 
 const TIMEOUT_S := 20.0

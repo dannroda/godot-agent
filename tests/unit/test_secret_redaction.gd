@@ -6,7 +6,7 @@ extends "test_case.gd"
 
 const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
 const ElicitationView := preload("res://addons/godot_agent/ui/dock/entries/elicitation_view.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")

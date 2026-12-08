@@ -10,7 +10,7 @@ extends RefCounted
 ##    guardado tiene «## Verification».
 ## Las regresiones van a una carpeta temporal; el plan guardado se borra al final.
 
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
 const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
 const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")

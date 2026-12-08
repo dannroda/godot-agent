@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const Handoff := preload("res://addons/godot_agent/session/handoff.gd")
 const ContextWatch := preload("res://addons/godot_agent/session/context_watch.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const SUMMARY := "## Goal\nDoble salto.\n## Done\nplayer.gd salta.\n## Remaining\nProbarlo.\n## Decisions and constraints\n—\n## Open questions\n—"
 

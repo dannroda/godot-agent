@@ -8,7 +8,7 @@ signal changed(key: String)
 const AgentProfile := preload("agent_profile.gd")
 const AtomicFile := preload("atomic_file.gd")
 const LlmProfile := preload("../completion/llm/llm_profile.gd")
-const ExternalMcpServers := preload("../mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 
 const PREFIX := "godot_agent/"
 const KEY_PROFILES := "agents/profiles"

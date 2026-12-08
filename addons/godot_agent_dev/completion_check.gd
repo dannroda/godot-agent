@@ -10,7 +10,7 @@ extends RefCounted
 const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
 const CompletionIndicator := preload("res://addons/godot_agent/completion/completion_indicator.gd")
 const FakeLlmServer := preload("res://tests/fake_llm_server.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const SERVICE_SCRIPT := "res://addons/godot_agent/completion/completion_service.gd"
 const DIR := "res://tests/tmp/cc"
 const TARGET := DIR + "/target.gd"

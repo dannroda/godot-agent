@@ -11,7 +11,7 @@ signal invalid_line(line: String, reason: String)
 ## contestado desde el celular (m7-21).
 signal incoming_cancelled(id: Variant)
 
-const AgentLog := preload("../core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const ERR_PARSE := -32700
 const ERR_INVALID_REQUEST := -32600

@@ -21,7 +21,7 @@ const WORK_DIR := "res://tests/tmp/hooks"
 const SCENE := WORK_DIR + "/level.tscn"
 const TOOLS_DIR := WORK_DIR + "/agent_tools"
 const PROBE_TOOL := """@tool
-extends "res://addons/godot_agent/api/agent_tool.gd"
+extends "res://addons/anvil/api/agent_tool.gd"
 
 func _description() -> String:
 	return "Writes a marker file for hooks_check."

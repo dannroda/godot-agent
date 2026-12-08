@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## datos de navegación del paso de deshacer, los argumentos del export (nada del agente salvo el preset),
 ## adónde va el archivo (nunca una ruta del agente), las plantillas y el informe.
 
-const BakeTools := preload("res://addons/godot_agent/mcp/tools/bake_tools.gd")
-const ExportTools := preload("res://addons/godot_agent/mcp/tools/export_tools.gd")
+const BakeTools := preload("res://addons/anvil/mcp/tools/bake_tools.gd")
+const ExportTools := preload("res://addons/anvil/mcp/tools/export_tools.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 
 const PRESETS := """[preset.0]

@@ -21,11 +21,15 @@ Uso:
 """
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
 
-ADDON = pathlib.Path("addons/godot_agent")
+# Forge (el agente), Anvil (el server MCP) y su librería común: ninguno hace preload de otro, salvo
+# los dos plugins de la librería (ADDON_DEPENDS).
+ADDONS = [pathlib.Path("addons/godot_agent"), pathlib.Path("addons/anvil"), pathlib.Path("addons/forge_anvil_common")]
+ADDON_DEPENDS = {"godot_agent": ["forge_anvil_common"], "anvil": ["forge_anvil_common"], "forge_anvil_common": []}
 BASELINE = pathlib.Path(".github/health_baseline.json")
 FILE_MAX = 1000
 FUNC_MAX = 80
@@ -49,7 +53,7 @@ LAYER_RULES = {
     "playtest": ["ui", "standalone"],
 }
 # El único lugar que espera un proceso a mano (los demás lo llaman).
-PROCESS_WAIT_OWNER = "addons/godot_agent/core/turn_checks.gd"
+PROCESS_WAIT_OWNER = "addons/forge_anvil_common/core/turn_checks.gd"
 PROCESS_WAIT = re.compile(r'"exited":\s*false,\s*"code"|state\s*:?=\s*\{"exited":\s*false')
 # Funciones que llama el motor por su nombre, o que son la interfaz de una tool o un proveedor.
 ENGINE_VIRTUAL = re.compile(
@@ -65,7 +69,11 @@ ENGINE_VIRTUAL = re.compile(
 
 
 def addon_files() -> list:
-    return sorted(p for p in ADDON.rglob("*.gd"))
+    return sorted(p for addon in ADDONS for p in addon.rglob("*.gd"))
+
+
+def addon_of(path: pathlib.Path) -> pathlib.Path:
+    return next(addon for addon in ADDONS if path.is_relative_to(addon))
 
 
 def functions(lines: list) -> list:
@@ -106,12 +114,16 @@ def measure() -> dict:
             if depth > DEPTH_MAX:
                 found["nesting"][f"{name}::{func}"] = depth
         text = "\n".join(lines)
-        layer = path.relative_to(ADDON).parts[0] if len(path.relative_to(ADDON).parts) > 1 else ""
+        addon = addon_of(path)
+        layer = path.relative_to(addon).parts[0] if len(path.relative_to(addon).parts) > 1 else ""
         for target in re.findall(r'preload\("([^"]+)"\)', text):
-            resolved = target.replace("res://addons/godot_agent/", "")
-            if not target.startswith("res://"):
-                resolved = str((path.parent / target).resolve().relative_to(ADDON.resolve())) if (path.parent / target).resolve().is_relative_to(ADDON.resolve()) else ""
-            top = resolved.split("/")[0] if "/" in resolved else ""
+            absolute = pathlib.Path(target[6:]) if target.startswith("res://") else pathlib.Path(os.path.normpath(path.parent / target))
+            other = next((a for a in ADDONS if absolute.is_relative_to(a)), None)
+            if other is not None and other != addon and other.name not in ADDON_DEPENDS[addon.name]:
+                found["layers"][f"{name} -> {absolute}"] = 1
+                continue
+            resolved = str(absolute.relative_to(other)) if other is not None else ""
+            top = resolved.split("/")[0] if "/" in resolved and other == addon else ""
             if top in LAYER_RULES.get(layer, []):
                 found["layers"][f"{name} -> {resolved}"] = 1
         if name != PROCESS_WAIT_OWNER and PROCESS_WAIT.search(text):

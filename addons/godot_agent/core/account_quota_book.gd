@@ -6,7 +6,7 @@ extends RefCounted
 ## quedaba a cada una, y para que la cadena de reserva (m6-21) saltee las que siguen agotadas.
 ## Se guarda en un archivo JSON chico, sin estado en memoria entre llamadas.
 
-const I18n := preload("i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const QuotaMonitor := preload("quota_monitor.gd")
 
 const PATH := "user://godot_agent/account_quota.json"

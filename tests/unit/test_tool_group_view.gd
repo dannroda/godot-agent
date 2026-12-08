@@ -105,7 +105,7 @@ func test_every_godot_tool_has_a_name() -> void:
 	var regex := RegEx.create_from_string("McpTool\\.create\\(\"([a-z_0-9]+)\"")
 	var missing: PackedStringArray = []
 	var count := 0
-	for dir: String in ["res://addons/godot_agent/mcp/tools", "res://addons/godot_agent/session/tools"]:
+	for dir: String in ["res://addons/anvil/mcp/tools", "res://addons/godot_agent/session/tools"]:
 		for file: String in DirAccess.get_files_at(dir):
 			if not file.ends_with(".gd"):
 				continue

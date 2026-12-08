@@ -69,13 +69,15 @@ jobs:
           git tag "v${{ steps.version.outputs.version }}"
           git push origin main "v${{ steps.version.outputs.version }}"
 
-      # Solo lo que está en git, todo dentro de addons/godot_agent/ (READMEs, changelog y licencia
-      # incluidos): nada de la config local del addon ni del plugin de dev.
+      # Solo lo que está en git: el agente (addons/godot_agent/) y Anvil (addons/anvil/), cada uno con la
+      # librería común (addons/forge_anvil_common/) y los READMEs, el changelog y la licencia. Nada de la
+      # config local ni del plugin de dev.
       - name: Package
         run: |
-          ZIP="godot-agent-harness-v${{ steps.version.outputs.version }}.zip"
-          python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "$ZIP"
-          unzip -l "$ZIP" | tail -1
+          python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "godot-agent-harness-v${{ steps.version.outputs.version }}.zip" forge
+          python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "anvil-v${{ steps.version.outputs.version }}.zip" anvil
+          unzip -l "godot-agent-harness-v${{ steps.version.outputs.version }}.zip" | tail -1
+          unzip -l "anvil-v${{ steps.version.outputs.version }}.zip" | tail -1
 
       - name: Publish
         env:
@@ -83,6 +85,7 @@ jobs:
         run: |
           gh release create "v${{ steps.version.outputs.version }}" \
             "godot-agent-harness-v${{ steps.version.outputs.version }}.zip" \
+            "anvil-v${{ steps.version.outputs.version }}.zip" \
             --title "v${{ steps.version.outputs.version }}" \
             --notes-file notes.md \
             ${{ inputs.prerelease && '--prerelease' || '' }}

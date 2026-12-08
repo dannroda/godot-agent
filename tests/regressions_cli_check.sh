@@ -22,7 +22,7 @@ for CASE in "pass:0:all 2 pass:" "fail:1:FAIL:" "vacuous:1:does not detect:" "bl
 	TEXT="$(echo "$CASE" | cut -d: -f3)"
 	OPTS="$(echo "$CASE" | cut -d: -f4 | tr ',' ' ')"
 	# shellcheck disable=SC2086
-	OUT="$("$G" --headless --path "$ROOT" --script res://addons/godot_agent/playtest/regression_cli.gd -- $OPTS "res://tests/fixtures/regressions/$NAME" 2>&1)"
+	OUT="$("$G" --headless --path "$ROOT" --script res://addons/forge_anvil_common/playtest/regression_cli.gd -- $OPTS "res://tests/fixtures/regressions/$NAME" 2>&1)"
 	GOT=$?
 	printf '%s\n' "$OUT" | grep '^regressions\|^  '
 	if [ "$GOT" != "$WANT" ]; then
@@ -41,7 +41,7 @@ project_hash() {
 	find "$ROOT" -path "$ROOT/.godot" -prune -o -path "$ROOT/.git" -prune -o -path "$ROOT/tests/tmp" -prune -o \( -name '*.gd' -o -name '*.tscn' \) -type f -print | sort | xargs sha256sum | sha256sum
 }
 BEFORE="$(project_hash)"
-OUT="$("$G" --headless --path "$ROOT" --script res://addons/godot_agent/playtest/regression_cli.gd -- --mutate=6 res://tests/fixtures/regressions/pass 2>&1)"
+OUT="$("$G" --headless --path "$ROOT" --script res://addons/forge_anvil_common/playtest/regression_cli.gd -- --mutate=6 res://tests/fixtures/regressions/pass 2>&1)"
 GOT=$?
 printf '%s\n' "$OUT" | grep '^regressions: mutation\|^  survived'
 if [ "$GOT" != 0 ] || ! printf '%s\n' "$OUT" | grep -q '^regressions: mutation score [1-9][0-9]*/6'; then
@@ -52,7 +52,7 @@ if ! printf '%s\n' "$OUT" | grep -q '^  survived '; then
 	echo "FALLA --mutate=6: ningún sobreviviente (el fixture no prueba el mouse: alguno tiene que sobrevivir)"
 	FAILED=1
 fi
-OUT="$("$G" --headless --path "$ROOT" --script res://addons/godot_agent/playtest/regression_cli.gd -- --mutate=6 --min-score=100 res://tests/fixtures/regressions/pass 2>&1)"
+OUT="$("$G" --headless --path "$ROOT" --script res://addons/forge_anvil_common/playtest/regression_cli.gd -- --mutate=6 --min-score=100 res://tests/fixtures/regressions/pass 2>&1)"
 if [ $? != 1 ]; then
 	echo "FALLA --min-score=100 con sobrevivientes tendría que salir con 1"
 	FAILED=1
@@ -64,7 +64,7 @@ if [ "$(project_hash)" != "$BEFORE" ]; then
 fi
 rm -f "$ROOT/tests/tmp/mutation_saved.tres"
 MUTANT="$(printf '%s' '{"path":"res://tests/fixtures/mutation/saver.gd","line":5,"col":15,"before":"3","after":"0","op":"number"}' | base64 | tr -d '\n')"
-OUT="$("$G" --headless --path "$ROOT" --script res://addons/godot_agent/playtest/regression_cli.gd -- "--mutant=$MUTANT" res://tests/fixtures/regressions/mutation_saver 2>&1)"
+OUT="$("$G" --headless --path "$ROOT" --script res://addons/forge_anvil_common/playtest/regression_cli.gd -- "--mutant=$MUTANT" res://tests/fixtures/regressions/mutation_saver 2>&1)"
 GOT=$?
 if [ "$GOT" != 4 ] || [ -e "$ROOT/tests/tmp/mutation_saved.tres" ] || ! printf '%s\n' "$OUT" | grep -q "tried to save"; then
 	echo "FALLA: un mutante que guarda tendría que salir con 4 sin escribir nada (salió con $GOT)"
@@ -74,7 +74,7 @@ rm -f "$ROOT/tests/tmp/mutation_saved.tres"
 
 # m11-44: el invariante de la regresión atrapa al mutante que saca al mover de la pantalla (run() da
 # true igual), y el resultado dice que lo atrapó un invariante.
-CLI=res://addons/godot_agent/playtest/regression_cli.gd
+CLI=res://addons/forge_anvil_common/playtest/regression_cli.gd
 if ! "$G" --headless --path "$ROOT" --script "$CLI" -- --no-baselines res://tests/fixtures/regressions/invariants >/dev/null 2>&1; then
 	echo "FALLA: la regresión con invariante tendría que pasar sin mutantes"
 	FAILED=1

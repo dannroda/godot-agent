@@ -13,7 +13,7 @@ const ReviewStore := preload("review_store.gd")
 const SessionModel := preload("../session/session_model.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 const EditorContext := preload("../ui/editor_context.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const ACTION_APPLY := "review_apply"
 const ACTION_ASK := "review_ask"

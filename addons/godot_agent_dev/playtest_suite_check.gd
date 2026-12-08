@@ -5,8 +5,8 @@ extends RefCounted
 ## Deja el detalle en tests/tmp/playtest_suite_result.json.
 
 const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
-const PlaytestMemory := preload("res://addons/godot_agent/review/playtest_memory.gd")
-const Regressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
+const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const Regressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")

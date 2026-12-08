@@ -16,9 +16,9 @@ extends RefCounted
 ## Cada traspaso queda en `.godot_agent/handoffs/<fecha>-<sesión>.md`: con varias sesiones haciendo
 ## traspasos, uno por archivo y ninguno pisa a otro. Una sesión vacía ofrece el más reciente.
 
-const UntrustedText := preload("../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const SessionDigest := preload("session_digest.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const DIR := ".godot_agent/handoffs"
 ## Dónde empiezan los hechos del historial en el archivo: lo de arriba es el texto del composer.

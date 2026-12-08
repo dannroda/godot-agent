@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Probar la GDExtension en un Godot aparte (m19-02): el proyecto de prueba, qué extensiones carga,
 ## la salida del runner y el resumen con el crash.
 
-const NativeTest := preload("res://addons/godot_agent/core/native_test.gd")
+const NativeTest := preload("res://addons/forge_anvil_common/core/native_test.gd")
 
 const CRASH_OUTPUT: PackedStringArray = [
 	"PASS test_node:test_speed: speed setter",

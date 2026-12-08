@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## AcpClient: framing de líneas, correlación de ids, requests entrantes y errores.
 
 const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 var _sent: Array[Dictionary] = []
 

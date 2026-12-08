@@ -4,7 +4,7 @@ extends PanelContainer
 ## en monoespaciada con resaltado (CodeBBCode). Se puede seleccionar parte del texto.
 
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const MarkdownBBCode := preload("markdown_bbcode.gd")
 
 var _language: Label

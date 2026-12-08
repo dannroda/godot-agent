@@ -11,10 +11,9 @@ extends MarginContainer
 ## Texto para la línea de estado de la ventana.
 signal status_changed(text: String, color: Color)
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const AssetStore := preload("../../core/asset_store.gd")
-const AssetTools := preload("../../mcp/tools/asset_tools.gd")
+const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
 const ExtensionsUi := preload("extensions_ui.gd")
 
 const SORT_LABELS: Dictionary = {
@@ -266,7 +265,7 @@ func _plugin_row(plugin: Dictionary) -> Control:
 	folder.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(folder)
 	# El harness no se apaga desde su propia ventana: sin interruptor.
-	if str(plugin.folder).get_slice("/", 0) in AssetTools.PROTECTED_FOLDERS:
+	if str(plugin.folder).get_slice("/", 0) in AssetStore.PROTECTED_FOLDERS:
 		return card
 	var update: Dictionary = _updates.get(str(plugin.folder).get_slice("/", 0), {})
 	if not update.is_empty():

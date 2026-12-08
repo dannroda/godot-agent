@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## proyecto sin merge y descartar la copia.
 
 const WorktreeSession := preload("res://addons/godot_agent/session/worktree_session.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 
 func test_copy_lifecycle() -> void:

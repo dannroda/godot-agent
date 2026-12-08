@@ -4,9 +4,9 @@ extends RefCounted
 ## las demás (qué hacen, qué archivos están editando, quién tiene el juego) y `session_send` le deja
 ## un mensaje a otra, que le llega como prompt cuando queda libre.
 
-const McpTool := preload("../../mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const PermissionPolicy := preload("../permission_policy.gd")
-const UntrustedText := preload("../../mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const Variants := preload("../variants.gd")
 
 const MESSAGE_MAX := 4000

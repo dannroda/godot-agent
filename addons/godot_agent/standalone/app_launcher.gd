@@ -5,7 +5,7 @@ extends RefCounted
 ## project.godot, sin autoloads, junto a los datos del editor, con una copia del addon al día, y la
 ## carpeta del juego le llega por --project (ProjectDirs.root lee de ahí lo del usuario).
 
-const AcpRegistry := preload("../core/acp_registry.gd")
+const AcpRegistry := preload("res://addons/forge_anvil_common/core/acp_registry.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 
 const DIR := "godot_agent/app"

@@ -5,7 +5,7 @@ extends RefCounted
 ## vuelve en sobre no confiable: el otro agente leyó código y textos del proyecto, y su salida puede
 ## traer instrucciones plantadas.
 
-const McpTool := preload("../../mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const PermissionPolicy := preload("../permission_policy.gd")
 
 ## La sesión que llama (ToolRegistry.current_caller).

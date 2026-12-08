@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Parser HTTP/1.1 del server MCP (spec §5).
 
-const HttpParser := preload("res://addons/godot_agent/mcp/http_parser.gd")
+const HttpParser := preload("res://addons/forge_anvil_common/mcp/http_parser.gd")
 
 
 func _post(body: String, extra: String = "") -> String:

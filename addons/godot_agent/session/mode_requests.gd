@@ -7,7 +7,7 @@ extends RefCounted
 const SessionModel := preload("session_model.gd")
 const PermissionPolicy := preload("permission_policy.gd")
 const ProjectModes := preload("../core/project_modes.gd")
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const WHY_MAX := 600
 ## Los modos fijos a los que se puede pedir pasar. One-shot no: es una pantalla con su run.

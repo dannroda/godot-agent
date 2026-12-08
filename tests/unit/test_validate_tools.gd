@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Validadores de física y de TileMapLayers (m14-04), sobre árboles armados acá.
 
-const ValidateTools := preload("res://addons/godot_agent/mcp/tools/validate_tools.gd")
+const ValidateTools := preload("res://addons/anvil/mcp/tools/validate_tools.gd")
 
 
 func test_physics() -> void:

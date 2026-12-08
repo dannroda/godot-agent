@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Revisión vigente (spec §9.4, D23): ingesta del turno, descartar, alcance, prompts y CLAUDE.md.
 
 const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
+const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
 
 const TURN := "Revisé src/.\n```json\n{\"findings\": [\n {\"path\": \"src/player.gd\", \"line\": 20, \"severity\": \"perf\", \"title\": \"get_node en _process\", \"body\": \"Cada frame.\", \"suggestion\": \"@onready var sprite := $Sprite\"},\n {\"path\": \"src/player.gd\", \"line\": 8, \"severity\": \"bug\", \"title\": \"Sin delta\", \"body\": \"Depende de los FPS.\", \"suggestion\": \"position += velocity * delta\"},\n {\"path\": \"src/ui/hud.gd\", \"line\": 3, \"severity\": \"order\", \"title\": \"Lee antes de _ready\", \"body\": \"\", \"suggestion\": \"\"}\n]}\n```"
 
@@ -223,7 +223,7 @@ func test_playtest_memory() -> void:
 
 func test_playtest_memory_not_a_bug_in_envelope() -> void:
 	# m15-24: las firmas «no es un bug» traen nombres de nodos y títulos del juego.
-	var UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
+	var UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 	var dir := temp_dir("playtest_memory_sig_%d" % Time.get_ticks_usec())
 	var memory := ReviewStore.PlaytestMemory.new(dir + "/memory")
 	var project := dir + "/project"

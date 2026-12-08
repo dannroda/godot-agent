@@ -16,7 +16,7 @@ signal disabled_changed(names: PackedStringArray)
 ## Agregar el marketplace sugerido e instalar sus plugins (lo corre la ventana, con el CLI).
 signal suggested_install_requested
 
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const SkillCatalog := preload("../../extensions/skill_catalog.gd")
 const ExtensionsUi := preload("extensions_ui.gd")

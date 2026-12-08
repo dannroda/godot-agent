@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Supervisor del editor (m19-03): la última versión buena de las bibliotecas, el rollback, el
 ## backtrace del log y el supervisor de verdad con un editor falso (fixtures/supervisor).
 
-const State := preload("res://addons/godot_agent/supervisor/supervisor_state.gd")
-const Snapshot := preload("res://addons/godot_agent/supervisor/extension_snapshot.gd")
-const SupervisorClient := preload("res://addons/godot_agent/supervisor/supervisor_client.gd")
-const SUPERVISOR := "res://addons/godot_agent/supervisor/editor_supervisor.gd"
+const State := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
+const Snapshot := preload("res://addons/forge_anvil_common/supervisor/extension_snapshot.gd")
+const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
+const SUPERVISOR := "res://addons/forge_anvil_common/supervisor/editor_supervisor.gd"
 const FAKE_EDITOR := "res://tests/fixtures/supervisor/fake_editor.gd"
 
 const GDEXTENSION := """[configuration]

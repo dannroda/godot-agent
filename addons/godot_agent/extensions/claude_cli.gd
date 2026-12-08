@@ -5,8 +5,8 @@ extends RefCounted
 ## en la carpeta del proyecto, para que `.mcp.json` y el scope local sean los de este proyecto.
 ## Si `claude` no está en el PATH, usa el que trae el adaptador ACP en la cache de npx.
 
-const AgentProcess := preload("../transport/agent_process.gd")
-const CommandResolver := preload("../transport/command_resolver.gd")
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
 
 ## Lo que puede tardar un comando antes de cortarlo (un install clona un repo).
 const DEFAULT_TIMEOUT_MS := 180000

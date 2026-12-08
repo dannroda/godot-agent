@@ -2,12 +2,12 @@ extends "test_case.gd"
 ## Reglas por archivo (m11-25): los tres formatos, los globs, qué se manda y cuándo.
 
 const PathRules := preload("res://addons/godot_agent/core/path_rules.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const ToolRegistry := preload("res://addons/godot_agent/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/godot_agent/mcp/mcp_tool.gd")
+const ToolRegistry := preload("res://addons/anvil/mcp/tool_registry.gd")
+const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const InstructionsTab := preload("res://addons/godot_agent/ui/extensions/instructions_tab.gd")
 
 const SHADERS := "---\ntrigger: glob\nglobs: \"*.gdshader, shaders/**\"\ndescription: Shader rules\n---\nUse `hint_range` on every float uniform.\n"

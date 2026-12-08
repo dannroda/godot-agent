@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Invariantes por frame y presupuestos de las regresiones (m11-44).
 
-const RegressionChecks := preload("res://addons/godot_agent/playtest/runtime/regression_checks.gd")
-const PlaytestRegressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
-const MutationTesting := preload("res://addons/godot_agent/playtest/mutation/mutation_testing.gd")
+const RegressionChecks := preload("res://addons/forge_anvil_common/playtest/runtime/regression_checks.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
 
 
 func test_invariant_breaks_once_with_frame_and_value() -> void:

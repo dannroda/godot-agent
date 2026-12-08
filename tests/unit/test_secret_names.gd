@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const SecretNames := preload("res://addons/godot_agent/core/secret_names.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/mcp/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
 
 
 func test_secret_names() -> void:

@@ -12,7 +12,7 @@ extends Control
 
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("../../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const SIZE_PX := 16
 const RING_WIDTH_PX := 2.5

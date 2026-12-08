@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
 const QuotaRing := preload("res://addons/godot_agent/ui/dock/quota_ring.gd")
-const AgentLog := preload("res://addons/godot_agent/core/agent_log.gd")
+const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
 
 const NOW := 1792560000

@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## AgentProcess con procesos reales (sh): líneas de stdout y stderr, exit después de la última
 ## línea, y que recargar el script con el proceso corriendo no tire el editor (D35: sin threads).
 
-const AgentProcess := preload("res://addons/godot_agent/transport/agent_process.gd")
-const ProcessTree := preload("res://addons/godot_agent/transport/process_tree.gd")
-const SCRIPT_PATH := "res://addons/godot_agent/transport/agent_process.gd"
+const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const ProcessTree := preload("res://addons/forge_anvil_common/transport/process_tree.gd")
+const SCRIPT_PATH := "res://addons/forge_anvil_common/transport/agent_process.gd"
 const TIMEOUT_MS := 8000
 
 

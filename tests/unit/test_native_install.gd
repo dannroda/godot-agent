@@ -3,13 +3,13 @@ extends "test_case.gd"
 ## reescritas, la revisión del .gdextension, lo preparado y su entrada en el reinicio, y la tool, que
 ## no instala si los tests no pasan.
 
-const NativeInstall := preload("res://addons/godot_agent/core/native_install.gd")
-const DiagnosticTools := preload("res://addons/godot_agent/mcp/tools/diagnostic_tools.gd")
-const SupervisorState := preload("res://addons/godot_agent/supervisor/supervisor_state.gd")
-const ReadTools := preload("res://addons/godot_agent/mcp/tools/read_tools.gd")
-const FileTools := preload("res://addons/godot_agent/mcp/tools/file_tools.gd")
-const ProtectedPaths := preload("res://addons/godot_agent/core/protected_paths.gd")
-const ExtensionSnapshot := preload("res://addons/godot_agent/supervisor/extension_snapshot.gd")
+const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
+const DiagnosticTools := preload("res://addons/anvil/mcp/tools/diagnostic_tools.gd")
+const SupervisorState := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
+const ReadTools := preload("res://addons/anvil/mcp/tools/read_tools.gd")
+const FileTools := preload("res://addons/anvil/mcp/tools/file_tools.gd")
+const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ExtensionSnapshot := preload("res://addons/forge_anvil_common/supervisor/extension_snapshot.gd")
 
 ## Las features de un editor de Linux (single y double) para check().
 const LINUX: PackedStringArray = ["linux", "x86_64", "64", "pc", "debug", "editor", "single", "threads"]

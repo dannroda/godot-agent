@@ -4,7 +4,7 @@ extends RefCounted
 ## cuentas y perfiles configurados (AccountChoices.list), marcando la que está en uso y la cuota que
 ## se sabe de cada una; después, iniciar sesión con otra cuenta y «ya cambié en una terminal».
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const ALREADY_SWITCHED := 1000
 const CHOICE_BASE := 2000

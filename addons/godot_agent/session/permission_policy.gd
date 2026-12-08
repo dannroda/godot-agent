@@ -4,11 +4,11 @@ extends RefCounted
 ## sesión" quedan en memoria y se pierden con la sesión.
 
 const SessionModel := preload("session_model.gd")
-const I18n := preload("../core/i18n.gd")
-const ExternalMcpServers := preload("../mcp/external_mcp_servers.gd")
-const ScopeCompass := preload("../mcp/scope_compass.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
 const ToolCall := preload("tool_call.gd")
-const ToolGroups := preload("../mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
 
 const ALLOW := "allow"
 const ASK := "ask"

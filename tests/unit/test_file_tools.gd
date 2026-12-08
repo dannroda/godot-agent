@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## move_file (m14-05): las rutas relativas de los scripts se recalculan al mover.
 
-const FileTools := preload("res://addons/godot_agent/mcp/tools/file_tools.gd")
+const FileTools := preload("res://addons/anvil/mcp/tools/file_tools.gd")
 const DIR := "res://tests/tmp/unit_relative"
 
 

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Conversión de valores JSON a propiedades de Godot (tools de edición, spec §6).
 
-const ValueCoercion := preload("res://addons/godot_agent/mcp/tools/value_coercion.gd")
+const ValueCoercion := preload("res://addons/anvil/mcp/tools/value_coercion.gd")
 
 
 func _ok(target: Object, property: String, value: Variant) -> Variant:

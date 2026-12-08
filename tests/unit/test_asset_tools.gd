@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## Tools del Asset Store y de plugins (m7-39): addons_list, plugin_enable (sin tocar el harness),
 ## el informe de asset_install y los permisos.
 
-const AssetTools := preload("res://addons/godot_agent/mcp/tools/asset_tools.gd")
-const UntrustedText := preload("res://addons/godot_agent/mcp/untrusted_text.gd")
-const AddonUpdater := preload("res://addons/godot_agent/core/addon_updater.gd")
+const AssetTools := preload("res://addons/anvil/mcp/tools/asset_tools.gd")
+const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
 const GodotAddonsTab := preload("res://addons/godot_agent/ui/extensions/godot_addons_tab.gd")
@@ -90,7 +90,7 @@ func test_update_summary() -> void:
 	assert_true(report.begins_with("Updated me/thing v2.0: 2 files (1 replaced, 1 old ones removed)."), "informe: %s" % report)
 
 
-class FakeStore extends "res://addons/godot_agent/core/asset_store.gd":
+class FakeStore extends "res://addons/forge_anvil_common/core/asset_store.gd":
 	func check_updates(plugins: Array[Dictionary]) -> Dictionary:
 		var updates: Array[Dictionary] = []
 		for plugin: Dictionary in plugins:

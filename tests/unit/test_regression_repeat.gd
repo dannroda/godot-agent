@@ -2,11 +2,11 @@ extends "test_case.gd"
 ## m11-42: repetir las regresiones N veces, pass^k, marcar las inestables y que una inestable no
 ## rompa el CI salvo que se pida.
 
-const RunTools := preload("res://addons/godot_agent/mcp/tools/run_tools.gd")
-const PlaytestRegressions := preload("res://addons/godot_agent/review/playtest_regressions.gd")
-const RegressionsWorkflow := preload("res://addons/godot_agent/review/regressions_workflow.gd")
-const RegressionCli := preload("res://addons/godot_agent/playtest/regression_cli.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const RunTools := preload("res://addons/anvil/mcp/tools/run_tools.gd")
+const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
+const RegressionCli := preload("res://addons/forge_anvil_common/playtest/regression_cli.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const DIR := "user://test_regression_repeat"
 
@@ -113,7 +113,7 @@ func test_report_keeps_the_worst_measure() -> void:
 func test_workflow_passes_the_options() -> void:
 	assert_eq(RegressionsWorkflow.cli_options(1, false), PackedStringArray(), "por defecto, nada")
 	var text := RegressionsWorkflow.workflow_text("4.7.2-stable", false, "", false, 3, true)
-	assert_true(text.contains("--script res://addons/godot_agent/playtest/regression_cli.gd -- --repeat=3 --fail-on-flaky 2>&1 | tee"), "headless con las opciones")
+	assert_true(text.contains("--script res://addons/forge_anvil_common/playtest/regression_cli.gd -- --repeat=3 --fail-on-flaky 2>&1 | tee"), "headless con las opciones")
 	var render := RegressionsWorkflow.workflow_text("4.7.2-stable", true, "", false, 4)
 	assert_true(render.contains("regression_cli.gd -- --repeat=4 2>&1"), "bajo Xvfb también")
 	assert_false(RegressionsWorkflow.workflow_text("4.7.2-stable", false).contains("--repeat"), "sin repetir, como antes")

@@ -9,10 +9,10 @@ extends RefCounted
 ## del menú ⋯ pasa por el mismo camino, sin pestaña que lo pida.
 
 const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
-const SupervisorClient := preload("res://addons/godot_agent/supervisor/supervisor_client.gd")
+const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
 const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const I18n := preload("res://addons/godot_agent/core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
 const TARGET_PLUGIN := "godot_agent"
 const REASON := "the check enabled a plugin"
