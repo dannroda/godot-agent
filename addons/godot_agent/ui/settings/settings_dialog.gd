@@ -1506,8 +1506,5 @@ func _spin_row(page: VBoxContainer, text: String, min_value: float, max_value: f
 
 
 static func _lines(text: String) -> PackedStringArray:
-	var result: PackedStringArray = []
-	for line: String in text.split("\n"):
-		if not line.strip_edges().is_empty():
-			result.append(line.strip_edges())
-	return result
+	var lines := Array(text.split("\n")).map(func(line: String) -> String: return line.strip_edges())
+	return PackedStringArray(lines.filter(func(line: String) -> bool: return not line.is_empty()))
