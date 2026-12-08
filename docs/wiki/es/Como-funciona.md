@@ -31,9 +31,25 @@ El agente recibe además la ruta del binario del editor abierto, en `$GODOT` y e
 
 ## El servidor MCP: las herramientas del editor
 
-El harness levanta un servidor MCP en `127.0.0.1` (nunca en otra interfaz), con un token Bearer que cambia en cada arranque, y se lo pasa al agente al abrir la sesión. Si un agente no soporta MCP por HTTP, un puente stdio que corre con el mismo binario de Godot hace de intermediario.
+Anvil levanta un servidor MCP en `127.0.0.1` (nunca en otra interfaz), con un token Bearer que cambia en cada arranque, y el harness se lo pasa al agente al abrir la sesión. Si un agente no soporta MCP por HTTP, un puente stdio que corre con el mismo binario de Godot hace de intermediario.
 
 Por ahí el agente llama a las tools `godot.*`: leer el árbol de la escena, editar nodos, correr el juego, capturar frames, leer errores. Ver [Herramientas del editor](Herramientas-del-editor.md). Cada llamada pasa antes por la política de permisos. Además, cada tool le dice al cliente si solo lee, si puede pisar o borrar, o si sale a internet; el texto de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) vuelve dentro de un sobre no confiable; y una llamada de más de 2 segundos informa su progreso para que el cliente siga esperando. Ver [Herramientas del editor → Detalles](Herramientas-del-editor.md#detalles).
+
+## Dos plugins
+
+Las herramientas del editor y el agente son dos plugins aparte:
+
+- **Anvil** (`addons/anvil`) es el server MCP con las tools `godot.*`. Sin el harness funciona igual con cualquier agente que hable MCP.
+- **Godot Agent Harness** (`addons/godot_agent`) es el dock, el cliente ACP y todo lo demás. Sin Anvil abre sesiones igual, sin las tools `godot.*`, y le pasa al agente los [servers MCP de terceros](Settings.md) que configures, por ejemplo otro server MCP de Godot.
+- `addons/forge_anvil_common` es código que usan los dos. Viene en los dos zips y no es un plugin.
+
+Cuando están los dos, el harness se engancha a Anvil dentro del editor: las tarjetas de permiso de cada pestaña, deshacer desde el chat, las @-menciones y el chip del juego salen de ahí. Si se deshabilita Anvil, el harness lo suelta, y lo vuelve a tomar al habilitarlo. Una sesión abierta en el medio recibe las tools recién al reabrirla.
+
+### Anvil con otro agente
+
+Decile al agente que lea `addons/anvil/CONNECT.md` y se conecte: ahí le explica los pasos a cualquier agente. Con el editor abierto, Anvil mantiene `.godot/anvil/connection.json` en el proyecto (solo legible para tu usuario, y afuera de git y de los exports), con la dirección de este arranque, un token propio para agentes externos y las entradas `mcpServers` listas para usar. La entrada stdio corre un puente chico con el binario de Godot del editor, que lee el archivo en cada conexión. Por eso sigue andando después de reiniciar el editor (el puerto cambia, el token no), y como no tiene secretos puede ir en `.mcp.json`. **Proyecto → Herramientas → Anvil: copiar la config MCP** deja esa misma entrada en el portapapeles. Para cambiar el token, borrá `user://anvil/external_token` y reiniciá el editor.
+
+Sin el harness, cada tool que no solo lee pregunta en un diálogo del editor: **Permitir**, **Denegar** o **Permitir este tipo de herramienta hasta que se reinicie el editor**. Si no contestás en 5 minutos, se niega. Las de lectura y diagnóstico no preguntan. Las llamadas con ese token preguntan en el diálogo aunque el harness esté instalado, porque no son de ninguna pestaña.
 
 ## El editor al día
 

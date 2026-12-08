@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Changed
+
+- **The editor tools are now a plugin of their own: Anvil.** The `godot.*` MCP server moved from the harness to `addons/anvil`, which works with any agent that speaks MCP: tell the agent to read `addons/anvil/CONNECT.md` and it can connect on its own, or copy the entry from **Project → Tools → Anvil: copy the MCP config**. That entry keeps working after the editor restarts and has no secrets. Tools that change the project ask in an editor dialog. The harness works without Anvil too, with the MCP servers you set up. Each release now has two zips, `godot-agent-harness-vX.Y.Z.zip` and `anvil-vX.Y.Z.zip`, and both bring `addons/forge_anvil_common`. **Updating from 0.4.2:** after **Update** restarts the editor, the harness offers to download Anvil and the shared library from the same release, enables Anvil and restarts again. From then on, **Update** updates the three folders together. The MCP port setting moves to `anvil/mcp/port` on its own, and the project's own tools keep working.
+
 ### Added
 
 - **Move an existing Google Antigravity profile to `agy acp`.** A profile that still runs the `antigravity-acp` downloaded from the ACP registry shows **Switch to agy acp** in Settings → Agents when the Antigravity CLI is installed: it keeps the profile's id, name, environment and account, and brings the orchestrator models and plan mode.

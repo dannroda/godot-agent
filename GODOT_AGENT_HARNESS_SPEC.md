@@ -68,7 +68,8 @@ Godot editor (hilo principal)
    │      ▲ líneas JSON          │
    ├─ AgentProcess ───── OS.execute_with_pipe + lectura por frame (stdout/stderr) ⇄ proceso agente
    │
-   ├─ McpServer ──────── TCPServer 127.0.0.1:<puerto> · HTTP mínimo · Streamable HTTP (JSON)
+   ├─ (Anvil, plugin aparte: addons/anvil, D63) ── se publica en Engine.get_meta(&"anvil")
+   │   └─ McpServer ──── TCPServer 127.0.0.1:<puerto> · HTTP mínimo · Streamable HTTP (JSON)
    │      └─ ToolRegistry ── tools godot.* (lectura, edición, ejecución)
    ├─ PermissionPolicy ─ matriz modo × grupo de herramienta → allow / ask / deny
    ├─ Checkpoints ────── git (rama/commit temporal) antes de tareas de One-shot
