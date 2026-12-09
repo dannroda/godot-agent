@@ -162,8 +162,14 @@ func test_registry() -> void:
 		asked.append([group, title, description])
 		return true
 	var held: Dictionary = await registry.call_tool("run", {"method": "echo", "params": {"text": "hi"}})
-	assert_true(held.isError and str(held.content[0].text).contains("no method"), "sin aprobar, godot.run no la conoce: %s" % held.content[0].text)
+	assert_true(held.isError and str(held.content[0].text).contains("not approved on this machine") and str(held.content[0].text).contains("AnvilMcp: approve the project's tools"), "sin aprobar, godot.run dice que la apruebe el usuario y dónde (m13-36): %s" % held.content[0].text)
 	assert_true(asked.is_empty(), "y no pide permiso")
+	var detail: Dictionary = await registry.call_tool("methods", {"method": "echo"})
+	assert_true(detail.isError and str(detail.content[0].text).contains("not approved"), "godot.methods {method} dice lo mismo: %s" % detail.content[0].text)
+	var waiting: Dictionary = await registry.call_tool("methods", {})
+	assert_true(str(waiting.content[0].text).contains("- echo [project tool, not approved on this machine"), "godot.methods lista las que esperan: %s" % waiting.content[0].text)
+	var unknown: Dictionary = await registry.call_tool("run", {"method": "nope", "params": {}})
+	assert_true(str(unknown.content[0].text).contains("There is no method 'nope'"), "una que no existe sigue siendo «no existe»")
 	_approve_all(loader)
 	var listed: Dictionary = await registry.call_tool("methods", {"query": "project"})
 	assert_true(str(listed.content[0].text).contains("echo(text) [project tool]: Echoes the text."), "godot.methods la lista: %s" % listed.content[0].text)
@@ -189,6 +195,19 @@ func test_registry() -> void:
 	_approve_all(loader)
 	var reloaded: Dictionary = await registry.call_tool("run", {"method": "echo", "params": {"text": "hi"}})
 	assert_true(str(reloaded.content[0].text).contains("ECHO"), "aprobada de nuevo, corre la versión nueva: %s" % reloaded.content[0].text)
+
+
+## El diálogo de AnvilMcp para aprobarlas sin ForgeAgent (m13-36): qué muestra y qué guarda.
+func test_anvil_approval_dialog_helpers() -> void:
+	var Anvil: Script = load("res://addons/anvil_mcp/plugin.gd")
+	var held: Array = [{"name": "echo", "command": "res://agent_tools/echo.gd\n@tool", "key": "k1"}, {"name": "bad", "command": "x", "key": ""}]
+	var text: String = Anvil.held_text(held)
+	assert_true(text.begins_with("godot.echo\nres://agent_tools/echo.gd\n@tool"), "cada una con su nombre, ruta y código: %s" % text)
+	var current := {"old": "2026-01-01"}
+	var approved: Dictionary = Anvil.approved_with(current, held, "2026-12-09")
+	assert_eq(approved, {"old": "2026-01-01", "k1": "2026-12-09"}, "suma las claves con la fecha, sin las vacías")
+	assert_eq(current, {"old": "2026-01-01"}, "no toca las de antes")
+	assert_eq(Anvil.approved_with(null, held, "d"), {"k1": "d"}, "sin aprobaciones previas")
 
 
 func test_helpers_reload() -> void:

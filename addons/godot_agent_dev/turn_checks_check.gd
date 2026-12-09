@@ -213,7 +213,7 @@ func _project_tool(plugin: Object, config: Object, store: Object) -> void:
 	var notice: Object = _notice_with("«echo_probe»")
 	_expect(str(notice.get(&"text")).contains("not approved on this machine"), "el aviso dice por qué · %s" % notice.get(&"text"))
 	var held: Dictionary = await registry.call(&"call_tool", "run", call)
-	_expect(bool(held.isError) and str(held.content[0].text).contains("no method"), "sin aprobar, godot.run no la conoce · %s" % held.content[0].text)
+	_expect(bool(held.isError) and str(held.content[0].text).contains("not approved on this machine"), "sin aprobar, godot.run dice que la apruebe el usuario (m13-36) · %s" % held.content[0].text)
 	var row := (registry.call(&"catalog") as Array).filter(func(entry: Dictionary) -> bool: return entry.name == "echo_probe")
 	_expect(row.size() == 1 and row[0].has("held"), "la pestaña Tools la muestra frenada · %s" % [row])
 	var actions: Array = notice.get(&"actions")

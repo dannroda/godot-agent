@@ -83,6 +83,8 @@ var _categories: Dictionary = {}
 ## Las tools propias del proyecto (m11-46): un ProjectToolLoader. Se sincronizan antes de cada
 ## godot.methods, godot.run, catálogo y tools/list, así una tool nueva o editada entra sin reiniciar.
 var project_tools: RefCounted
+## Lo que se le dice al agente de una tool del proyecto frenada (m13-36): no la puede aprobar él.
+const HELD_NOTE := "not approved on this machine yet: ask the user to read its code and approve it in the Godot editor (Project → Tools → AnvilMcp: approve the project's tools)"
 var _project_names: PackedStringArray = []
 
 
@@ -285,7 +287,7 @@ func call_tool(tool_name: String, args: Variant, caller: String = "") -> Diction
 			_log_call(tool_name, args, result, Time.get_ticks_msec() - started)
 			return result
 		if not _tools.has(str(args.method)):
-			result = McpTool.error("There is no method '%s'. godot.methods lists them." % args.method)
+			result = McpTool.error(_not_loaded(str(args.method), "There is no method '%s'. godot.methods lists them." % args.method))
 			_log_call(tool_name, args, result, Time.get_ticks_msec() - started)
 			return result
 		tool_name = str(args.method)
@@ -433,7 +435,7 @@ func _methods(args: Dictionary) -> Dictionary:
 	if not wanted.is_empty():
 		var tool: McpTool = _tools.get(wanted)
 		if tool == null:
-			return McpTool.error("There is no method '%s'. godot.methods without arguments lists them." % wanted)
+			return McpTool.error(_not_loaded(wanted, "There is no method '%s'. godot.methods without arguments lists them." % wanted))
 		var lines: PackedStringArray = ["%s (permission group %s)" % [tool.name, tool.group], tool.full_description(), "Parameters (JSON schema):", JSON.stringify(tool.input_schema)]
 		lines.append("Call: godot.run with {\"method\": \"%s\", \"params\": {…}}." % tool.name)
 		return McpTool.text("\n".join(lines))
@@ -451,10 +453,23 @@ func _methods(args: Dictionary) -> Dictionary:
 			params.append(param if param in required else param + "?")
 		var mark := " [project tool]" if tool_name in _project_names else ""
 		lines.append("- %s(%s)%s: %s" % [tool_name, ", ".join(params), mark, _first_sentence(tool.description)])
+	for entry: Dictionary in project_tools.call(&"entries") if project_tools != null else []:
+		if entry.state == "held" and (query.is_empty() or str(entry.name).contains(query)):
+			lines.append("- %s [project tool, %s]" % [entry.name, HELD_NOTE])
 	if lines.is_empty():
 		return McpTool.text("No method matches '%s'." % query)
 	lines.insert(0, "Extra methods (call with godot.run {method, params}; godot.methods {method} shows the details):")
 	return McpTool.text("\n".join(lines))
+
+
+## Por qué no está una tool del proyecto que no cargó (frenada o con error); si no es del proyecto, `fallback`.
+func _not_loaded(tool_name: String, fallback: String) -> String:
+	for entry: Dictionary in project_tools.call(&"entries") if project_tools != null else []:
+		if entry.name == tool_name and entry.state == "held":
+			return "'%s' is a project tool %s." % [tool_name, HELD_NOTE]
+		if entry.name == tool_name and entry.state == "error":
+			return "The project tool '%s' (%s) didn't load: %s" % [tool_name, entry.path, entry.error]
+	return fallback
 
 
 static func _first_sentence(text: String) -> String:
