@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
 ### Added
 
 - **AnvilMcp works with the editor closed, and one MCP entry serves every project.** The stdio entry from **Project → Tools → AnvilMcp: copy the MCP config** now finds the editor of the project the agent runs in on its own, so you add it once, for your user. With no editor open, it starts one without a window that answers the tools that read or diagnose, and the other tools ask you to open the editor; when you open it, the tools move there. With several editors open, in one project or several, the tools use the newest editor of the agent's project, and the new `editors` tool lists them all and switches to another. An entry you copied before also gets this, once the editor updates the bridge.
