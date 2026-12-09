@@ -54,7 +54,6 @@ func _build() -> void:
 	_needs_label = ExtensionsUi.muted("")
 	page.add_child(_needs_label)
 	_name_edit = _labeled_line(page, I18n.t("Name"), "ProfileName")
-	_name_edit.text_changed.connect(func(_t: String) -> void: _refresh_preview())
 	_env_edit = _labeled_line(page, I18n.t("API key environment variable"), "ApiKeyEnvVar")
 	_env_edit.text_changed.connect(func(_t: String) -> void: _on_env_changed())
 	_env_status_label = ExtensionsUi.muted("")
