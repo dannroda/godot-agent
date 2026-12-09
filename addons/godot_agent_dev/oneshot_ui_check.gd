@@ -12,6 +12,7 @@ extends RefCounted
 
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
 const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")
 const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
@@ -152,7 +153,7 @@ func run_oneshot(tree: SceneTree, shot_path: String = "") -> PackedStringArray:
 	_check((_screen.get(&"_banner") as Control).visible and _text(&"_banner_label") == I18n.t("Quota at %d %%: pauses when the current task or turn finishes") % 91, "banner de cuota: " + _text(&"_banner_label"))
 	_check(_text(&"_countdown_label").contains(I18n.t("Paused for quota before “%s”") % "Puntaje y saque"), "cuenta regresiva: " + _text(&"_countdown_label"))
 	_check(_text(&"_rule_label") == I18n.t("Quota at %d %%: pauses when the current task or turn finishes") % 91, "regla de cuota: " + _text(&"_rule_label"))
-	_check(((_screen.get(&"_quota_row") as Dictionary).label as Label).text == I18n.t("Quota") + "  91 %", "barra de cuota: " + ((_screen.get(&"_quota_row") as Dictionary).label as Label).text)
+	_check(((_screen.get(&"_quota_row") as Dictionary).label as Label).text == I18n.t("Quota") + "  " + QuotaMonitor.left_text(0.91), "barra de cuota (lo que queda): " + ((_screen.get(&"_quota_row") as Dictionary).label as Label).text)
 	_check(((_screen.get(&"_budget_rows") as Dictionary)[OneShotRun.BUDGET_PLAYTESTS].label as Label).text == I18n.t("Playtests") + "  1 / 10", "barra de playtests")
 	_check((_screen.get(&"_pause_button") as Button).text == I18n.t("Resume"), "el botón dice Retomar")
 	_check(_rows(&"_plan_list") == 3, "tres tareas en el plan (%d)" % _rows(&"_plan_list"))
