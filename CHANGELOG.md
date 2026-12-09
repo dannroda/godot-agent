@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
 ### Changed
 
 - **The editor tools are now a plugin of their own: AnvilMcp.** The `godot.*` MCP server moved from the harness to `addons/anvil_mcp`, which works with any agent that speaks MCP: tell the agent to read `addons/anvil_mcp/CONNECT.md` and it can connect on its own, or copy the entry from **Project → Tools → AnvilMcp: copy the MCP config**. That entry keeps working after the editor restarts and has no secrets. Tools that change the project ask in an editor dialog. The harness works without AnvilMcp too, with the MCP servers you set up. Each release now has two zips, `godot-agent-harness-vX.Y.Z.zip` and `anvil-mcp-vX.Y.Z.zip`, and both bring `addons/forge_anvil_common`. **The agent plugin is now ForgeAgent, in `addons/forge_agent`.** **Updating from 0.4.2:** after **Update** restarts the editor, a dialog offers to download ForgeAgent, AnvilMcp and the shared library from the same release. It moves your project config, enables both plugins, removes `addons/godot_agent` and restarts again. From then on, **Update** updates the three folders together. If you install by hand over 0.4.2, delete `addons/godot_agent` first. Project tools that extend `res://addons/godot_agent/api/agent_tool.gd` are switched to the AnvilMcp path on their own and stay approved. The MCP port setting moves to `anvil/mcp/port` on its own, and the project's own tools keep working.
