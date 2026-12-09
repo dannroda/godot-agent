@@ -68,7 +68,8 @@ func _install(version: String) -> void:
 	ProjectSettings.set_setting("editor_plugins/enabled", enabled_after(ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray())))
 	ProjectSettings.save()
 	remove_tree(ProjectSettings.globalize_path(OLD_DIR))
-	EditorInterface.restart_editor(true)
+	# Diferido: acá todavía se está emitiendo request_completed del HTTPRequest, que el reinicio libera.
+	EditorInterface.restart_editor.call_deferred(true)
 
 
 func _fail(problem: String, version: String) -> void:
