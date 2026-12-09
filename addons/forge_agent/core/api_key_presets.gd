@@ -65,7 +65,7 @@ const PRESETS: Array[Dictionary] = [
 		"args": ["-y", "@agentclientprotocol/claude-agent-acp"],
 		"env_var": "ANTHROPIC_AUTH_TOKEN",
 		"default_source_var": "DEEPSEEK_API_KEY",
-		"extra_env": {"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic"},
+		"extra_env": {"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic", "ANTHROPIC_API_KEY": ""},
 		"model_mode": "env",
 		"model_env": "ANTHROPIC_MODEL",
 		"model_placeholder": "deepseek-chat",

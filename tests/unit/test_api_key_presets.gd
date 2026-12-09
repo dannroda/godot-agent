@@ -62,6 +62,13 @@ func test_other_provider_presets() -> void:
 		"ANTHROPIC_API_KEY": "",
 	}, "OpenRouter mapea ANTHROPIC_AUTH_TOKEN y base URL")
 
+	var deepseek := ApiKeyPresets.build_profile(by_id["deepseek-claude"])
+	assert_eq(deepseek.env, {
+		"ANTHROPIC_AUTH_TOKEN": "$DEEPSEEK_API_KEY",
+		"ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+		"ANTHROPIC_API_KEY": "",
+	}, "DeepSeek mapea ANTHROPIC_AUTH_TOKEN, base URL y limpia ANTHROPIC_API_KEY")
+
 
 func test_validate_env_var_and_unique_id() -> void:
 	assert_eq(ApiKeyPresets.validate_env_var("GEMINI_API_KEY"), "", "nombre válido")
