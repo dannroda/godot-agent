@@ -58,6 +58,8 @@ func _enter_tree() -> void:
 	add_child(anvil)
 	anvil.start()
 	add_tool_menu_item(_menu_label(), _copy_config)
+	add_tool_menu_item(_approve_menu_label(), _review_held_tools)
+	_announce_held_tools.call_deferred()
 	_export_plugin = load(EXPORT_PLUGIN_PATH).new()
 	_export_plugin.remove_playtest_autoload = anvil.remove_playtest_autoload
 	add_export_plugin(_export_plugin)
@@ -65,6 +67,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	remove_tool_menu_item(_menu_label())
+	remove_tool_menu_item(_approve_menu_label())
 	if _export_plugin:
 		remove_export_plugin(_export_plugin)
 		_export_plugin = null
@@ -88,6 +91,77 @@ func _copy_config() -> void:
 		return
 	DisplayServer.clipboard_set(config)
 	EditorInterface.get_editor_toaster().push_toast(I18n.t("Copied: paste it into your agent's MCP configuration (for example .mcp.json). Calls that change the project ask here first."))
+
+
+static func _approve_menu_label() -> String:
+	var I18n: Script = load(I18N_PATH)
+	return I18n.t("AnvilMcp: approve the project's tools…")
+
+
+## Al arrancar, si hay tools del proyecto sin aprobar en esta máquina, dónde aprobarlas. Con ForgeAgent
+## activo no: él las avisa en el chat, con su propio botón.
+func _announce_held_tools() -> void:
+	if not is_instance_valid(anvil) or EditorInterface.is_plugin_enabled("forge_agent"):
+		return
+	var held: Array = anvil.held_project_tools()
+	if held.is_empty():
+		return
+	var I18n: Script = load(I18N_PATH)
+	EditorInterface.get_editor_toaster().push_toast(I18n.t("%d project tools wait for your approval on this machine: Project → Tools → AnvilMcp: approve the project's tools.") % held.size(), EditorToaster.SEVERITY_WARNING)
+
+
+## Proyecto → Herramientas: las tools del proyecto sin aprobar, con su ruta y su código, y un botón para
+## aprobarlas en esta máquina. Es la misma aprobación que da ForgeAgent (KEY_APPROVED).
+func _review_held_tools() -> void:
+	var I18n: Script = load(I18N_PATH)
+	var held: Array = anvil.held_project_tools() if is_instance_valid(anvil) else []
+	if held.is_empty():
+		EditorInterface.get_editor_toaster().push_toast(I18n.t("No project tools wait for approval."))
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = I18n.t("Approve the project's tools")
+	dialog.ok_button_text = I18n.t("Approve on this machine")
+	var box := VBoxContainer.new()
+	var label := Label.new()
+	label.text = I18n.t("These tools come with the project and run inside the editor with your permissions. Read their code: approve them only if you trust it. A tool asks again if its code changes.")
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(label)
+	var code := TextEdit.new()
+	code.editable = false
+	code.text = held_text(held)
+	code.custom_minimum_size = Vector2(0, 320) * EditorInterface.get_editor_scale()
+	code.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(code)
+	dialog.add_child(box)
+	dialog.confirmed.connect(func() -> void:
+		var settings := EditorInterface.get_editor_settings()
+		var current: Variant = settings.get_setting(KEY_APPROVED) if settings.has_setting(KEY_APPROVED) else {}
+		settings.set_setting(KEY_APPROVED, approved_with(current, held, Time.get_date_string_from_system()))
+		anvil.held_project_tools()  # vuelve a mirar la carpeta: las aprobadas se cargan ya
+		EditorInterface.get_editor_toaster().push_toast(I18n.t("Approved on this machine: %s. Agents can use them now, with godot.run.") % ", ".join(PackedStringArray(held.map(func(item: Dictionary) -> String: return str(item.name)))))
+	)
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free()
+	)
+	EditorInterface.popup_dialog_centered(dialog, Vector2i(720, 0))
+
+
+## El texto del diálogo: cada tool con su nombre y lo que muestra el loader (ruta y código).
+static func held_text(held: Array) -> String:
+	var parts: PackedStringArray = []
+	for item: Dictionary in held:
+		parts.append("godot.%s\n%s" % [item.name, item.command])
+	return "\n\n".join(parts)
+
+
+## Las aprobaciones de la máquina con las de `held` agregadas (clave → fecha), sin tocar `current`.
+static func approved_with(current: Variant, held: Array, date: String) -> Dictionary:
+	var result: Dictionary = (current as Dictionary).duplicate() if current is Dictionary else {}
+	for item: Dictionary in held:
+		if not str(item.get("key", "")).is_empty():
+			result[str(item.key)] = date
+	return result
 
 
 ## Justo antes de correr el juego: el autoload de playtest si lo pidió una tool.

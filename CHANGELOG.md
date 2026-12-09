@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Fixed
+
+- **AnvilMcp can approve the project's own tools.** Tools in `res://agent_tools/` only load on a machine where their code was approved, and until now only ForgeAgent could approve them. Now **Project → Tools → AnvilMcp: approve the project's tools…** shows their code and approves them, the editor says so when some are waiting, and an agent that asks for one is told to ask you.
+
 ## [0.5.1] - 2026-12-09
 
 ### Fixed
