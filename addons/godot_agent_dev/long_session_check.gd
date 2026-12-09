@@ -4,9 +4,9 @@ extends RefCounted
 ## (texto en Markdown, streameado en chunks, alternado con tool calls). Mide los frames del editor
 ## mientras llega y comprueba el tope de vistas vivas y "Mostrar anteriores".
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const SCENARIO_PATH := "user://long_session.json"
 const PAIRS := 320
 const CHUNKS_PER_MESSAGE := 12

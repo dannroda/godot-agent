@@ -6,16 +6,16 @@ extends RefCounted
 ## log de permisos, y la sección «Modo Auto» de Settings → Permisos (ver la regla, borrarla y guardar).
 ## Deja project_config.tres como estaba.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ShellRules := preload("res://addons/godot_agent/session/shell_rules.gd")
-const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const PERMISSION_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/permission_view.gd"
-const AUTO_RULES_SCRIPT := "res://addons/godot_agent/ui/settings/auto_rules_page.gd"
-const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ShellRules := preload("res://addons/forge_agent/session/shell_rules.gd")
+const ProjectConfig := preload("res://addons/forge_agent/config/project_config.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const PERMISSION_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/permission_view.gd"
+const AUTO_RULES_SCRIPT := "res://addons/forge_agent/ui/settings/auto_rules_page.gd"
+const SettingsDialog := preload("res://addons/forge_agent/ui/settings/settings_dialog.gd")
 const TURN_TIMEOUT_S := 40.0
 const CARD_RULE := "npm test *"
 

@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## El contador vivo de cambios del turno (m11-34): cuenta desde el snapshot del principio del turno,
 ## a lo sumo cada THROTTLE_S, se borra al terminar y abre los cambios para ver (sin tocar).
 
-const TurnCounter := preload("res://addons/godot_agent/ui/turn_counter.gd")
-const TurnSnapshots := preload("res://addons/godot_agent/session/turn_snapshots.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const TurnCounter := preload("res://addons/forge_agent/ui/turn_counter.gd")
+const TurnSnapshots := preload("res://addons/forge_agent/session/turn_snapshots.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 

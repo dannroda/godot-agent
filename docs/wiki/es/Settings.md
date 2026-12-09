@@ -21,7 +21,7 @@ Lo que se agrega vive en [Extensiones](#extensiones), no en Settings: otros serv
 | Qué | Dónde | Alcance |
 |---|---|---|
 | Perfiles de agentes, puerto MCP, servidores MCP de todos tus proyectos, cuota, color de acento, ubicación del dock, idioma, completado (incluidos los perfiles LLM, sin keys) | `EditorSettings`, prefijo `godot_agent/` (las listas, como perfiles y servers, son arrays de diccionarios; hasta 0.1.15 eran texto JSON y se convierten al cargar) | tu usuario, todos los proyectos |
-| Permisos, servidores MCP del proyecto, presupuestos, checkpoints, umbral de loops, criterios, límites de las tools, carpetas extra, completado del proyecto | `res://addons/godot_agent/config/project_config.tres` | el proyecto (se puede commitear) |
+| Permisos, servidores MCP del proyecto, presupuestos, checkpoints, umbral de loops, criterios, límites de las tools, carpetas extra, completado del proyecto | `res://addons/forge_agent/config/project_config.tres` | el proyecto (se puede commitear) |
 | Modos del proyecto, recetas, herramientas del proyecto | `res://agent_modes/`, `res://agent_recipes/`, `res://agent_tools/` (carpetas que se eligen en las pestañas Recetas, Modos y Tools de Extensiones) | el proyecto (se comparte por git, queda afuera del export) |
 | Planes aprobados, handoffs, informes, playtests y regresiones | `.godot_agent/` en el proyecto | el proyecto |
 | Historial de sesiones | `user://godot_agent/sessions/` | tu usuario, este proyecto |
@@ -93,22 +93,22 @@ Los plugins se cargan al abrir la sesión: después de un cambio, la ventana ofr
 
 ## Export
 
-Un export plugin saltea todo `addons/godot_agent/` y quita el autoload de playtest, así que el addon nunca llega a un juego exportado.
+Un export plugin saltea todo `addons/forge_agent/` y quita el autoload de playtest, así que el addon nunca llega a un juego exportado.
 
-Como red de seguridad, por si exportás con el plugin deshabilitado, agregá `addons/godot_agent/*` al **filtro de exclusión** de cada preset (diálogo de Exportar, pestaña Recursos). **Settings → Avanzado → Export** muestra qué presets no lo tienen y lo agrega, previa confirmación. Reiniciá el editor después de usar ese botón, porque el editor tiene los presets en memoria.
+Como red de seguridad, por si exportás con el plugin deshabilitado, agregá `addons/forge_agent/*` al **filtro de exclusión** de cada preset (diálogo de Exportar, pestaña Recursos). **Settings → Avanzado → Export** muestra qué presets no lo tienen y lo agrega, previa confirmación. Reiniciá el editor después de usar ese botón, porque el editor tiene los presets en memoria.
 
 ## Actualizar el addon
 
 Al abrir el editor (como mucho una vez por día), el addon mira los [releases](https://github.com/dannroda/godot-agent/releases) de GitHub. Si hay una versión más nueva, aparece un aviso arriba del dock:
 
 - **Novedades**: las notas del release.
-- **Actualizar**: después de confirmar, baja el release, comprueba que el zip sea esa versión, guarda las escenas abiertas, cierra la sesión del agente, reemplaza `addons/godot_agent/` y reinicia el editor. Cuando vuelve el editor, las pestañas del agente se abren de nuevo con su sesión, como con **Reiniciar y retomar**.
+- **Actualizar**: después de confirmar, baja el release, comprueba que el zip sea esa versión, guarda las escenas abiertas, cierra la sesión del agente, reemplaza `addons/forge_agent/` y reinicia el editor. Cuando vuelve el editor, las pestañas del agente se abren de nuevo con su sesión, como con **Reiniciar y retomar**.
 - **Después**: oculta el aviso de esa versión.
 
 **Settings → General → Actualizaciones** tiene **Buscar ahora** y apaga la búsqueda al abrir el editor. **Buscar actualizaciones**, en el menú **⋯** del dock, hace la misma búsqueda y muestra el resultado en una notificación del editor.
 
 La actualización conserva `config/project_config.tres` (la config del proyecto). Si editaste `config/system_prompt.md` o `config/quota_patterns.txt` y la versión nueva los cambia, tu copia se guarda en `user://godot_agent/update/backup-<versión anterior>/` antes de reemplazarla (el panel Salida dice dónde). Los archivos que agregaste a la carpeta del addon y que no son código quedan. Los settings de usuario (`EditorSettings`) y el historial (`user://`) no se tocan.
 
-Si `addons/godot_agent` es un link a un clon del repo, o está `addons/godot_agent_dev/` al lado, el addon es una copia de desarrollo: no se actualiza solo, actualizalo con git.
+Si `addons/forge_agent` es un link a un clon del repo, o está `addons/godot_agent_dev/` al lado, el addon es una copia de desarrollo: no se actualiza solo, actualizalo con git.
 
-Para actualizar a mano: guardá `config/project_config.tres` y los archivos de `config/` que editaste, borrá `addons/godot_agent/`, descomprimí la versión nueva y volvé a poner esos archivos. La versión se ve en **Configuración del proyecto → Plugins**.
+Para actualizar a mano: guardá `config/project_config.tres` y los archivos de `config/` que editaste, borrá `addons/forge_agent/`, descomprimí la versión nueva y volvé a poner esos archivos. La versión se ve en **Configuración del proyecto → Plugins**.

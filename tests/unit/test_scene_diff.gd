@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Diff por nodos de dos .tscn (m11-57).
 
-const SceneDiff := preload("res://addons/godot_agent/core/scene_diff.gd")
-const DiffDialog := preload("res://addons/godot_agent/ui/diff_dialog.gd")
+const SceneDiff := preload("res://addons/forge_agent/core/scene_diff.gd")
+const DiffDialog := preload("res://addons/forge_agent/ui/diff_dialog.gd")
 
 const BEFORE := """[gd_scene format=3 uid="uid://c6m8o5aen5cfj"]
 

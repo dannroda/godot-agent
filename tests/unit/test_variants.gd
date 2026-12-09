@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Variantes en paralelo (m11-90): limpiar lo que propone el agente, el prompt de cada copia, la tool
 ## godot.propose_variants y el diálogo donde el usuario elige, edita y agrega.
 
-const Variants := preload("res://addons/godot_agent/session/variants.gd")
-const VariantsDialog := preload("res://addons/godot_agent/ui/variants_dialog.gd")
-const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const Variants := preload("res://addons/forge_agent/session/variants.gd")
+const VariantsDialog := preload("res://addons/forge_agent/ui/variants_dialog.gd")
+const SessionTools := preload("res://addons/forge_agent/session/tools/session_tools.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 

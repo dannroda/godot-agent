@@ -29,7 +29,7 @@ Addon de editor para Godot 4 (proyectos en GDScript y en C#) que conecta un agen
 
 Tiene cinco modos: **Preguntar**, **Revisar**, **Construir**, **Auto** (Construir que corre sin preguntar los comandos de shell que tus reglas permiten) y **One-shot**, además de **Plan** para recibir un plan que aprobás antes de construir. Plan, Construir y Auto son botones en el composer; los demás están en **Más ▾**, más los [modos del proyecto](docs/wiki/es/Modos-y-permisos.md#modos-del-proyecto) que defina cada proyecto. El One-shot persigue un objetivo entero ("Pong de 2 jugadores con puntaje") con plan, presupuestos, checkpoints git y playtests.
 
-- Dos plugins que también andan por separado: **Godot Agent Harness** (el dock, el cliente del agente) y **AnvilMcp** (el server MCP con las herramientas `godot.*` del editor). AnvilMcp funciona con cualquier agente que hable MCP, y el harness funciona sin AnvilMcp o con otro server MCP de Godot. Ver [Cómo funciona → Dos plugins](docs/wiki/es/Como-funciona.md#dos-plugins).
+- Dos plugins que también andan por separado: **ForgeAgent** (el dock, el cliente del agente) y **AnvilMcp** (el server MCP con las herramientas `godot.*` del editor). AnvilMcp funciona con cualquier agente que hable MCP, y ForgeAgent funciona sin AnvilMcp o con otro server MCP de Godot. Ver [Cómo funciona → Dos plugins](docs/wiki/es/Como-funciona.md#dos-plugins).
 - 100 % GDScript con tipos estáticos: sin GDExtension ni dependencias.
 - Solo vive en el editor: nada del addon llega a un juego exportado.
 - El harness nunca hace merge ni push por su cuenta (la única excepción es **Pushear y abrir un PR**, apagado por defecto, que elegís vos al cerrar una copia aparte), no guarda claves y no lee las credenciales del agente (para nombrar las cuentas lee solo el email que Claude Code guarda en su configuración). No tiene telemetría: lo que compartís va al agente que elegís y a su proveedor. El texto que viene de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) le llega al agente en un sobre marcado como datos no confiables, no como instrucciones. Detalles en [PRIVACY.es.md](PRIVACY.es.md); para reportar una vulnerabilidad, [SECURITY.md](SECURITY.md).
@@ -65,8 +65,8 @@ La [wiki](docs/wiki/es/Inicio.md) explica cómo funciona el harness y cómo usar
 
 ## Instalación
 
-1. Bajá `godot-agent-harness-vX.Y.Z.zip` y `anvil-mcp-vX.Y.Z.zip` del [último release](https://github.com/dannroda/godot-agent/releases/latest) y descomprimí los dos en tu proyecto, de forma que `addons/godot_agent/`, `addons/anvil_mcp/` y `addons/forge_anvil_common/` queden en su carpeta `addons/`. Sin AnvilMcp el agente anda, pero sin las herramientas `godot.*` del editor. Desde un clon del repo, copiá esas tres carpetas; no copies `addons/godot_agent_dev/`: es el plugin de pruebas del repo.
-2. **Proyecto → Configuración del proyecto → Plugins**: habilitá **AnvilMcp** y **Godot Agent Harness**.
+1. Bajá `godot-agent-harness-vX.Y.Z.zip` y `anvil-mcp-vX.Y.Z.zip` del [último release](https://github.com/dannroda/godot-agent/releases/latest) y descomprimí los dos en tu proyecto, de forma que `addons/forge_agent/`, `addons/anvil_mcp/` y `addons/forge_anvil_common/` queden en su carpeta `addons/`. Sin AnvilMcp el agente anda, pero sin las herramientas `godot.*` del editor. Desde un clon del repo, copiá esas tres carpetas; no copies `addons/godot_agent_dev/`: es el plugin de pruebas del repo.
+2. **Proyecto → Configuración del proyecto → Plugins**: habilitá **AnvilMcp** y **ForgeAgent**.
 3. Aparecen tres superficies:
    - el dock **Agent** (a la derecha);
    - el panel inferior **Agent Log**;

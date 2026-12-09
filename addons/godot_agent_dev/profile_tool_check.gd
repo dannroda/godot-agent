@@ -8,10 +8,10 @@ extends "mcp_check.gd"
 ## - no arranca con un run_scene en curso (GameRunState);
 ## - con un juego que se frena en el debugger, contesta y no queda perfilando.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const ScriptProfile := preload("res://addons/forge_anvil_common/playtest/script_profile.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const MAIN_PLUGIN := "res://addons/godot_agent/agent_plugin.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const MAIN_PLUGIN := "res://addons/forge_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/profile_fixture.tscn"
 const FIXTURE_SCRIPT := "res://tests/fixtures/profile_fixture.gd"
 const BROKEN_SCENE := "res://tests/fixtures/run_broken.tscn"

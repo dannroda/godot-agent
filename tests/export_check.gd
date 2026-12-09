@@ -4,7 +4,7 @@ extends SceneTree
 ## Uso: godot --headless --path <repo> --script tests/export_check.gd
 ## Arma proyectos temporales en user://export_check/ con una copia del addon, exporta cada uno con
 ## --export-pack (mismo binario que corre este script), abre el .zip con ZIPReader y revisa:
-## - ningún archivo bajo addons/godot_agent/, addons/anvil_mcp/ ni addons/forge_anvil_common/ (m13-33),
+## - ningún archivo bajo addons/forge_agent/, addons/anvil_mcp/ ni addons/forge_anvil_common/ (m13-33),
 ## - el autoload de playtest no está en project.binary,
 ## - ninguna clase del addon en global_script_class_cache.cfg,
 ## - ninguna tool del proyecto (m11-46): res://agent_tools/ o la carpeta de la config extienden un
@@ -13,16 +13,16 @@ extends SceneTree
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
 ## Las tres carpetas del harness: ForgeAgent, AnvilMcp y la librería común. Con el plugin, se habilitan los dos.
-const ADDON_DIRS: PackedStringArray = ["godot_agent", "anvil_mcp", "forge_anvil_common"]
+const ADDON_DIRS: PackedStringArray = ["forge_agent", "anvil_mcp", "forge_anvil_common"]
 const WORK_DIR := "user://export_check"
 const PRESET := "ExportCheck"
 const AUTOLOAD_NAME := "GodotAgentPlaytest"
 const AUTOLOAD_SCRIPT := "res://addons/forge_anvil_common/playtest/runtime/playtest_probe.gd"
-const PLUGIN_CFG := "res://addons/godot_agent/plugin.cfg"
+const PLUGIN_CFG := "res://addons/forge_agent/plugin.cfg"
 const PLUGIN_CFGS: PackedStringArray = ["res://addons/anvil_mcp/plugin.cfg", PLUGIN_CFG]
-const FILTER := "addons/godot_agent/*, addons/anvil_mcp/*, addons/forge_anvil_common/*"
+const FILTER := "addons/forge_agent/*, addons/anvil_mcp/*, addons/forge_anvil_common/*"
 const TOOL_SOURCE := "@tool\nextends \"res://addons/anvil_mcp/api/agent_tool.gd\"\n\nfunc _description() -> String:\n\treturn \"Export check.\"\n"
-const CONFIG_TRES := "[gd_resource type=\"Resource\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://addons/godot_agent/config/project_config.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\nproject_tools_dir = \"res://%s\"\n"
+const CONFIG_TRES := "[gd_resource type=\"Resource\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://addons/forge_agent/config/project_config.gd\" id=\"1\"]\n\n[resource]\nscript = ExtResource(\"1\")\nproject_tools_dir = \"res://%s\"\n"
 const KEEP_ORPHAN_ENV := "GODOT_AGENT_TEST_KEEP_ORPHAN_AUTOLOAD"
 const ORPHAN_ERROR_MARK := "was still registered at export time"
 
@@ -35,7 +35,7 @@ const SCENARIOS: Array[Dictionary] = [
 	{ "name": "plugin_on_tools_en_otra_carpeta", "plugin": true, "filter": false, "orphan": false, "expect_clean": true, "tools_dir": "tools/agent" },
 	# Filtros más amplios que el del addon (m0-07): Godot los evalúa como glob y también lo excluyen.
 	{ "name": "plugin_off_filtro_addons", "plugin": false, "filter": true, "filter_text": "*.psd, addons/*", "orphan": false, "expect_clean": true },
-	{ "name": "plugin_off_filtro_comodin", "plugin": false, "filter": true, "filter_text": "res://*/godot_agent/*, res://*/anvil_mcp/*, res://*/forge_anvil_common/*", "orphan": false, "expect_clean": true },
+	{ "name": "plugin_off_filtro_comodin", "plugin": false, "filter": true, "filter_text": "res://*/forge_agent/*, res://*/anvil_mcp/*, res://*/forge_anvil_common/*", "orphan": false, "expect_clean": true },
 	# Control: sin plugin ni filtro el addon TIENE que aparecer; si no, el detector no sirve.
 	{ "name": "control_plugin_off_sin_filtro", "plugin": false, "filter": false, "orphan": false, "expect_clean": false },
 ]
@@ -70,7 +70,7 @@ func _run_scenario(scenario: Dictionary) -> bool:
 	# Una tool del proyecto con un helper (m11-46), en la carpeta de siempre o en la de la config.
 	var tools_dir: String = scenario.get("tools_dir", "agent_tools")
 	if scenario.has("tools_dir"):
-		_write(project_dir + "/addons/godot_agent/config/project_config.tres", CONFIG_TRES % tools_dir)
+		_write(project_dir + "/addons/forge_agent/config/project_config.tres", CONFIG_TRES % tools_dir)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(project_dir + "/" + tools_dir + "/_helpers"))
 	_write(project_dir + "/" + tools_dir + "/export_probe.gd", TOOL_SOURCE)
 	_write(project_dir + "/" + tools_dir + "/_helpers/probe_helper.gd", "extends RefCounted\n")

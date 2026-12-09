@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Las marcas de los trozos del último turno en el Script Editor (m11-66): dónde cae cada línea del
 ## final del turno en el texto actual del editor. El resto (gutter, ✓ y ✗) lo prueba turn-marks.
 
-const TurnChangeMarks := preload("res://addons/godot_agent/editor/turn_change_marks.gd")
+const TurnChangeMarks := preload("res://addons/forge_agent/editor/turn_change_marks.gd")
 
 
 func test_line_mapping() -> void:

@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## Idioma de la interfaz (D46). El texto fuente está en inglés y cada idioma extra es un `.po` en
-## `addons/godot_agent/i18n/` (hoy, español). `t("Budgets")` devuelve la traducción o el mismo
+## `addons/forge_agent/i18n/` (hoy, español). `t("Budgets")` devuelve la traducción o el mismo
 ## texto. Una constante con textos que se traducen al mostrarlos lleva `# i18n` al final de cada
 ## línea con un texto: el último literal de la línea es el msgid (lo usa test_i18n).
 ## Lo que lee el agente (prompts, descripciones de tools, resultados de tools) y los logs no pasan

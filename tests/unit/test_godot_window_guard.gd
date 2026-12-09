@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Godot lanzado desde la shell con ventana (m7-30).
 
-const GodotWindowGuard := preload("res://addons/godot_agent/session/godot_window_guard.gd")
+const GodotWindowGuard := preload("res://addons/forge_agent/session/godot_window_guard.gd")
 const BIN := "/opt/godot/versions/4.8-beta1/godot"
 
 

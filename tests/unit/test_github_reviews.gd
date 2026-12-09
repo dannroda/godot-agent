@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## GitHub con gh (m11-10): el repo del remote y los comentarios de un PR como hallazgos.
 
-const GithubReviews := preload("res://addons/godot_agent/core/github_reviews.gd")
+const GithubReviews := preload("res://addons/forge_agent/core/github_reviews.gd")
 
 
 func test_repo_from_remote() -> void:

@@ -21,6 +21,10 @@ var _token: String = ""
 var _session_id: String = ""
 var _client: HTTPClient
 var _connection_file: String = ""
+## Cada tools/call va en un hilo con su conexión: una tool que espera un permiso no frena las demás.
+var _workers: Array[Thread] = []
+var _lock := Mutex.new()
+static var _print_lock := Mutex.new()
 
 
 func _initialize() -> void:
@@ -36,13 +40,21 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
-	if _done and _thread:
+	_lock.lock()
+	var finished := _workers.filter(func(worker: Thread) -> bool: return not worker.is_alive())
+	for worker: Thread in finished:
+		_workers.erase(worker)
+	var working := not _workers.is_empty()
+	_lock.unlock()
+	for worker: Thread in finished:
+		worker.wait_to_finish()
+	if _done and _thread and not working:
 		_thread.wait_to_finish()
 		_thread = null
-	return _done
+	return _done and not working
 
 
-## Thread: stdin → POST → stdout, en orden.
+## Thread: stdin → POST → stdout. Lo que no es tools/call va en orden por la conexión compartida.
 func _pump() -> void:
 	while true:
 		var line := OS.read_string_from_stdin(STDIN_BUFFER).strip_edges()
@@ -51,14 +63,32 @@ func _pump() -> void:
 			_done = true
 			return
 		var message: Variant = JSON.parse_string(line)
-		var reply := _post(line)
-		var status: int = reply[0]
-		var body: String = reply[1]
-		if status == 200 and not body.is_empty():
-			print(body)
-		elif status != 202 and message is Dictionary and message.has("id"):
-			var error := {"code": -32603, "message": "Editor MCP server: HTTP %d %s" % [status, body.left(200)]}
-			print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.id), "error": error}))
+		if message is Dictionary and message.get("method") == "tools/call":
+			var worker := Thread.new()
+			_lock.lock()
+			_workers.append(worker)
+			_lock.unlock()
+			worker.start(_answer.bind(line, message, false))
+		else:
+			_answer(line, message, true)
+
+
+func _answer(line: String, message: Variant, shared: bool) -> void:
+	var reply := _post(line, shared)
+	var status: int = reply[0]
+	var body: String = reply[1]
+	if status == 200 and not body.is_empty():
+		_print(body)
+	elif status != 202 and message is Dictionary and message.has("id"):
+		var error := {"code": -32603, "message": "Editor MCP server: HTTP %d %s" % [status, body.left(200)]}
+		_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.id), "error": error}))
+
+
+## Una línea entera de stdout por mensaje, aunque escriban varios hilos.
+static func _print(text: String) -> void:
+	_print_lock.lock()
+	print(text)
+	_print_lock.unlock()
 
 
 func _set_target(url: String, token: String) -> void:
@@ -72,6 +102,12 @@ func _set_target(url: String, token: String) -> void:
 
 ## Relee el archivo de conexión. Si el editor reinició (otra URL), la sesión MCP vieja ya no existe.
 func _reload_connection() -> void:
+	_lock.lock()
+	_reload_target()
+	_lock.unlock()
+
+
+func _reload_target() -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(_connection_file)) if FileAccess.file_exists(_connection_file) else null
 	var url := str(data.get("url", "")) if data is Dictionary else ""
 	if url != "http://%s:%d%s" % [_host, _port, _path]:
@@ -86,10 +122,15 @@ static func json_id(id: Variant) -> Variant:
 	return id
 
 
-## Devuelve [status, body]. status 0 si no se pudo conectar.
-func _post(body: String) -> Array:
+## Devuelve [status, body]. status 0 si no se pudo conectar. `shared`: por la conexión del hilo de
+## stdin; si no, por una propia que se cierra al terminar.
+func _post(body: String, shared: bool = true) -> Array:
+	var client: HTTPClient = null
 	for attempt in 2:
-		if not _ensure_connected():
+		client = _connected(_client if shared else client)
+		if shared:
+			_client = null  # vuelve al final si la respuesta llegó entera
+		if client == null:
 			continue
 		var headers: PackedStringArray = [
 			"Content-Type: application/json",
@@ -98,30 +139,32 @@ func _post(body: String) -> Array:
 		]
 		if not _session_id.is_empty():
 			headers.append("Mcp-Session-Id: " + _session_id)
-		if _client.request(HTTPClient.METHOD_POST, _path, headers, body) != OK:
-			_client = null
+		if client.request(HTTPClient.METHOD_POST, _path, headers, body) != OK:
+			client = null
 			continue
 		var deadline := Time.get_ticks_msec() + TIMEOUT_MS
-		while _client.get_status() == HTTPClient.STATUS_REQUESTING and Time.get_ticks_msec() < deadline:
-			_client.poll()
+		while client.get_status() == HTTPClient.STATUS_REQUESTING and Time.get_ticks_msec() < deadline:
+			client.poll()
 			OS.delay_msec(POLL_MS)
-		if not _client.has_response():
-			_client = null
+		if not client.has_response():
+			client = null
 			continue
-		var status := _client.get_response_code()
-		var response_headers := _client.get_response_headers_as_dictionary()
+		var status := client.get_response_code()
+		var response_headers := client.get_response_headers_as_dictionary()
 		var event_stream := false
 		for key: String in response_headers:
 			if key.to_lower() == "mcp-session-id":
+				_lock.lock()
 				_session_id = str(response_headers[key])
+				_lock.unlock()
 			elif key.to_lower() == "content-type":
 				event_stream = str(response_headers[key]).begins_with("text/event-stream")
 		var data := PackedByteArray()
 		var pending := PackedByteArray()
 		var answered: Array = [false]
-		while _client.get_status() == HTTPClient.STATUS_BODY and Time.get_ticks_msec() < deadline:
-			_client.poll()
-			var chunk := _client.read_response_body_chunk()
+		while client.get_status() == HTTPClient.STATUS_BODY and Time.get_ticks_msec() < deadline:
+			client.poll()
+			var chunk := client.read_response_body_chunk()
 			if chunk.is_empty():
 				OS.delay_msec(POLL_MS)
 			elif event_stream:
@@ -133,12 +176,14 @@ func _post(body: String) -> Array:
 			else:
 				data.append_array(chunk)
 		if event_stream:
-			_client = null
+			client = null
 			# El stream se cortó antes de la respuesta (el editor se cerró o recargó el addon, o venció
 			# el plazo): el cliente recibe un error para ese id en vez de esperarlo para siempre.
 			if not answered[0]:
 				return [0, STREAM_CUT]
 			return [202, ""]
+		if shared:
+			_client = client
 		if status == 404:
 			_session_id = ""  # el editor reinició el server: el cliente tiene que reinicializar
 		return [status, data.get_string_from_utf8()]
@@ -170,27 +215,27 @@ static func _print_events(bytes: PackedByteArray, answered: Array = [false]) -> 
 			var parsed: Variant = JSON.parse_string(data)
 			if parsed is Dictionary and parsed.has("id") and (parsed.has("result") or parsed.has("error")):
 				answered[0] = true
-			print(data)
+			_print(data)
 	return bytes.slice(last + 1)
 
 
-func _ensure_connected() -> bool:
-	if _client and _client.get_status() == HTTPClient.STATUS_CONNECTED:
-		return true
+## `client` si sigue conectado; si no, uno nuevo conectado al editor, o null.
+func _connected(client: HTTPClient) -> HTTPClient:
+	if client and client.get_status() == HTTPClient.STATUS_CONNECTED:
+		return client
 	if not _connection_file.is_empty():
 		_reload_connection()
-		if _host.is_empty() or _port <= 0:
-			_client = null
-			return false
-	_client = HTTPClient.new()
-	if _client.connect_to_host(_host, _port) != OK:
-		_client = null
-		return false
+	_lock.lock()
+	var host := _host
+	var port := _port
+	_lock.unlock()
+	if host.is_empty() or port <= 0:
+		return null
+	client = HTTPClient.new()
+	if client.connect_to_host(host, port) != OK:
+		return null
 	var deadline := Time.get_ticks_msec() + 5000
-	while _client.get_status() in [HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING] and Time.get_ticks_msec() < deadline:
-		_client.poll()
+	while client.get_status() in [HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING] and Time.get_ticks_msec() < deadline:
+		client.poll()
 		OS.delay_msec(POLL_MS)
-	if _client.get_status() != HTTPClient.STATUS_CONNECTED:
-		_client = null
-		return false
-	return true
+	return client if client.get_status() == HTTPClient.STATUS_CONNECTED else null

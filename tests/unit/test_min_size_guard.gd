@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## MinSizeGuard: una superficie oculta con un Label con autowrap (que nunca se acomodó y pide un alto
 ## enorme) no puede agrandar el slot del editor que la contiene.
 
-const MinSizeGuard := preload("res://addons/godot_agent/ui/min_size_guard.gd")
+const MinSizeGuard := preload("res://addons/forge_agent/ui/min_size_guard.gd")
 
 
 func test_caps_minimum_of_hidden_content() -> void:

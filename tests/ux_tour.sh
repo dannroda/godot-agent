@@ -32,9 +32,9 @@ interface/editor/editor_language = "$LANG_CODE"
 interface/editor/localization/editor_language = "$LANG_CODE"
 EOT
 cp "$ROOT/project.godot" "$TMP/project/"
-cp -R "$ROOT/addons/godot_agent" "$ROOT/addons/godot_agent_dev" "$TMP/project/addons/"
-rm -f "$TMP/project/addons/godot_agent/config/project_config.tres"
-sed -i 's|^enabled=PackedStringArray(.*)|enabled=PackedStringArray("res://addons/godot_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg")|' "$TMP/project/project.godot"
+cp -R "$ROOT/addons/forge_agent" "$ROOT/addons/godot_agent_dev" "$TMP/project/addons/"
+rm -f "$TMP/project/addons/forge_agent/config/project_config.tres"
+sed -i 's|^enabled=PackedStringArray(.*)|enabled=PackedStringArray("res://addons/forge_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg")|' "$TMP/project/project.godot"
 cp -R "$ROOT/tests/." "$TMP/project/tests/"
 rm -rf "$TMP/project/tests/upstream" "$TMP/project/tests/tmp"
 "$TMP/godot" --headless --path "$TMP/project" --import >/dev/null 2>&1 || true

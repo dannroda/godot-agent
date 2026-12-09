@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const ModelValidator := preload("res://addons/anvil_mcp/mcp/model_validator.gd")
 const ModelTools := preload("res://addons/anvil_mcp/mcp/tools/model_tools.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 
 const DIR := "user://unit_tests/model_validator"
 const TARGETS := "res://tests/tmp/model_validator"

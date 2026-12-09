@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Rechazar por nodo en una escena (m11-34, fase 1): propiedades y nodos agregados, ida y vuelta, y
 ## sin pisar lo que cambió después del turno.
 
-const SceneRevert := preload("res://addons/godot_agent/core/scene_revert.gd")
-const SceneDiff := preload("res://addons/godot_agent/core/scene_diff.gd")
+const SceneRevert := preload("res://addons/forge_agent/core/scene_revert.gd")
+const SceneDiff := preload("res://addons/forge_agent/core/scene_diff.gd")
 
 const BEFORE := """[gd_scene format=3]
 

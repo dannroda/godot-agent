@@ -2,13 +2,13 @@ extends "test_case.gd"
 ## Una cuenta por pestaña para cualquier agente (m17-12): carpetas de configuración en la variable que
 ## dice el adaptador o el perfil, el historial que recuerda la cuenta y las listas de Editor Settings.
 
-const AgentAccounts := preload("res://addons/godot_agent/session/agents/agent_accounts.gd")
-const AgentAdapters := preload("res://addons/godot_agent/session/agents/agent_adapters.gd")
-const AgentAdapter := preload("res://addons/godot_agent/session/agents/agent_adapter.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const AgentAccounts := preload("res://addons/forge_agent/session/agents/agent_accounts.gd")
+const AgentAdapters := preload("res://addons/forge_agent/session/agents/agent_adapters.gd")
+const AgentAdapter := preload("res://addons/forge_agent/session/agents/agent_adapter.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 
 const TMP_HOME := "user://test_agent_accounts_home"
 

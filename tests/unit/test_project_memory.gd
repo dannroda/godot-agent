@@ -3,10 +3,10 @@ extends "test_case.gd"
 ## de Claude Code de la cuenta (solo memory/*.md, a la papelera), las notas de playtest sueltas,
 ## /remember y la pestaña Memoria.
 
-const ProjectMemory := preload("res://addons/godot_agent/core/project_memory.gd")
+const ProjectMemory := preload("res://addons/forge_agent/core/project_memory.gd")
 const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
-const MemoryTab := preload("res://addons/godot_agent/ui/extensions/memory_tab.gd")
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
+const MemoryTab := preload("res://addons/forge_agent/ui/extensions/memory_tab.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 

@@ -3,14 +3,14 @@ extends "test_case.gd"
 ## la tarjeta (siempre, también en Auto, sin «siempre»), el cambio al aceptar, One-shot denegado y la
 ## línea del system prompt.
 
-const ProjectModes := preload("res://addons/godot_agent/core/project_modes.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const ModeRequests := preload("res://addons/godot_agent/session/mode_requests.gd")
+const ProjectModes := preload("res://addons/forge_agent/core/project_modes.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const ModeRequests := preload("res://addons/forge_agent/session/mode_requests.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
+const SessionTools := preload("res://addons/forge_agent/session/tools/session_tools.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 
 const M := SessionModel.HarnessMode

@@ -3,12 +3,12 @@ extends "test_case.gd"
 ## cambio y anota los que no están en la tabla, el controller los manda al Agent Log, y nadie
 ## cambia `state` por fuera del setter.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
-const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/godot_agent_dev"]
-const MODEL_SCRIPT := "res://addons/godot_agent/session/session_model.gd"
+const ADDON_DIRS: PackedStringArray = ["res://addons/forge_agent", "res://addons/godot_agent_dev"]
+const MODEL_SCRIPT := "res://addons/forge_agent/session/session_model.gd"
 
 
 func _name(state: int) -> String:

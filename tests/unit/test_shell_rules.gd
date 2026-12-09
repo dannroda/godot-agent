@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Clasificador de shell del modo Auto (D57).
 
-const ShellRules := preload("res://addons/godot_agent/session/shell_rules.gd")
+const ShellRules := preload("res://addons/forge_agent/session/shell_rules.gd")
 
 
 func _decision(command: String, rules: Array = ShellRules.default_rules()) -> String:
@@ -155,7 +155,7 @@ func test_codes() -> void:
 
 
 func test_describe_verdict() -> void:
-	var page := load("res://addons/godot_agent/ui/settings/auto_rules_page.gd")
+	var page := load("res://addons/forge_agent/ui/settings/auto_rules_page.gd")
 	var rules := ShellRules.default_rules()
 	assert_eq(page.describe_verdict(ShellRules.classify("ls && git status -s", rules)), "Runs without asking: every part is on the allowlist (ls *, git status *).", "permitido")
 	assert_eq(page.describe_verdict(ShellRules.classify("git push", rules)), "Asks: «git push» is on the «Always ask» list (git push *).", "lista ask")

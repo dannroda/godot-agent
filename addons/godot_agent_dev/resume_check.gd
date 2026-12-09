@@ -5,9 +5,9 @@ extends RefCounted
 ## la memoria que queda. Por defecto, una sesión sintética de SYNTHETIC_EVENTS eventos;
 ## GODOT_AGENT_RESUME_SOURCE=<.jsonl del historial> usa ese archivo.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const SCENARIO_PATH := "user://resume_session.json"
 const SESSION_ID := "resume-check-session"
 const SYNTHETIC_EVENTS := 20000

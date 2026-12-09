@@ -6,12 +6,12 @@ extends RefCounted
 ## proyecto y la sesión la manda como skillOverrides; crear, copiar al proyecto e importar un zip
 ## dejan sus carpetas en .claude/skills. Guarda capturas en `<prefijo>_*.png`.
 
-const SkillCatalog := preload("res://addons/godot_agent/extensions/skill_catalog.gd")
-const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentAdapters := preload("res://addons/godot_agent/session/agents/agent_adapters.gd")
+const SkillCatalog := preload("res://addons/forge_agent/extensions/skill_catalog.gd")
+const ProjectConfig := preload("res://addons/forge_agent/config/project_config.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const AgentAdapters := preload("res://addons/forge_agent/session/agents/agent_adapters.gd")
 
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const TIMEOUT_MS := 20000
 
 var _tree: SceneTree

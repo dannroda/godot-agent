@@ -5,13 +5,13 @@ extends "test_case.gd"
 ## motivos vuelven al agente como prompts del harness.
 
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
-const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const PlanApproval := preload("res://addons/forge_agent/session/plan_approval.gd")
+const PlanStore := preload("res://addons/forge_agent/session/plan_store.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
 
 const FIXTURE := "res://tests/fixtures/acp/exit_plan_mode_0105.json"
 const M := SessionModel.HarnessMode
@@ -229,7 +229,7 @@ func test_plan_store_slug_and_no_overwrite() -> void:
 
 ## Historial viejo (sin tarjeta): la fila sigue mostrando el plan plegado; con tarjeta, una línea corta.
 func test_tool_row_does_not_repeat_the_plan() -> void:
-	var view_script := preload("res://addons/godot_agent/ui/dock/entries/tool_group_view.gd")
+	var view_script := preload("res://addons/forge_agent/ui/dock/entries/tool_group_view.gd")
 	var model := SessionModel.new()
 	var update: Dictionary = _fixture().request.toolCall.duplicate(true)
 	update["sessionUpdate"] = "tool_call"

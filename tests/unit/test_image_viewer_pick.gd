@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## del punto de partida, el doble clic (zoom) y un soltar sin press propio no. El temblor de un clic no
 ## mueve la imagen.
 
-const ImageViewer := preload("res://addons/godot_agent/ui/image_viewer.gd")
+const ImageViewer := preload("res://addons/forge_agent/ui/image_viewer.gd")
 
 
 func _viewer(picked: Array) -> AcceptDialog:

@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## m12-46: la lista de tools del agente en Extensiones: por categoría, con permiso por modo, el
 ## filtro, y la marca de las que esconde la lista compacta.
 
-const ToolsTab := preload("res://addons/godot_agent/ui/extensions/tools_tab.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const ToolsTab := preload("res://addons/forge_agent/ui/extensions/tools_tab.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const CATALOG: Array[Dictionary] = [

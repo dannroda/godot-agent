@@ -17,12 +17,12 @@ if [ ! -f "$TEMPLATE" ]; then
 	exit 2
 fi
 mkdir -p "$WORK/project/addons" "$OUT"
-cp -r "$ROOT/addons/godot_agent" "$WORK/project/addons/"
+cp -r "$ROOT/addons/forge_agent" "$WORK/project/addons/"
 cat > "$WORK/project/project.godot" <<'EOF'
 config_version=5
 [application]
 config/name="Godot Agent"
-run/main_scene="res://addons/godot_agent/standalone/main.tscn"
+run/main_scene="res://addons/forge_agent/standalone/main.tscn"
 EOF
 cat > "$WORK/project/export_presets.cfg" <<'EOF'
 [preset.0]

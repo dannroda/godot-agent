@@ -3,14 +3,14 @@ extends RefCounted
 ## ui-handoff (m11-29 y m11-35) con el agente falso: mencionar otra sesión del historial y el traspaso
 ## a una sesión nueva.
 
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const Handoff := preload("res://addons/godot_agent/session/handoff.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const Handoff := preload("res://addons/forge_agent/session/handoff.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 
 var failures: Array[String] = []
 var _tree: SceneTree

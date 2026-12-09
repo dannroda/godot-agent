@@ -8,10 +8,10 @@ extends RefCounted
 
 const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
 const SupervisorState := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
-const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
-const TARGET_PLUGIN := "godot_agent"
+const RestartResume := preload("res://addons/forge_agent/session/restart_resume.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
+const TARGET_PLUGIN := "forge_agent"
 const NAME := "pending_check_ext"
 const TARGET := "addons/" + NAME
 const RESTART := "pending_install_restart"

@@ -1,4 +1,4 @@
-extends "res://addons/godot_agent/completion/completion_provider.gd"
+extends "res://addons/forge_agent/completion/completion_provider.gd"
 ## Proveedor falso para probar el controller y la UI sin modelo (spec §16.9): respuestas por línea
 ## escrita (sin indentación) y latencia configurable.
 

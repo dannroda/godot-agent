@@ -4,15 +4,15 @@ extends RefCounted
 ## «Playtest…» en Revisar y compara el veredicto con el esperado. Gasta cuota: no entra en CI.
 ## Deja el detalle en tests/tmp/playtest_suite_result.json.
 
-const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
+const ReviewStore := preload("res://addons/forge_agent/review/review_store.gd")
 const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
 const Regressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const SUITE := "res://tests/playtest_suite.json"
 const RESULT := "res://tests/tmp/playtest_suite_result.json"
 const SCENE := "res://tests/fixtures/playtest_game/playtest_game.tscn"
@@ -75,7 +75,7 @@ func _replay(tree: SceneTree, results: Array[Dictionary], items: Array) -> void:
 	var run_tools: Object = null
 	for node: Node in tree.root.find_children("*", "Node", true, false):
 		var script := node.get_script() as Script
-		if script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
+		if script and script.resource_path == "res://addons/forge_agent/agent_plugin.gd":
 			run_tools = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 	var saved := Regressions.new().list()
 	var passed_runs := results.filter(func(result: Dictionary) -> bool: return result.got == "pass").size()

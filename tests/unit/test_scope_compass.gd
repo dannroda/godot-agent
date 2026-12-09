@@ -1,16 +1,16 @@
 extends "test_case.gd"
 ## Scope Compass integrado (m7-56): detección, el MCP scompass, sus permisos y la regla del prompt.
 
-const ScopeCompass := preload("res://addons/godot_agent/session/scope_compass.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const ScopeCompass := preload("res://addons/forge_agent/session/scope_compass.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const BoardTask := preload("res://addons/godot_agent/oneshot/board_task.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentMainScreen := preload("res://addons/godot_agent/ui/main_screen/agent_main_screen.gd")
+const BoardTask := preload("res://addons/forge_agent/oneshot/board_task.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const AgentMainScreen := preload("res://addons/forge_agent/ui/main_screen/agent_main_screen.gd")
 
 const M := SessionModel.HarnessMode
 const PROGRAM := ["/usr/bin/scompass", []]
@@ -20,7 +20,7 @@ const PROGRAM := ["/usr/bin/scompass", []]
 func _project(name: String, plugin: bool, board: bool) -> String:
 	var dir := ProjectSettings.globalize_path(temp_dir(name))
 	DirAccess.remove_absolute(dir.path_join(ScopeCompass.BOARD_DIR))
-	var plugins := ["res://addons/godot_agent/plugin.cfg"]
+	var plugins := ["res://addons/forge_agent/plugin.cfg"]
 	if plugin:
 		plugins.append(ScopeCompass.PLUGIN_CFG)
 	var config := ConfigFile.new()

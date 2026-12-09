@@ -4,8 +4,8 @@ extends "test_case.gd"
 ## ext_resource y sub_resource rearmados sin chocar ids. Cada escena que queda se carga (validate()) y
 ## su árbol tiene que ser el de antes: nombres, orden de los hijos, propiedades y conexiones.
 
-const SceneRevert := preload("res://addons/godot_agent/core/scene_revert.gd")
-const SceneDiff := preload("res://addons/godot_agent/core/scene_diff.gd")
+const SceneRevert := preload("res://addons/forge_agent/core/scene_revert.gd")
+const SceneDiff := preload("res://addons/forge_agent/core/scene_diff.gd")
 
 const DIR := "user://unit_tests/scene_revert"
 const GRADIENT := DIR + "/gradient.tres"

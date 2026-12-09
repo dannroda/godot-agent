@@ -4,15 +4,15 @@ extends "test_case.gd"
 ## editar o seguir planeando (sin pedido ACP que contestar).
 
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
-const ModeModels := preload("res://addons/godot_agent/core/mode_models.gd")
-const PlanApprovalView := preload("res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const PlanApproval := preload("res://addons/forge_agent/session/plan_approval.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
+const ModeModels := preload("res://addons/forge_agent/core/mode_models.gd")
+const PlanApprovalView := preload("res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd")
 
 const M := SessionModel.HarnessMode
 const PLAN := "# Plan: Coin counter\n\n## Criteria\n- WHEN the player touches a coin, THE GAME SHALL add one to the counter.\n\n## Tasks\n1. Add `coins` to player.gd.\n2. Show it in the HUD.\n"

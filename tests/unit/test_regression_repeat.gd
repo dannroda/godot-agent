@@ -122,8 +122,8 @@ func test_workflow_passes_the_options() -> void:
 ## El panel de hallazgos: «Correr regresiones (N · K inestables)», cuáles en el tooltip, y el ×N
 ## de corridas sale con el pedido.
 func test_panel_counts_flaky_and_sends_repeat() -> void:
-	var ReviewPanel: GDScript = load("res://addons/godot_agent/ui/dock/review_panel.gd")
-	var ReviewStore: GDScript = load("res://addons/godot_agent/review/review_store.gd")
+	var ReviewPanel: GDScript = load("res://addons/forge_agent/ui/dock/review_panel.gd")
+	var ReviewStore: GDScript = load("res://addons/forge_agent/review/review_store.gd")
 	var store := PlaytestRegressions.new()
 	var saved: Array[String] = []
 	if store.list().is_empty():  # no se tocan las que haya de quien corre los tests

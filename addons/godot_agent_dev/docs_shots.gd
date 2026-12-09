@@ -6,23 +6,23 @@ extends RefCounted
 ## el editor en el mismo idioma que GODOT_AGENT_LANGUAGE (un Godot self-contained con
 ## interface/editor/editor_language): ver tests/docs_shots.sh.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const PLAN_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const PLAN_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd"
 ## Modos del proyecto de la captura (m16-20), en la carpeta por defecto para que los vean el dock y
 ## godot.request_mode (el proyecto es una copia: tests/docs_shots.sh). Se borran al final.
 const MODES_DIR := "res://agent_modes"
-const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
+const SettingsDialog := preload("res://addons/forge_agent/ui/settings/settings_dialog.gd")
 ## El script que cambia en el último turno para la captura de las marcas por turno (m16-20).
 const MARKS_SCRIPT := "res://tests/docs_demo/spawner.gd"
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
-const ANNOTATIONS_SCRIPT := "res://addons/godot_agent/review/review_annotations.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
+const ANNOTATIONS_SCRIPT := "res://addons/forge_agent/review/review_annotations.gd"
 const DEMO_SCENE := "res://tests/docs_demo/main.tscn"
-const MAIN_SCREEN_SCRIPT := "res://addons/godot_agent/ui/main_screen/agent_main_screen.gd"
+const MAIN_SCREEN_SCRIPT := "res://addons/forge_agent/ui/main_screen/agent_main_screen.gd"
 ## Repo y store del One-shot de la captura: aparte, para no dejar ramas ni runs en el proyecto.
 const ONESHOT_REPO := "user://docs_oneshot"
 const DOCK_WIDTH := 480

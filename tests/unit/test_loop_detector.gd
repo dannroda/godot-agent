@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Detector de loops del One-shot (D38): checks que fallan igual, tool calls que fallan con los
 ## mismos argumentos y cambios repetidos.
 
-const LoopDetector := preload("res://addons/godot_agent/oneshot/loop_detector.gd")
+const LoopDetector := preload("res://addons/forge_agent/oneshot/loop_detector.gd")
 
 
 func _failing(label: String, detail: String) -> Array:

@@ -1,11 +1,11 @@
 extends "test_case.gd"
 ## Tarjeta de permiso (m12-10): el orden de los botones no depende del agente.
 
-const PermissionView := preload("res://addons/godot_agent/ui/dock/entries/permission_view.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ConversationView := preload("res://addons/godot_agent/ui/dock/conversation_view.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const PermissionView := preload("res://addons/forge_agent/ui/dock/entries/permission_view.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ConversationView := preload("res://addons/forge_agent/ui/dock/conversation_view.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 
 func test_sorted_options() -> void:

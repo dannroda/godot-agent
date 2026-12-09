@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Chat en línea en el Script Editor (m11-05): el prompt, la respuesta del agente y aplicarla.
 
-const InlineEdit := preload("res://addons/godot_agent/editor/inline_edit.gd")
+const InlineEdit := preload("res://addons/forge_agent/editor/inline_edit.gd")
 
 
 func test_extract_code() -> void:

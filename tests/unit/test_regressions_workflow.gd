@@ -72,7 +72,7 @@ func test_project_in_a_subfolder_of_the_repo() -> void:
 	var repo := ProjectSettings.globalize_path(temp_dir("regressions_workflow_repo"))
 	OS.execute("rm", ["-rf", repo.path_join(".git"), repo.path_join(".github"), repo.path_join("game")])
 	OS.execute("git", ["-c", "init.defaultBranch=main", "init", "-q", repo])
-	DirAccess.make_dir_recursive_absolute(repo.path_join("game/addons/godot_agent"))
+	DirAccess.make_dir_recursive_absolute(repo.path_join("game/addons/forge_agent"))
 	var ignore := FileAccess.open(repo.path_join(".gitignore"), FileAccess.WRITE)
 	ignore.store_string(".godot_agent/\n")
 	ignore.close()

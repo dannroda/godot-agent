@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Sesión en una copia aparte (m11-09): crear el worktree, commitear lo del agente, aplicarlo al
 ## proyecto sin merge y descartar la copia.
 
-const WorktreeSession := preload("res://addons/godot_agent/session/worktree_session.gd")
+const WorktreeSession := preload("res://addons/forge_agent/session/worktree_session.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 

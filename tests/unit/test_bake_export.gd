@@ -5,7 +5,7 @@ extends "test_case.gd"
 
 const BakeTools := preload("res://addons/anvil_mcp/mcp/tools/bake_tools.gd")
 const ExportTools := preload("res://addons/anvil_mcp/mcp/tools/export_tools.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 
 const PRESETS := """[preset.0]
 

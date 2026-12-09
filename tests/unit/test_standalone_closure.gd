@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## las tiene y ese script no parsea: al editor se llega por AgentTheme.editor() y AgentTheme.file_dialog().
 ## Sigue los preload/load y los ext_resource desde standalone/main.tscn.
 
-const START := "res://addons/godot_agent/standalone/main.tscn"
+const START := "res://addons/forge_agent/standalone/main.tscn"
 const REFERENCE := "(?:preload|load)\\(\\s*\"([^\"]+)\"\\s*\\)|\\[ext_resource[^\\]]*path=\"([^\"]+)\""
 
 

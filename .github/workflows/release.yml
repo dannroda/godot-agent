@@ -56,7 +56,7 @@ jobs:
             echo
             echo "---"
             echo
-            echo "Install: unzip into your project so that \`addons/godot_agent/\` ends up in its \`addons/\` folder, then enable **Godot Agent Harness** in Project Settings → Plugins. Requires Godot 4.7 or newer."
+            echo "Install: unzip \`godot-agent-harness-v${{ steps.version.outputs.version }}.zip\` into your project so that \`addons/forge_agent/\` and \`addons/forge_anvil_common/\` end up in its \`addons/\` folder, and \`anvil-mcp-v${{ steps.version.outputs.version }}.zip\` for the editor tools (AnvilMcp), then enable **ForgeAgent** and **AnvilMcp** in Project Settings → Plugins. \`update-from-0.4-v${{ steps.version.outputs.version }}.zip\` is only for the **Update** button of 0.4.2. Requires Godot 4.7 or newer."
           } > notes.md
           cat notes.md
           python3 .github/scripts/changelog.py release "${{ steps.version.outputs.version }}"
@@ -69,7 +69,7 @@ jobs:
           git tag "v${{ steps.version.outputs.version }}"
           git push origin main "v${{ steps.version.outputs.version }}"
 
-      # Solo lo que está en git: el agente (addons/godot_agent/) y AnvilMcp (addons/anvil_mcp/), cada uno con la
+      # Solo lo que está en git: el agente (addons/forge_agent/) y AnvilMcp (addons/anvil_mcp/), cada uno con la
       # librería común (addons/forge_anvil_common/) y los READMEs, el changelog y la licencia. Nada de la
       # config local ni del plugin de dev.
       - name: Package
@@ -78,6 +78,7 @@ jobs:
           python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "anvil-mcp-v${{ steps.version.outputs.version }}.zip" anvil
           unzip -l "godot-agent-harness-v${{ steps.version.outputs.version }}.zip" | tail -1
           unzip -l "anvil-mcp-v${{ steps.version.outputs.version }}.zip" | tail -1
+          python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "update-from-0.4-v${{ steps.version.outputs.version }}.zip" bridge
 
       - name: Publish
         env:
@@ -89,6 +90,9 @@ jobs:
             --title "v${{ steps.version.outputs.version }}" \
             --notes-file notes.md \
             ${{ inputs.prerelease && '--prerelease' || '' }}
+          # Aparte y después: la 0.4.2 elige el último .zip del release (m13-34), y gh release create
+          # sube sus archivos en paralelo.
+          gh release upload "v${{ steps.version.outputs.version }}" "update-from-0.4-v${{ steps.version.outputs.version }}.zip"
 
   # La wiki de GitHub sale de docs/wiki del tag recién publicado (m7-54). Va en un job aparte para
   # que, si falla, se pueda reintentar solo ("Re-run failed jobs") sin volver a sacar el release.

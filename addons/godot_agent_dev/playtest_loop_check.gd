@@ -5,10 +5,10 @@ extends RefCounted
 ## avisa; a la cuarta, la tool no responde el juego, el harness cancela el turno y el veredicto queda
 ## «could not test» con lo que repetía y la evidencia. El «pass» que el agente iba a dar no cuenta.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
 const SCENARIO := "res://tests/scripts/playtest_loop.json"
 const WAIT_MS := 60000
 

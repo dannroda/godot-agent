@@ -6,8 +6,8 @@ extends RefCounted
 ## es la misma carpeta, así que la comparación tampoco.
 
 ## Las carpetas del harness: ForgeAgent (el agente), AnvilMcp (el server MCP) y su librería común.
-const HARNESS_ADDONS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
-const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://.godot"]
+const HARNESS_ADDONS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
+const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://.godot"]
 
 
 ## Si `path` (res://) está en una de las carpetas del harness.
@@ -67,7 +67,7 @@ static func normalize_relative(path: String, root: String = "", ignore_case: boo
 ## dentro de una protegida. `root` es la carpeta del proyecto, absoluta.
 static func write_error(rel: String, root: String, ignore_case: bool = case_insensitive()) -> String:
 	if is_protected("res://" + rel, ignore_case):
-		return "res://%s is protected (project.godot, .godot/ and addons/godot_agent/ are never written)" % rel
+		return "res://%s is protected (project.godot, .godot/ and addons/forge_agent/ are never written)" % rel
 	if _hidden(rel):
 		return "res://%s is in a hidden folder, which Godot doesn't scan" % rel
 	var real_root := resolve_links(root)

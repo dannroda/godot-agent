@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## HoverTooltip (m12-51): un tooltip que se actualiza solo no cambia mientras el mouse está encima
 ## (Godot cerraba el abierto al moverse un píxel); el texto nuevo se pone al salir.
 
-const HoverTooltip := preload("res://addons/godot_agent/ui/hover_tooltip.gd")
+const HoverTooltip := preload("res://addons/forge_agent/ui/hover_tooltip.gd")
 
 
 func test_set_text_waits_for_the_mouse_to_leave() -> void:

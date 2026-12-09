@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Indicador de cuota de la fila del composer: tooltip sin datos, con las dos ventanas y con el
 ## límite; color por umbral.
 
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
-const QuotaRing := preload("res://addons/godot_agent/ui/dock/quota_ring.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
+const QuotaRing := preload("res://addons/forge_agent/ui/dock/quota_ring.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
+const AgentTheme := preload("res://addons/forge_agent/ui/agent_theme.gd")
 
 const NOW := 1792560000
 

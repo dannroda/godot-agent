@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Datos del proyecto para las instrucciones (m11-07): la sección y reemplazarla sin tocar el resto.
 
-const ProjectFacts := preload("res://addons/godot_agent/core/project_facts.gd")
+const ProjectFacts := preload("res://addons/forge_agent/core/project_facts.gd")
 
 
 func test_section() -> void:

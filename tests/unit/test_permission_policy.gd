@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Matriz de permisos (spec §7).
 
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 
 const M := SessionModel.HarnessMode
 
@@ -101,7 +101,7 @@ func test_kind_mapping() -> void:
 	var claude_blender := PermissionPolicy.with_tool_name({"title": "blender: get_scene", "kind": "other"}, "mcp__blender__get_scene")
 	assert_eq(PermissionPolicy.group_for_tool_call(claude_blender), PermissionPolicy.mcp_group("blender"), "uno de terceros, a su grupo")
 	assert_eq(PermissionPolicy.with_tool_name({"title": "ls"}, "Bash"), {"title": "ls"}, "una que no es MCP queda igual")
-	var new_title := preload("res://addons/godot_agent/session/tool_call.gd").new()
+	var new_title := preload("res://addons/forge_agent/session/tool_call.gd").new()
 	new_title.apply({"toolCallId": "t1", "title": "godot: project_map", "kind": "other", "_meta": {"claudeCode": {"toolName": "mcp__godot__project_map"}}})
 	assert_eq([new_title.is_godot_tool(), new_title.godot_tool_name(), new_title.display_name()], [true, "project_map", "godot.project_map"], "el ToolCall la reconoce por el toolName")
 	assert_eq(PermissionPolicy.group_for_tool_call({"kind": "execute"}), "shell", "execute")
@@ -122,7 +122,7 @@ func test_auto_overrides() -> void:
 ## Antigravity (m18-02) titula sus tools MCP `<server>_<tool>`: en la UI se muestran como `server.tool`
 ## con lo que dice `_meta.mcp`.
 func test_antigravity_tool_display_name() -> void:
-	var ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
+	var ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
 	var call := ToolCall.new()
 	call.apply({"toolCallId": "t1", "title": "godot_run_scene", "_meta": {"mcp": {"tool": "run_scene", "server": "godot"}, "is_mcp_tool_call": true}})
 	assert_eq(call.display_name(), "godot.run_scene", "nombre de _meta.mcp")

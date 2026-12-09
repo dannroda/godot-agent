@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Informe de métricas del One-shot (D39): tareas con duración, tools, checks, eventos y Markdown.
 
-const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
+const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
 
 
 func _plan(statuses: Array) -> Array:

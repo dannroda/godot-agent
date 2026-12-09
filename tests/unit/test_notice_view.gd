@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Avisos del dock: acciones, la principal y el menú de las demás (m12-11).
 
-const NoticeView := preload("res://addons/godot_agent/ui/dock/entries/notice_view.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const NoticeView := preload("res://addons/forge_agent/ui/dock/entries/notice_view.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 
 func test_login_card_primary_and_more_menu() -> void:

@@ -3,19 +3,19 @@ extends "test_case.gd"
 ## corrida en el controller (checks de la receta, reintentos, aprobación por máquina, aviso final).
 
 const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
-const Recipes := preload("res://addons/godot_agent/core/recipes.gd")
+const Recipes := preload("res://addons/forge_agent/core/recipes.gd")
 const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const RecipeForm := preload("res://addons/godot_agent/ui/dock/recipe_form.gd")
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
-const RecipeTemplates := preload("res://addons/godot_agent/core/recipe_templates.gd")
-const RecipesTab := preload("res://addons/godot_agent/ui/extensions/recipes_tab.gd")
-const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const RecipeForm := preload("res://addons/forge_agent/ui/dock/recipe_form.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
+const RecipeTemplates := preload("res://addons/forge_agent/core/recipe_templates.gd")
+const RecipesTab := preload("res://addons/forge_agent/ui/extensions/recipes_tab.gd")
+const PlanApproval := preload("res://addons/forge_agent/session/plan_approval.gd")
 
 const ENEMY := {
 	"version": 1, "title": "Add enemy", "description": "An enemy from a base scene", "mode": "build",
@@ -55,7 +55,7 @@ func test_project_dirs() -> void:
 	assert_eq(ProjectDirs.normalize("  res://game/recipes/ "), "res://game/recipes", "sin / final ni espacios")
 	assert_eq(ProjectDirs.normalize("/recipes"), "res://recipes", "sin / adelante")
 	assert_eq(ProjectDirs.normalize("a/./b"), "res://a/b", "simplificada")
-	for bad: String in ["", "res://", "/", ".godot_agent/recipes", "../outside", "a/../../b", "addons/godot_agent/recipes"]:
+	for bad: String in ["", "res://", "/", ".godot_agent/recipes", "../outside", "a/../../b", "addons/forge_agent/recipes"]:
 		assert_eq(ProjectDirs.normalize(bad), "", "no sirve: «%s»" % bad)
 	assert_eq(ProjectDirs.resolve(".hidden", Recipes.DEFAULT_DIR), Recipes.DEFAULT_DIR, "si no sirve, la de siempre")
 	assert_eq(Recipes.resolve_dir("my_recipes"), "res://my_recipes")

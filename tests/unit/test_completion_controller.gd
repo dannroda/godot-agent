@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Completado (M8a): CompletionController sobre un CodeEdit real con reloj simulado: debounce,
 ## condiciones de disparo, invalidación, type-through, Tab/Esc y una sola acción de undo.
 
-const CompletionController := preload("res://addons/godot_agent/completion/completion_controller.gd")
-const TypedHistory := preload("res://addons/godot_agent/completion/local/typed_history.gd")
+const CompletionController := preload("res://addons/forge_agent/completion/completion_controller.gd")
+const TypedHistory := preload("res://addons/forge_agent/completion/local/typed_history.gd")
 const FakeProvider := preload("res://tests/fake_completion_provider.gd")
-const CompletionResult := preload("res://addons/godot_agent/completion/completion_result.gd")
+const CompletionResult := preload("res://addons/forge_agent/completion/completion_result.gd")
 
 var _now: int = 1000
 var _code_edit: CodeEdit

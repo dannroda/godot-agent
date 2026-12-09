@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m21-20: el estado de cada sesión dice hace cuánto.
 
-const SessionSidebar := preload("res://addons/godot_agent/standalone/session_sidebar.gd")
+const SessionSidebar := preload("res://addons/forge_agent/standalone/session_sidebar.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 
@@ -18,14 +18,14 @@ func test_elapsed() -> void:
 
 ## Las sesiones cerradas no quedan en _since.
 func test_forgets_closed_sessions() -> void:
-	const SessionTabs := preload("res://addons/godot_agent/ui/dock/session_tabs.gd")
+	const SessionTabs := preload("res://addons/forge_agent/ui/dock/session_tabs.gd")
 	var tabs := SessionTabs.new()
 	var sidebar := SessionSidebar.new()
 	sidebar.setup(tabs)
 	sidebar._since["cerrada"] = {"status": "x", "at": 0.0}
 	sidebar._rebuild()
 	assert_false(sidebar._since.has("cerrada"), "una sesión que ya no está se olvida")
-	tabs.add_session("s1", Control.new(), preload("res://addons/godot_agent/session/session_model.gd").new(), "Sesión 1")
+	tabs.add_session("s1", Control.new(), preload("res://addons/forge_agent/session/session_model.gd").new(), "Sesión 1")
 	sidebar._rebuild()
 	assert_eq((sidebar._count as Label).text, I18n.t("1 open"), "una sola: en singular")
 	sidebar.free()
@@ -34,7 +34,7 @@ func test_forgets_closed_sessions() -> void:
 
 ## Los íconos de trazo se guardan y respetan la transparencia del color.
 func test_stroke_icon_cache_and_alpha() -> void:
-	const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
+	const AgentTheme := preload("res://addons/forge_agent/ui/agent_theme.gd")
 	const LOCK := '<rect x="5" y="11" width="14" height="9" rx="2"/>'
 	var solid := AgentTheme.stroke_icon(LOCK, Color.WHITE, 24.0)
 	assert_true(solid == AgentTheme.stroke_icon(LOCK, Color.WHITE, 24.0), "el mismo ícono no se rasteriza dos veces")

@@ -2,10 +2,10 @@ extends "res://tests/unit/test_case.gd"
 ## m11-60: la compactación como estado propio (compaction_update), con lo que manda claude-agent-acp
 ## 0.106 capturado en tests/fixtures/acp/compaction_0106.json.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const FIXTURE := "res://tests/fixtures/acp/compaction_0106.json"
 

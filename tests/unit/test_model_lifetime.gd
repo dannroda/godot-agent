@@ -3,9 +3,9 @@ extends "test_case.gd"
 ## puede capturar el pedido, la entrada ni el modelo, porque eso era un ciclo mientras el pedido
 ## seguía pendiente.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const ElicitationRequest := preload("res://addons/godot_agent/session/elicitation_request.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const ElicitationRequest := preload("res://addons/forge_agent/session/elicitation_request.gd")
 
 
 func test_model_with_pending_cards_is_freed() -> void:

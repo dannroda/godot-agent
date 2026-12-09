@@ -40,7 +40,7 @@ Por ahí el agente llama a las tools `godot.*`: leer el árbol de la escena, edi
 Las herramientas del editor y el agente son dos plugins aparte:
 
 - **AnvilMcp** (`addons/anvil_mcp`) es el server MCP con las tools `godot.*`. Sin el harness funciona igual con cualquier agente que hable MCP.
-- **Godot Agent Harness** (`addons/godot_agent`) es el dock, el cliente ACP y todo lo demás. Sin AnvilMcp abre sesiones igual, sin las tools `godot.*`, y le pasa al agente los [servers MCP de terceros](Settings.md) que configures, por ejemplo otro server MCP de Godot.
+- **ForgeAgent** (`addons/forge_agent`) es el dock, el cliente ACP y todo lo demás. Sin AnvilMcp abre sesiones igual, sin las tools `godot.*`, y le pasa al agente los [servers MCP de terceros](Settings.md) que configures, por ejemplo otro server MCP de Godot.
 - `addons/forge_anvil_common` es código que usan los dos. Viene en los dos zips y no es un plugin.
 
 Cuando están los dos, el harness se engancha a AnvilMcp dentro del editor: las tarjetas de permiso de cada pestaña, deshacer desde el chat, las @-menciones y el chip del juego salen de ahí. Si se deshabilita AnvilMcp, el harness lo suelta, y lo vuelve a tomar al habilitarlo. Una sesión abierta en el medio recibe las tools recién al reabrirla.

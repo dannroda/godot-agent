@@ -6,10 +6,10 @@ extends RefCounted
 ## (como el de un hook o una terminal). Anota los pids del agente y de sus hijos en PIDS y cierra el
 ## editor como lo cierra el usuario; el script de shell mira después que no quede ninguno.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
 const ProcessTree := preload("res://addons/forge_anvil_common/transport/process_tree.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const SCENARIO := "res://tests/scripts/quit.json"
 const PIDS := "res://tests/tmp/quit_pids.txt"
 const WAIT_MS := 15000

@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const ToolSummaries := preload("res://addons/forge_anvil_common/mcp/tool_summaries.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const TOOLS_DIRS: PackedStringArray = ["res://addons/anvil_mcp/mcp/tools", "res://addons/godot_agent/session/tools"]
+const TOOLS_DIRS: PackedStringArray = ["res://addons/anvil_mcp/mcp/tools", "res://addons/forge_agent/session/tools"]
 
 
 func test_every_registered_tool_has_a_summary() -> void:

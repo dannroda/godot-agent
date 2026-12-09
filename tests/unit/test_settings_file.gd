@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m20-02: fuera del editor, HarnessSettings guarda en un ConfigFile y lo vuelve a leer.
 
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
 
 const PATH := "user://test_settings_file/settings.cfg"
 

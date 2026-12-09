@@ -10,17 +10,17 @@ extends "mcp_check.gd"
 ## - detectores, UI, game_script, pausa, watch y filmación con un juego con bugs plantados (M13).
 
 const GameEmbedding := preload("res://addons/forge_anvil_common/playtest/game_embedding.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const RUN_SCENE := "res://tests/fixtures/run_fixture.tscn"
 const BROKEN_SCENE := "res://tests/fixtures/run_broken.tscn"
 const QUITS_SCENE := "res://tests/fixtures/run_quits.tscn"
 const GAME_SCENE := "res://tests/fixtures/playtest_game/playtest_game.tscn"
 const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
-const FlipbookDialog := preload("res://addons/godot_agent/ui/flipbook_dialog.gd")
-const EditorWindows := preload("res://addons/godot_agent/ui/editor_windows.gd")
+const FlipbookDialog := preload("res://addons/forge_agent/ui/flipbook_dialog.gd")
+const EditorWindows := preload("res://addons/forge_agent/ui/editor_windows.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
 const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
@@ -44,7 +44,7 @@ func run_run(tree: SceneTree) -> PackedStringArray:
 		elif script and script.resource_path == DOCK_SCRIPT:
 			_dock = node
 			model = node.get(&"_model")
-		elif script and script.resource_path == "res://addons/godot_agent/agent_plugin.gd":
+		elif script and script.resource_path == "res://addons/forge_agent/agent_plugin.gd":
 			plugin_config = node.get(&"_project_config")
 			_run_tools = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
 	if _server == null or model == null:
@@ -57,11 +57,11 @@ func run_run(tree: SceneTree) -> PackedStringArray:
 	var manual_runs: bool = plugin_config.get(&"playtest_on_manual_runs") if plugin_config else false
 	if plugin_config:
 		plugin_config.set(&"playtest_on_manual_runs", false)
-	var scripts_before := _script_times("res://addons/godot_agent")
+	var scripts_before := _script_times("res://addons/forge_agent")
 	await _check_runs(model)
 	# Un script del addon que el editor guarda a mitad de camino se recarga bajo las corrutinas que lo
 	# están corriendo, y el editor se cae (m16-08).
-	var scripts_after := _script_times("res://addons/godot_agent")
+	var scripts_after := _script_times("res://addons/forge_agent")
 	for path: String in scripts_before:
 		if scripts_after.get(path) != scripts_before[path]:
 			failures.append("el editor reescribió %s durante el test" % path)

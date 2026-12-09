@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Lo esencial de una sesión del historial (m11-29), armado por el harness: pedidos sin los prompts
 ## del harness, el último mensaje del agente, el último plan y los archivos, en un sobre no confiable.
 
-const SessionDigest := preload("res://addons/godot_agent/session/session_digest.gd")
+const SessionDigest := preload("res://addons/forge_agent/session/session_digest.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 

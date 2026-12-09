@@ -11,12 +11,12 @@ extends RefCounted
 ## Las regresiones van a una carpeta temporal; el plan guardado se borra al final.
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
-const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PlanApprovalView := preload("res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PlanApproval := preload("res://addons/forge_agent/session/plan_approval.gd")
+const PlanStore := preload("res://addons/forge_agent/session/plan_store.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PlanApprovalView := preload("res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd")
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const WAIT_MS := 40000
 const PLAN := "# Plan: Lives for the criteria check\n\n## Acceptance criteria\n- WHEN the player touches an enemy, THE GAME SHALL take one life away.\n- WHEN lives reach 0, THE GAME SHALL show the game over screen.\n\n## Tasks\n1. Add a Lives autoload.\n"
 

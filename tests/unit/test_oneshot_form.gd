@@ -1,14 +1,14 @@
 extends "test_case.gd"
 ## Formulario de la pantalla One-shot: qué falta para iniciar (m12-33).
 
-const AgentMainScreen := preload("res://addons/godot_agent/ui/main_screen/agent_main_screen.gd")
-const AgentMainScreenScene := preload("res://addons/godot_agent/ui/main_screen/agent_main_screen.tscn")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ModeModels := preload("res://addons/godot_agent/core/mode_models.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const AgentMainScreen := preload("res://addons/forge_agent/ui/main_screen/agent_main_screen.gd")
+const AgentMainScreenScene := preload("res://addons/forge_agent/ui/main_screen/agent_main_screen.tscn")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const ModeModels := preload("res://addons/forge_agent/core/mode_models.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 

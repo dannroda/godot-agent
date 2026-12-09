@@ -247,7 +247,7 @@ func _drawn_samples(image: Image) -> int:
 ## del área visible no se dibuja, Ampliar la lleva a una ventana y la trae de vuelta, y al liberarse
 ## no queda su mundo en el árbol ni en el grupo de las vivas.
 func _check_model_card(model: String) -> void:
-	var ModelCard: Script = load("res://addons/godot_agent/ui/dock/entries/model_card.gd")
+	var ModelCard: Script = load("res://addons/forge_agent/ui/dock/entries/model_card.gd")
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(40, 40)
 	scroll.size = Vector2(420, 300)
@@ -304,10 +304,10 @@ func _check_model_card(model: String) -> void:
 
 
 func _check_diagnostic_report() -> void:
-	if not EditorInterface.is_plugin_enabled("godot_agent"):
+	if not EditorInterface.is_plugin_enabled("forge_agent"):
 		return  # el informe es del dock del agente: con AnvilMcp solo (check alone-anvil) no hay
 	var home := OS.get_environment("HOME") if not OS.get_environment("HOME").is_empty() else OS.get_environment("USERPROFILE")
-	for script_path: String in ["res://addons/godot_agent/ui/dock/agent_dock.gd", "res://addons/godot_agent/ui/log_panel/agent_log_panel.gd"]:
+	for script_path: String in ["res://addons/forge_agent/ui/dock/agent_dock.gd", "res://addons/forge_agent/ui/log_panel/agent_log_panel.gd"]:
 		var owner: Node = null
 		for node: Node in _tree.root.find_children("*", "Control", true, false):
 			if node.get_script() and (node.get_script() as Script).resource_path == script_path:

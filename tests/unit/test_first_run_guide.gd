@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## m21-11: el primer uso con la forma del rediseño: los pasos, elegir el agente y un solo botón.
 
-const FirstRunGuide := preload("res://addons/godot_agent/ui/dock/first_run_guide.gd")
-const SuggestedAgents := preload("res://addons/godot_agent/core/suggested_agents.gd")
+const FirstRunGuide := preload("res://addons/forge_agent/ui/dock/first_run_guide.gd")
+const SuggestedAgents := preload("res://addons/forge_agent/core/suggested_agents.gd")
 
 
 func test_pick_then_add() -> void:

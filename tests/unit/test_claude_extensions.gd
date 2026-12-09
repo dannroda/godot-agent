@@ -1,12 +1,12 @@
 extends "test_case.gd"
 ## Ventana Extensions (m7-37): parseo de las salidas del CLI de Claude Code.
 
-const ClaudeExtensions := preload("res://addons/godot_agent/extensions/claude_extensions.gd")
-const ClaudeCli := preload("res://addons/godot_agent/extensions/claude_cli.gd")
-const TomlLite := preload("res://addons/godot_agent/extensions/toml_lite.gd")
-const ExtensionsWindow := preload("res://addons/godot_agent/ui/extensions/extensions_window.gd")
-const InstructionsTab := preload("res://addons/godot_agent/ui/extensions/instructions_tab.gd")
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
+const ClaudeExtensions := preload("res://addons/forge_agent/extensions/claude_extensions.gd")
+const ClaudeCli := preload("res://addons/forge_agent/extensions/claude_cli.gd")
+const TomlLite := preload("res://addons/forge_agent/extensions/toml_lite.gd")
+const ExtensionsWindow := preload("res://addons/forge_agent/ui/extensions/extensions_window.gd")
+const InstructionsTab := preload("res://addons/forge_agent/ui/extensions/instructions_tab.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 
 const MCP_LIST := """Checking MCP server health…
 

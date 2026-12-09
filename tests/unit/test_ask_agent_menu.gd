@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## «Preguntar al agente» desde los menús contextuales (m11-54): lo que deja en el composer.
 
-const AskAgentMenu := preload("res://addons/godot_agent/editor/ask_agent_menu.gd")
-const Composer := preload("res://addons/godot_agent/ui/dock/composer.gd")
+const AskAgentMenu := preload("res://addons/forge_agent/editor/ask_agent_menu.gd")
+const Composer := preload("res://addons/forge_agent/ui/dock/composer.gd")
 
 
 func test_files_and_nodes_as_mentions() -> void:

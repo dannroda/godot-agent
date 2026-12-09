@@ -21,14 +21,14 @@ extends RefCounted
 ## los checks y servers del proyecto se ponen en memoria y se restauran: no se guarda nada (el aviso
 ## largo de m13-31 vuelve a quedar como estaba).
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
 const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const TOOLS_DIR := "res://tests/tmp/agent_tools"
 const SCENARIO := "res://tests/scripts/turn_checks.json"
 const WORK_DIR := "res://tests/tmp/turn_checks"

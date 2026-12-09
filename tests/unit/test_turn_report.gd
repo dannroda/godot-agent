@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Reporte del turno (m11-06): lo que contó el agente, los archivos y las capturas.
 
-const TurnReport := preload("res://addons/godot_agent/session/turn_report.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const TurnReport := preload("res://addons/forge_agent/session/turn_report.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 

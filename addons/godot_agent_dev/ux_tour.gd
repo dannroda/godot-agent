@@ -6,13 +6,13 @@ extends RefCounted
 
 const DocsShots := preload("docs_shots.gd")
 const LayoutCheck := preload("layout_check.gd")
-const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
-const ExtensionsWindow := preload("res://addons/godot_agent/ui/extensions/extensions_window.gd")
-const RegistryDialog := preload("res://addons/godot_agent/ui/settings/acp_registry_dialog.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const SettingsDialog := preload("res://addons/forge_agent/ui/settings/settings_dialog.gd")
+const ExtensionsWindow := preload("res://addons/forge_agent/ui/extensions/extensions_window.gd")
+const RegistryDialog := preload("res://addons/forge_agent/ui/settings/acp_registry_dialog.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 
 var failures: PackedStringArray = []
 var _tree: SceneTree
@@ -35,7 +35,7 @@ func run(tree: SceneTree, dir: String, hide_bottom_panel: Callable) -> PackedStr
 	var settings_button: Button = dock.get(&"_settings_button")
 	settings_button.pressed.emit()
 	await _frames(20)
-	var settings := _by_script("res://addons/godot_agent/ui/settings/settings_dialog.gd") as Window
+	var settings := _by_script("res://addons/forge_agent/ui/settings/settings_dialog.gd") as Window
 	if settings:
 		for section in SettingsDialog.SECTION_LABELS.size():
 			settings.call(&"open", section)
@@ -56,7 +56,7 @@ func run(tree: SceneTree, dir: String, hide_bottom_panel: Callable) -> PackedStr
 
 	dock.emit_signal(&"extensions_requested")
 	await _frames(30)
-	var ext := _by_script("res://addons/godot_agent/ui/extensions/extensions_window.gd") as Window
+	var ext := _by_script("res://addons/forge_agent/ui/extensions/extensions_window.gd") as Window
 	if ext:
 		for tab in ExtensionsWindow.ExtensionsTab.size():
 			ext.call(&"open", tab)
@@ -85,7 +85,7 @@ func run(tree: SceneTree, dir: String, hide_bottom_panel: Callable) -> PackedStr
 		_save(_screen(), "32_oneshot_etapas")
 		stages.button_pressed = false
 	EditorInterface.set_main_screen_editor("2D")
-	var log_panel := _by_script("res://addons/godot_agent/ui/log_panel/agent_log_panel.gd")
+	var log_panel := _by_script("res://addons/forge_agent/ui/log_panel/agent_log_panel.gd")
 	if log_panel:
 		_show(log_panel)
 	await _frames(20)

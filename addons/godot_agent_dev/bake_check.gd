@@ -10,10 +10,10 @@ extends RefCounted
 ## Las escenas que se hornean con el botón se copian a res://tests/tmp/bake (el editor escribe al lado) y
 ## la carpeta se borra al final; nada se guarda.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const BakeTools := preload("res://addons/anvil_mcp/mcp/tools/bake_tools.gd")
 const ExportTools := preload("res://addons/anvil_mcp/mcp/tools/export_tools.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const FIXTURES := "res://tests/fixtures/bake"
 const TMP := "res://tests/tmp/bake"
 

@@ -10,19 +10,20 @@ extends RefCounted
 ## <shot>.png. Los textos de la interfaz se comparan con `I18n.t()`: pasa en cualquier idioma
 ## (GODOT_AGENT_LANGUAGE=es, m13-20).
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const GitCheckpoints := preload("res://addons/godot_agent/oneshot/git_checkpoints.gd")
-const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")
+const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
 const LayoutCheck := preload("layout_check.gd")
 ## Centro angosto (m12-41): con el dock ancho el centro del editor queda en unos 380 px en el tour de
 ## UX (31_oneshot_angosto.png, con la escala por defecto del editor); acá el dock se ensancha hasta
 ## dejarlo en 340, para que el caso valga también con una fuente más chica.
 const NARROW_CENTER_WIDTH := 340
-const MAIN_SCREEN_SCRIPT := "res://addons/godot_agent/ui/main_screen/agent_main_screen.gd"
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_SCREEN_SCRIPT := "res://addons/forge_agent/ui/main_screen/agent_main_screen.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const MAIN_SCREEN_NAME := "One-shot"
 const REPO_DIR := "user://oneshot_ui_check"
 const STEP_TIMEOUT_S := 15.0
@@ -152,7 +153,7 @@ func run_oneshot(tree: SceneTree, shot_path: String = "") -> PackedStringArray:
 	_check((_screen.get(&"_banner") as Control).visible and _text(&"_banner_label") == I18n.t("Quota at %d %%: pauses when the current task or turn finishes") % 91, "banner de cuota: " + _text(&"_banner_label"))
 	_check(_text(&"_countdown_label").contains(I18n.t("Paused for quota before “%s”") % "Puntaje y saque"), "cuenta regresiva: " + _text(&"_countdown_label"))
 	_check(_text(&"_rule_label") == I18n.t("Quota at %d %%: pauses when the current task or turn finishes") % 91, "regla de cuota: " + _text(&"_rule_label"))
-	_check(((_screen.get(&"_quota_row") as Dictionary).label as Label).text == I18n.t("Quota") + "  91 %", "barra de cuota: " + ((_screen.get(&"_quota_row") as Dictionary).label as Label).text)
+	_check(((_screen.get(&"_quota_row") as Dictionary).label as Label).text == I18n.t("Quota") + "  " + QuotaMonitor.left_text(0.91), "barra de cuota (lo que queda): " + ((_screen.get(&"_quota_row") as Dictionary).label as Label).text)
 	_check(((_screen.get(&"_budget_rows") as Dictionary)[OneShotRun.BUDGET_PLAYTESTS].label as Label).text == I18n.t("Playtests") + "  1 / 10", "barra de playtests")
 	_check((_screen.get(&"_pause_button") as Button).text == I18n.t("Resume"), "el botón dice Retomar")
 	_check(_rows(&"_plan_list") == 3, "tres tareas en el plan (%d)" % _rows(&"_plan_list"))

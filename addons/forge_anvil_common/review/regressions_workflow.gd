@@ -21,7 +21,7 @@ const WARNING_TEXTS: Dictionary = {
 	WARN_CUSTOM_BUILD: "This editor is not an official Godot release, so the download URL in the workflow probably does not exist: point the Install Godot step to a build you host, or to the official release closest to this version.",
 	WARN_NO_GIT: "The project is not in a git repository: the workflow was written in the project folder. GitHub only reads .github/workflows/ at the root of the repository, so move it there and adjust --path if the project is in a subfolder.",
 	WARN_IGNORED_REGRESSIONS: ".godot_agent/ is ignored by git: the saved regressions won't be in the repository, so the CI will find none. Un-ignore .godot_agent/playtests/regressions/ (or commit it with git add -f).",
-	WARN_IGNORED_ADDON: "addons/godot_agent/ is ignored by git: the CI needs the addon to run the regressions. Commit it or install it in the workflow.",
+	WARN_IGNORED_ADDON: "addons/forge_agent/ is ignored by git: the CI needs the addon to run the regressions. Commit it or install it in the workflow.",
 }
 
 
@@ -76,7 +76,7 @@ static func repo_info(project_root: String) -> Dictionary:
 	output = []
 	if OS.execute("git", ["-C", project_root, "rev-parse", "--show-prefix"], output, true) == 0 and not output.is_empty():
 		info.project_dir = str(output[0]).strip_edges().trim_suffix("/")
-	for folder: String in [".godot_agent", "addons/godot_agent"]:
+	for folder: String in [".godot_agent", "addons/forge_agent"]:
 		# check-ignore sale con 0 si la ruta está ignorada, 1 si no (exista o no).
 		if OS.execute("git", ["-C", project_root, "check-ignore", "-q", folder + "/"], [], true) == 0:  # con la barra: cuenta como carpeta aunque no exista
 			info.ignored.append(folder)
@@ -195,7 +195,7 @@ static func write(project_root: String, render: bool, overwrite: bool, version: 
 		warnings.append(WARN_NO_GIT)
 	if ".godot_agent" in repo.ignored:
 		warnings.append(WARN_IGNORED_REGRESSIONS)
-	if "addons/godot_agent" in repo.ignored:
+	if "addons/forge_agent" in repo.ignored:
 		warnings.append(WARN_IGNORED_ADDON)
 	if not is_official:
 		warnings.append(WARN_CUSTOM_BUILD)

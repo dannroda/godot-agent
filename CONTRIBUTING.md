@@ -19,7 +19,7 @@ For anything bigger than a small fix, open an issue first to agree on the approa
 
 ## Setting up
 
-You need Godot 4.7 or newer. CI runs 4.7.2 and 4.8-rc1, plus the C# tests on Godot .NET 4.7.2 (with the .NET SDK). The repository is itself a Godot project: the addon is in `addons/godot_agent/`, and `addons/godot_agent_dev/` is a test-only plugin that drives the editor from the command line.
+You need Godot 4.7 or newer. CI runs 4.7.2 and 4.8-rc1, plus the C# tests on Godot .NET 4.7.2 (with the .NET SDK). The repository is itself a Godot project: the addon is in `addons/forge_agent/`, and `addons/godot_agent_dev/` is a test-only plugin that drives the editor from the command line.
 
 ```sh
 G=/path/to/godot
@@ -33,7 +33,7 @@ tests/run_in_xvfb.sh $G --godot-agent-cycle-test             # editor in Xvfb: e
 
 The suites and the editor checks keep their temporary files (fake repos, checkpoints, history) in a `user://` folder of their own per checkout and Godot version (`…/app_userdata/<project>/checkouts/<hash>-<version>/`, see `tests/test_user_dir.gd`), so two checkouts or worktrees can run tests at the same time. The editor checks need `xvfb-run`. The dev plugin has more flags (`--godot-agent-ui-test=`, `--godot-agent-settings-shots=`…), listed at the top of `addons/godot_agent_dev/plugin.gd`. Most of them use the fake agent (`tests/fake_agent.gd` and the scenarios in `tests/scripts/`), so they don't need an account.
 
-To try the addon in a game project, link or copy `addons/godot_agent/` into it. To try One-shot, use a sandbox (`tests/make_sandbox.sh <folder outside the repo>`), never this repository: checkpoints create branches and going back resets the project folder.
+To try the addon in a game project, link or copy `addons/forge_agent/` into it. To try One-shot, use a sandbox (`tests/make_sandbox.sh <folder outside the repo>`), never this repository: checkpoints create branches and going back resets the project folder.
 
 If you link the addon into a project whose editor is open, saving a file of the addon makes that editor reload the script. That can crash it. Close the editor first or work on a copy.
 
@@ -45,7 +45,7 @@ If you link the addon into a project whose editor is open, saving a file of the 
 - The UI never keeps a copy of another object's state (no `_busy`, `_oneshot_active`, `login_required` flags mirrored into a widget). It reads the state when it renders, through the object (`model.is_busy()`, `model.state`) or a Callable the owner hands over (`busy_provider`, `oneshot_provider`, `can_switch_session`), and the owner only tells it that something changed (`refresh_state()`). A copy drifts the first time a path forgets to push it; a provider can't.
 - No threads in the editor plugin. Processes are read without blocking from the main thread.
 - The addon never writes to `project.godot`. The only exception is the temporary playtest autoload.
-- Every text the user sees is written in English and wrapped in `I18n.t("…")`. Add its Spanish translation to `addons/godot_agent/i18n/es.po`. `test_i18n` fails if a text has no translation or a translation is no longer used. What the agent reads (prompts, tool descriptions and results) is English only.
+- Every text the user sees is written in English and wrapped in `I18n.t("…")`. Add its Spanish translation to `addons/forge_agent/i18n/es.po`. `test_i18n` fails if a text has no translation or a translation is no longer used. What the agent reads (prompts, tool descriptions and results) is English only.
 - New behavior comes with tests: a unit test in `tests/unit/` for logic, and a dev-plugin check for UI that needs the editor.
 
 ## Pull requests
@@ -53,7 +53,7 @@ If you link the addon into a project whose editor is open, saving a file of the 
 - One topic per pull request, based on `main`.
 - Add a line to the **Unreleased** section of [`CHANGELOG.md`](CHANGELOG.md), in English, for anything a user would notice. The release notes come from there.
 - Update the [wiki pages](docs/wiki) (English and Spanish) and the READMEs if the change affects what users see or do. If it changes what the README screenshots show, regenerate them with `tests/docs_shots.sh <godot> en` and `… es` (needs `xvfb-run`; it works on a temporary copy of the project and doesn't touch your editor settings). `docs/wiki` is the source of the [GitHub wiki](https://github.com/dannroda/godot-agent/wiki): `python3 .github/scripts/wiki.py <wiki checkout>` copies it there.
-- Don't commit `addons/godot_agent/config/project_config.tres`: it's your local project config.
+- Don't commit `addons/forge_agent/config/project_config.tres`: it's your local project config.
 - CI must pass: unit tests, the ACP check and the One-shot check, on the three Godot versions.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).

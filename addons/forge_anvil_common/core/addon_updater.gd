@@ -1,7 +1,7 @@
 @tool
 extends Node
 ## Actualizaciones del addon (m7-38): busca el último release en GitHub, baja su zip, lo extrae en
-## user:// y reemplaza addons/godot_agent y addons/forge_anvil_common, y addons/anvil_mcp si está (con el
+## user:// y reemplaza addons/forge_agent y addons/forge_anvil_common, y addons/anvil_mcp si está (con el
 ## zip de AnvilMcp del mismo release, D63). Después el editor se reinicia (lo hace el plugin). La
 ## config del proyecto (project_config.tres) no viene en el zip y queda; si system_prompt.md o
 ## quota_patterns.txt cambian, la copia anterior se guarda aparte. En una copia de desarrollo (el
@@ -11,11 +11,11 @@ const AddonVersion := preload("addon_version.gd")
 
 const REPO := "dannroda/godot-agent"
 const API_RELEASES := "https://api.github.com/repos/%s/releases"
-const ADDON_DIR := "res://addons/godot_agent"
+const ADDON_DIR := "res://addons/forge_agent"
 ## Los zips de cada release (m13-33): el del agente trae su carpeta y la librería común; el de AnvilMcp, la suya.
 const AGENT_ZIP_PREFIX := "godot-agent-harness-"
 const ANVIL_ZIP_PREFIX := "anvil-mcp-"
-const AGENT_FOLDERS: PackedStringArray = ["godot_agent", "forge_anvil_common"]
+const AGENT_FOLDERS: PackedStringArray = ["forge_agent", "forge_anvil_common"]
 const ANVIL_FOLDER := "anvil_mcp"
 const STAGE_DIR := "user://godot_agent/update"
 ## Archivos de config que el usuario puede haber editado: si el release trae otra versión, la vieja
@@ -42,7 +42,7 @@ func _ready() -> void:
 ## de dev al lado. Ahí el updater no reemplaza nada.
 static func is_dev_copy() -> bool:
 	var addons := DirAccess.open("res://addons")
-	if addons and addons.is_link("godot_agent"):
+	if addons and addons.is_link("forge_agent"):
 		return true
 	return DirAccess.dir_exists_absolute("res://addons/godot_agent_dev")
 
@@ -142,7 +142,7 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 
 ## Extrae `addons/<folder>/` del zip a `dest` y comprueba que su plugin.cfg (version.cfg en la
 ## librería común) diga `version`.
-static func extract(zip_path: String, dest: String, version: String, folder: String = "godot_agent") -> Dictionary:
+static func extract(zip_path: String, dest: String, version: String, folder: String = "forge_agent") -> Dictionary:
 	var prefix := "addons/%s/" % folder
 	var reader := ZIPReader.new()
 	if reader.open(zip_path) != OK:

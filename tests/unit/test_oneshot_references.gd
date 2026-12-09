@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Archivos de referencia del One-shot: llegan al prompt inicial y al evaluador. Que se guarden con
 ## el run y se recuperen lo prueba tests/oneshot_check.gd (recuperación).
 
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
 
 
 func test_prompts() -> void:

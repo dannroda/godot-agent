@@ -2,15 +2,15 @@ extends "test_case.gd"
 ## Completado (M8a, M8b): LineIndex, LineRetrieval (línea siguiente, bloques, adaptación), historial,
 ## Ranker, post-procesado, caché y proveedor local.
 
-const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
+const ProjectContext := preload("res://addons/forge_agent/completion/project_context.gd")
 const LineIndex := preload("res://addons/forge_anvil_common/completion/local/line_index.gd")
-const TypedHistory := preload("res://addons/godot_agent/completion/local/typed_history.gd")
-const Ranker := preload("res://addons/godot_agent/completion/local/ranker.gd")
-const LocalProvider := preload("res://addons/godot_agent/completion/local/local_provider.gd")
-const PostProcessor := preload("res://addons/godot_agent/completion/post_processor.gd")
-const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")
-const CompletionResult := preload("res://addons/godot_agent/completion/completion_result.gd")
-const SuggestionCache := preload("res://addons/godot_agent/completion/suggestion_cache.gd")
+const TypedHistory := preload("res://addons/forge_agent/completion/local/typed_history.gd")
+const Ranker := preload("res://addons/forge_agent/completion/local/ranker.gd")
+const LocalProvider := preload("res://addons/forge_agent/completion/local/local_provider.gd")
+const PostProcessor := preload("res://addons/forge_agent/completion/post_processor.gd")
+const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
+const CompletionResult := preload("res://addons/forge_agent/completion/completion_result.gd")
+const SuggestionCache := preload("res://addons/forge_agent/completion/suggestion_cache.gd")
 const RulesTest := preload("test_completion_rules.gd")
 
 const FIXTURE := "res://tests/completion_fixture"

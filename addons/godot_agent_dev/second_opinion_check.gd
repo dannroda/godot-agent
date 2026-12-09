@@ -14,14 +14,14 @@ extends RefCounted
 ##    como resultado de la tool, en sobre.
 ## 5. /second-opinion y Cancel: el aviso dice que se canceló y el oráculo queda libre.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const SCENARIO := "res://tests/scripts/second_opinion.json"
 const ORACLE_SCENARIO := "res://tests/scripts/second_opinion_oracle.json"
 ## Fuera de tests/tmp (que está en .gitignore): los snapshots del turno tienen que verlo.

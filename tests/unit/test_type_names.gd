@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## `class_name Level` y el addon tiene `enum Level` con `var level: Level`, Godot resuelve el tipo a
 ## la clase global al compilar otro script que lo usa, y el addon no carga (pasó en great-boy-one).
 
-const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/godot_agent_dev"]
+const ADDON_DIRS: PackedStringArray = ["res://addons/forge_agent", "res://addons/godot_agent_dev"]
 
 
 func test_inner_types_have_compound_names() -> void:

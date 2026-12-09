@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Lo que el One-shot le toma al dock mientras corre (m13-06): el prompt, «Reintentar» y el login.
 
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 
 
 ## m13-29: fase y etapa para el agente, con su antigüedad.

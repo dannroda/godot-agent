@@ -1,12 +1,12 @@
 extends "test_case.gd"
 ## SessionModel: merge de chunks, tool calls, plan, variantes desconocidas y cancelación.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 
 
 func _chunk(kind: String, text: String, message_id: Variant = null) -> Dictionary:

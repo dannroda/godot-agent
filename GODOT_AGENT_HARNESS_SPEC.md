@@ -42,9 +42,9 @@ No hay daemon, ni server en Python, ni binarios nativos. El único proceso exter
   - Verificá la firma real de `OS.execute_with_pipe` en la versión mínima. Si algo requiere una versión mayor, documentalo.
 - **Tipado estático** en todo el código (`var x: int`, retornos tipados, `class_name` donde la skill lo indique).
 - **Plataformas**: Linux primero, pero nada de bash-isms. Paths con `ProjectSettings.globalize_path` y comandos configurables. Tiene que poder andar en Windows y macOS.
-- **Solo editor.** Todo bajo `res://addons/godot_agent/`, scripts `@tool`. **Nada del addon llega a un juego exportado**: ni archivos, ni autoloads, ni entradas en `project.godot`.
-  - **Archivos**: un `EditorExportPlugin` que en `_export_file` llama a `skip()` para todo lo que está bajo `res://addons/godot_agent/`.
-  - **Red de seguridad para cuando el plugin está deshabilitado al exportar**: recomendar (en el README y con un aviso en Settings) agregar `addons/godot_agent/*` al filtro de exclusión de cada preset. Ofrecer un botón "Agregar a los presets" que edite `export_presets.cfg` previa confirmación.
+- **Solo editor.** Todo bajo `res://addons/forge_agent/`, scripts `@tool`. **Nada del addon llega a un juego exportado**: ni archivos, ni autoloads, ni entradas en `project.godot`.
+  - **Archivos**: un `EditorExportPlugin` que en `_export_file` llama a `skip()` para todo lo que está bajo `res://addons/forge_agent/`.
+  - **Red de seguridad para cuando el plugin está deshabilitado al exportar**: recomendar (en el README y con un aviso en Settings) agregar `addons/forge_agent/*` al filtro de exclusión de cada preset. Ofrecer un botón "Agregar a los presets" que edite `export_presets.cfg` previa confirmación.
   - **Autoload de playtest**: existe solo mientras corre un playtest pedido por el harness (ver `run_scene` en la sección 6). En `_export_begin`, si sigue registrado, mostrar un error claro y quitarlo. Verificá si quitarlo en ese punto afecta al export en curso y documentalo.
   - La UI del agente y el completado predictivo viven solo en el editor.
 - **Red**: el servidor MCP escucha solo en `127.0.0.1` y exige un token aleatorio por sesión en el header `Authorization: Bearer <token>`.
@@ -151,7 +151,7 @@ En `session/new`:
   { "type": "http", "name": "godot", "url": "http://127.0.0.1:<port>/mcp",
     "headers": [{ "name": "Authorization", "value": "Bearer <token>" }] }
   ```
-- Si **no** soporta HTTP, el fallback es una entrada stdio. Implementá un **shim stdio→HTTP en GDScript** que corra con `godot --headless --script res://addons/godot_agent/.../mcp_stdio_shim.gd`: lee líneas de stdin, las reenvía por HTTP al server del editor y escribe las respuestas en stdout. Usá `OS.get_executable_path()` como `command` (ruta absoluta), el puerto y el token por `env`.
+- Si **no** soporta HTTP, el fallback es una entrada stdio. Implementá un **shim stdio→HTTP en GDScript** que corra con `godot --headless --script res://addons/forge_agent/.../mcp_stdio_shim.gd`: lee líneas de stdin, las reenvía por HTTP al server del editor y escribe las respuestas en stdout. Usá `OS.get_executable_path()` como `command` (ruta absoluta), el puerto y el token por `env`.
 
 ### 4.4 Perfiles de agentes
 
@@ -397,7 +397,7 @@ Un componente `QuotaMonitor` sigue el consumo del plan del usuario (por ejemplo 
 ## 11. Settings y persistencia
 
 - **Por usuario** (perfiles de agentes, ubicación del dock, color, umbrales de cuota): `EditorSettings`, con el prefijo `godot_agent/`. La cuota es del plan del usuario, no del proyecto.
-- **Por proyecto** (matriz de permisos y presupuestos): un `Resource` en `res://addons/godot_agent/` o en `ProjectSettings` con el prefijo `godot_agent/`. Que lo decida la skill de data-driven.
+- **Por proyecto** (matriz de permisos y presupuestos): un `Resource` en `res://addons/forge_agent/` o en `ProjectSettings` con el prefijo `godot_agent/`. Que lo decida la skill de data-driven.
 - **Historial de sesiones**: `user://godot_agent/sessions/<id>.json` con los eventos ACP normalizados, para reabrir y mostrar. Si el agente soporta `session/load`, usarlo para reanudar de verdad.
 - **Secretos**: no se guardan. El token MCP se regenera en cada arranque del editor.
 
@@ -411,7 +411,7 @@ Cada milestone termina con verificaciones automáticas (sección 13), instruccio
 - Cargar las skills y proponer la estructura de carpetas y la lista de clases en `docs/decisions.md`.
 - `plugin.cfg`, `plugin.gd` que agrega y quita el dock vacío, el panel inferior y la main screen sin errores ni leaks al deshabilitar.
 - `EditorExportPlugin` que excluye el addon, chequeo de autoload huérfano en `_export_begin` y botón "Agregar a los presets".
-- Test headless de export (`tests/export_check.gd`): exporta un preset de prueba como `.zip` con `--export-pack`, lo abre con `ZIPReader` y falla si encuentra cualquier archivo de `addons/godot_agent/` o el autoload de playtest en el `project.binary`.
+- Test headless de export (`tests/export_check.gd`): exporta un preset de prueba como `.zip` con `--export-pack`, lo abre con `ZIPReader` y falla si encuentra cualquier archivo de `addons/forge_agent/` o el autoload de playtest en el `project.binary`.
 - ✅ Habilitar y deshabilitar el plugin 5 veces seguidas sin errores en Output. El test de export pasa con el plugin habilitado y también deshabilitado (con el filtro del preset).
 
 **M1: transporte y ACP mínimo**

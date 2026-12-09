@@ -4,11 +4,11 @@ extends RefCounted
 ## agente (AGENTS.md para uno genérico) con un aviso, la sesión la recibe en el próximo prompt dentro
 ## de un sobre, «Deshacer» la saca, y la pestaña Memoria de Extensiones la lista y la borra.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ProjectMemory := preload("res://addons/godot_agent/core/project_memory.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ProjectMemory := preload("res://addons/forge_agent/core/project_memory.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 
 var failures: Array[String] = []
 var _tree: SceneTree

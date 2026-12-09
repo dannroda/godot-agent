@@ -5,16 +5,16 @@ extends SceneTree
 ## Uso: godot --headless --path <repo> --script tests/oneshot_check.gd
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
 
 const WATCHDOG_S := 120.0
 

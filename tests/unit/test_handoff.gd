@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Traspaso a una sesión nueva (m11-35): el prompt, el borrador (texto del composer y hechos en un
 ## sobre no confiable), los archivos en .godot_agent/handoffs y cuándo avisar por el contexto.
 
-const Handoff := preload("res://addons/godot_agent/session/handoff.gd")
-const ContextWatch := preload("res://addons/godot_agent/session/context_watch.gd")
+const Handoff := preload("res://addons/forge_agent/session/handoff.gd")
+const ContextWatch := preload("res://addons/forge_agent/session/context_watch.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 
 const SUMMARY := "## Goal\nDoble salto.\n## Done\nplayer.gd salta.\n## Remaining\nProbarlo.\n## Decisions and constraints\n—\n## Open questions\n—"
@@ -117,9 +117,9 @@ func test_is_compaction() -> void:
 
 
 func test_command_and_chat_label() -> void:
-	var dock: GDScript = load("res://addons/godot_agent/ui/dock/agent_dock.gd")
+	var dock: GDScript = load("res://addons/forge_agent/ui/dock/agent_dock.gd")
 	assert_true(dock.is_handoff_command("/handoff") and dock.is_handoff_command("  /handoff agregar el dash"), "/handoff, con o sin objetivo")
 	assert_false(dock.is_handoff_command("/handoffs") or dock.is_handoff_command("usá /handoff"), "ni otro comando ni en el medio")
-	var view: GDScript = load("res://addons/godot_agent/ui/dock/entries/user_message_view.gd")
+	var view: GDScript = load("res://addons/forge_agent/ui/dock/entries/user_message_view.gd")
 	var block := Handoff.facts_block(Handoff.build(_record(), "/p", "", "").facts)
 	assert_eq(view._attachment_name({"type": "text", "text": block}), "@handoff · Salto", "el chat lo muestra como adjunto con el título")

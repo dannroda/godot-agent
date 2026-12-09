@@ -1,13 +1,13 @@
 extends "test_case.gd"
 ## Formularios y enlaces del agente (`elicitation/create` y `elicitation/complete`, m11-17).
 
-const ElicitationRequest := preload("res://addons/godot_agent/session/elicitation_request.gd")
-const ElicitationView := preload("res://addons/godot_agent/ui/dock/entries/elicitation_view.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const ElicitationRequest := preload("res://addons/forge_agent/session/elicitation_request.gd")
+const ElicitationView := preload("res://addons/forge_agent/ui/dock/entries/elicitation_view.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 
 func test_elicitation_request_schema_and_validation() -> void:

@@ -8,12 +8,12 @@ extends RefCounted
 ## antes se cerraba enseguida porque el texto se reescribía cada segundo (la antigüedad de los estados)
 ## o con cada usage_update, y Godot cierra el tooltip cuando, al mover el mouse, el texto cambió.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const LayoutCheck := preload("layout_check.gd")
 ## Angosto: la fila del composer se compacta (Enviar solo con el símbolo, sin el medidor…).
 const NARROW_WIDTH := 300
 const WIDE_WIDTH := 460
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 ## Lo que tiene que durar abierto: más que el tick de un segundo de los chips y la cuota.
 const HOLD_S := 3.0
 const WAIT_MS := 20000

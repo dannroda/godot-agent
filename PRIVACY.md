@@ -53,7 +53,7 @@ Two things are not masked, on purpose. What the agent writes or runs carries the
 | Addon updates and Asset Store downloads in progress | `user://godot_agent/update/`, `user://godot_agent/assets/` | Backups of the previous addon version stay in `update/`. |
 | Agent profiles, MCP settings, completion settings, language | Editor settings, prefix `godot_agent/` | Profiles name environment variables, never their values (Settings rejects a literal value in a variable named like a secret). |
 | Agents downloaded from the ACP registry | The editor's data folder, `godot_agent/agents/` | Shared by all projects. |
-| Project permissions, rules, budgets, MCP servers of the project | `res://addons/godot_agent/config/project_config.tres` | Part of the project: commit it or not, as you prefer. No keys. |
+| Project permissions, rules, budgets, MCP servers of the project | `res://addons/forge_agent/config/project_config.tres` | Part of the project: commit it or not, as you prefer. No keys. |
 | What you save with `/remember` (or from the Memory tab) | A section between `<!-- godot-agent:remembered -->` markers in the active agent's instructions file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`…) | Part of the project. The rest of the file is not touched. |
 | Turn reports, playtest videos and frames, what playtests learned about the game (notes, scripts, saved regressions, findings marked not a bug), One-shot spec and progress, installed-asset list | `res://.godot_agent/` | Inside the project. Never exported with the game. |
 | Snapshots of each turn, to show what changed and go back | git refs `refs/godot-agent/turns/*` in the project's repository | Local refs: they are not pushed unless you push them yourself. The last 60 per session. |

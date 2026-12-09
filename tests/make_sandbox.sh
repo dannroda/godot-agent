@@ -26,10 +26,10 @@ mkdir -p "$DEST/addons"
 cp -R "$ROOT/tests/sandbox_project/." "$DEST/"
 rm -f "$DEST/.gdignore"
 touch "$DEST/.sandbox_one_shot"
-cp -R "$ROOT/addons/godot_agent" "$DEST/addons/"
+cp -R "$ROOT/addons/forge_agent" "$DEST/addons/"
 if [ "$DEV" = "--dev" ]; then
 	cp -R "$ROOT/addons/godot_agent_dev" "$DEST/addons/"
-	sed -i 's#enabled=PackedStringArray("res://addons/godot_agent/plugin.cfg")#enabled=PackedStringArray("res://addons/godot_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg")#' "$DEST/project.godot"
+	sed -i 's#enabled=PackedStringArray("res://addons/forge_agent/plugin.cfg")#enabled=PackedStringArray("res://addons/forge_agent/plugin.cfg", "res://addons/godot_agent_dev/plugin.cfg")#' "$DEST/project.godot"
 fi
 git -c init.defaultBranch=main init -q "$DEST"
 git -C "$DEST" add -A

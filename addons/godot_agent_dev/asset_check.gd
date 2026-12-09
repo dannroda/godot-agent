@@ -171,7 +171,7 @@ func _check_tools(plugin_cfg: String) -> PackedStringArray:
 	var on: Dictionary = tools._plugin_enable({"plugin": folder, "enabled": true})
 	if on.isError or not EditorInterface.is_plugin_enabled(plugin_cfg):
 		failures.append("plugin_enable true: %s" % _text(on))
-	if not tools._plugin_enable({"plugin": "godot_agent", "enabled": false}).isError:
+	if not tools._plugin_enable({"plugin": "forge_agent", "enabled": false}).isError:
 		failures.append("plugin_enable dejó apagar el harness")
 	var again: Dictionary = await tools._install({"asset": ASSET_ID})
 	if not again.isError or not _text(again).contains("Nothing to install"):

@@ -9,7 +9,7 @@ extends RefCounted
 ## En cada caso el composer de la pestaña activa recibe el texto sin mandarlo (sigue sin turno) y el dock,
 ## escondido detrás de otra pestaña de su ranura antes del clic, queda al frente.
 
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const ITEM := "Ask the agent"
 const WORK_DIR := "res://tests/tmp/ask_menu"
 const SCRIPT_PATH := WORK_DIR + "/ask_target.gd"

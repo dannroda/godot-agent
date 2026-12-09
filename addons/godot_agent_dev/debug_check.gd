@@ -9,9 +9,9 @@ extends "mcp_check.gd"
 ## - sacar el breakpoint y continue: el juego vuelve a correr (GameRunState en PROBE_READY);
 ## - si la sesión que lo puso se cierra con el juego parado ahí, el breakpoint se va y el juego sigue.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const MAIN_PLUGIN := "res://addons/godot_agent/agent_plugin.gd"
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const MAIN_PLUGIN := "res://addons/forge_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/debug_fixture.tscn"
 const SCRIPT := "res://tests/fixtures/debug_fixture.gd"
 const BREAK_LINE := 21
@@ -83,7 +83,7 @@ func _check(model: Object) -> void:
 	_expect(stack.contains("Stopped: <untrusted") and stack.contains("<untrusted nonce="), "en sobre · " + stack.left(200))
 	_expect(stack.contains("#0 %s:%d in _add()" % [SCRIPT, BREAK_LINE]), "#0 es el breakpoint · " + stack.left(600))
 	_expect(stack.contains("#1 %s:17 in _tick()" % SCRIPT) and stack.contains("#2 %s:12 in _process()" % SCRIPT), "los que lo llamaron · " + stack.left(600))
-	_expect(not stack.contains("res://addons/godot_agent/"), "sin frames del addon")
+	_expect(not stack.contains("res://addons/forge_agent/"), "sin frames del addon")
 	_expect(stack.contains("Locals (") and RegEx.create_from_string("\\n  a = \\d+").search(stack) != null and RegEx.create_from_string("\\n  b = \\d+").search(stack) != null, "locales de _add · " + stack)
 	_expect(stack.contains("label_text = \"debug fixture\"") and stack.contains("history = Array(3) [1, 2, 3]"), "miembros · " + stack)
 	var frame1 := await _call_text("game_stack", {"frame": 1})

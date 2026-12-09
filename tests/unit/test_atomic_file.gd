@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Escritura atómica (m13-02): el archivo queda entero y no queda el temporal.
 
-const AtomicFile := preload("res://addons/godot_agent/core/atomic_file.gd")
+const AtomicFile := preload("res://addons/forge_agent/core/atomic_file.gd")
 
 
 func test_write_text() -> void:

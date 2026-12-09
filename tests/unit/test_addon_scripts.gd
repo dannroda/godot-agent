@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Todos los scripts del addon compilan (atrapa errores de parseo sin abrir el editor).
 
-const ROOTS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://addons/godot_agent_dev"]
+const ROOTS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://addons/godot_agent_dev"]
 
 
 func test_all_scripts_compile() -> void:
@@ -33,7 +33,7 @@ func test_no_save_with_preview() -> void:
 			var code := line.get_slice("#", 0)
 			var bad := code.contains(".save_scene()") or (code.contains("save_scene_as(") and not code.contains(", false)"))
 			if code.contains("EditorInterface.save_all_scenes()"):
-				if path.ends_with("/godot_agent/agent_plugin.gd") and function == "_save_all_scenes":
+				if path.ends_with("/forge_agent/agent_plugin.gd") and function == "_save_all_scenes":
 					allowed_save_all += 1
 				else:
 					bad = true

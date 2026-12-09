@@ -3,13 +3,13 @@ extends "test_case.gd"
 ## de cuentas y perfiles para «Cambiar de cuenta» (y la cadena de reserva, m6-21) y la sesión de
 ## Claude Code copiada a la carpeta de la otra cuenta.
 
-const AccountChoices := preload("res://addons/godot_agent/session/agents/account_choices.gd")
-const AccountQuotaBook := preload("res://addons/godot_agent/core/account_quota_book.gd")
-const AccountSwitchMenu := preload("res://addons/godot_agent/ui/account_switch_menu.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const AgentAdapters := preload("res://addons/godot_agent/session/agents/agent_adapters.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
+const AccountChoices := preload("res://addons/forge_agent/session/agents/account_choices.gd")
+const AccountQuotaBook := preload("res://addons/forge_agent/core/account_quota_book.gd")
+const AccountSwitchMenu := preload("res://addons/forge_agent/ui/account_switch_menu.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const AgentAdapters := preload("res://addons/forge_agent/session/agents/agent_adapters.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 
 const TMP := "user://test_account_choices"
 

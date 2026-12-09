@@ -41,6 +41,7 @@ const PlaytestDebugger := preload("res://addons/forge_anvil_common/playtest/play
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const EditorUndo := preload("../editor/editor_undo.gd")
 
 ## Sube cuando un cambio de la API rompe a un cliente; el cliente no se engancha a otra versión.
@@ -143,6 +144,7 @@ func add(channel: StringName, message: String, raw: String = "") -> void:
 
 
 func start() -> void:
+	AddonVersion.warn_if_mismatched("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg", EditorInterface.get_editor_toaster().push_toast.bind(EditorToaster.SEVERITY_WARNING))
 	_own_defaults = {"turn_checks": turn_checks, "playtest_on_manual_runs": playtest_on_manual_runs, "is_approved": is_approved,
 		"max_output_chars": max_output_chars, "max_image_side": max_image_side, "compact": compact, "project_tools_dir": project_tools_dir}
 	PlaytestAutoload.remove_orphan(_plugin)
@@ -661,8 +663,11 @@ func _ask_in_editor(group: String, title: String, description: String) -> bool:
 	dialog.custom_action.connect(func(_action: StringName) -> void:
 		answer[0] = "always"
 		dialog.hide())
-	EditorInterface.get_base_control().add_child(dialog)
-	dialog.popup_centered(Vector2i(560, 0))
+	# Sobre la ventana del editor y sin bloquearlo: con el pedido de un agente de afuera, el diálogo
+	# puede abrirse mientras el usuario mira otro escritorio, y un modal escondido parece un editor colgado.
+	dialog.exclusive = false
+	EditorInterface.popup_dialog_centered(dialog, Vector2i(560, 0))
+	DisplayServer.window_request_attention(EditorInterface.get_base_control().get_window().get_window_id())
 	var deadline := Time.get_ticks_msec() + PROMPT_TIMEOUT_S * 1000
 	while answer[0].is_empty() and Time.get_ticks_msec() < deadline and is_inside_tree():
 		await get_tree().process_frame

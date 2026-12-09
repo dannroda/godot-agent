@@ -6,11 +6,11 @@ extends "mcp_check.gd"
 ## - permisos por modo (Preguntar deniega, Construir pregunta);
 ## - el botón "↶ undo" de un tool call (unido por nombre y argumentos).
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const EDIT_SCENE := "res://tests/tmp/edit_fixture.tscn"
 ## Un triángulo en GLB (m11-86), armado con los helpers de test_model_validator.
 const MODEL_FIXTURE := "res://tests/fixtures/models/triangle.glb"

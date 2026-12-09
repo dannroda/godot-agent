@@ -4,11 +4,11 @@ extends "test_case.gd"
 ## liberarse, y una sesión reanudada arranca con la miniatura. Lo que se dibuja de verdad lo mira
 ## mcp_check en el editor (acá no hay GPU).
 
-const ModelCard := preload("res://addons/godot_agent/ui/dock/entries/model_card.gd")
-const ToolGroupView := preload("res://addons/godot_agent/ui/dock/entries/tool_group_view.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const ModelCard := preload("res://addons/forge_agent/ui/dock/entries/model_card.gd")
+const ToolGroupView := preload("res://addons/forge_agent/ui/dock/entries/tool_group_view.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 const DIR := "res://tests/tmp/model_card"
 

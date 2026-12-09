@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Dock vacío: las sesiones anteriores del proyecto (m12-12).
 
-const RecentSessions := preload("res://addons/godot_agent/ui/dock/recent_sessions.gd")
+const RecentSessions := preload("res://addons/forge_agent/ui/dock/recent_sessions.gd")
 
 
 func test_recent_meta() -> void:

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m21-02: los modos `pinned` como botones a la vista y «⋯» con los demás; con poco ancho, el desplegable.
 
-const Composer := preload("res://addons/godot_agent/ui/dock/composer.gd")
+const Composer := preload("res://addons/forge_agent/ui/dock/composer.gd")
 
 const MODES: Array[Dictionary] = [
 	{"id": 0, "label": "Ask", "tooltip": "a"},
