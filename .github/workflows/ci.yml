@@ -128,6 +128,11 @@ jobs:
         if: ${{ !cancelled() && matrix.group == 'editor' }}
         run: sh tests/suite.sh run alone-anvil ~/godot/godot
 
+      # El shim stdio sin configurar por proyecto: busca el editor, headless de lectura sin editor, varios editores (m13-37).
+      - name: Stdio shim discovery
+        if: ${{ !cancelled() && matrix.group == 'unit' }}
+        run: sh tests/suite.sh run shim-discovery ~/godot/godot
+
       # Que el menú contextual «Ask the agent» deja el contexto en el composer (m11-54).
       - name: Editor check (ask-menu)
         if: ${{ !cancelled() && matrix.group == 'editor' }}

@@ -47,7 +47,13 @@ When both are there, the harness hooks into AnvilMcp inside the editor: each tab
 
 ### AnvilMcp with another agent
 
-Tell the agent to read `addons/anvil_mcp/CONNECT.md` and connect: it explains the steps to any agent. While the editor is open, AnvilMcp keeps `.godot/anvil_mcp/connection.json` in the project (readable only by your user, and out of git and exports), with this start's address, a token of its own for outside agents and `mcpServers` entries ready to use. The stdio entry runs a small bridge with the editor's Godot binary that reads the file on each connection, so it keeps working after the editor restarts (the port changes, the token doesn't), and it has no secrets, so it can go in `.mcp.json`. **Project → Tools → AnvilMcp: copy the MCP config** puts that same entry on the clipboard. To change the token, delete `user://anvil_mcp/external_token` and restart the editor.
+Tell the agent to read `addons/anvil_mcp/CONNECT.md` and connect: it explains the steps to any agent. While the editor is open, AnvilMcp keeps `.godot/anvil_mcp/connection.json` in the project (readable only by your user, and out of git and exports), with this start's address, a token of its own for outside agents and `mcpServers` entries ready to use. **Project → Tools → AnvilMcp: copy the MCP config** puts the stdio entry on the clipboard. Add it once, for your user: it works in every project.
+
+The stdio entry runs a small bridge with the editor's Godot binary. The bridge looks up the open editors in a list each AnvilMcp keeps in the editor's data folder, and uses the newest editor of the project the agent runs in. So it keeps working after the editor restarts (the port changes, the token doesn't) and with several editors open, in one project or several. The `editors` tool lists them and switches to another one; outside a Godot project, with editors open in several projects, the agent has to pick one with it.
+
+If the project has no editor open, the bridge starts an editor without a window the first time the agent calls a tool. That editor only answers the tools that read or diagnose; the others tell the agent to ask you to open the editor. When you open it, the tools move there and the windowless editor closes on its own. It also closes when the agent's session ends. It rewrites the project's editor layout when it starts, so the bridge saves the layout first and puts it back afterwards.
+
+To change the token, delete `user://anvil_mcp/external_token` and restart the editor.
 
 Without the harness, every tool that does more than read asks in an editor dialog: **Allow**, **Deny** or **Allow this kind of tool until the editor restarts**. If you don't answer in 5 minutes, it's denied. Read and diagnostic tools don't ask. Calls with that token ask in the dialog even when the harness is installed, because they belong to no tab.
 

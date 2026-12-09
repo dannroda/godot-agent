@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **AnvilMcp works with the editor closed, and one MCP entry serves every project.** The stdio entry from **Project → Tools → AnvilMcp: copy the MCP config** now finds the editor of the project the agent runs in on its own, so you add it once, for your user. With no editor open, it starts one without a window that answers the tools that read or diagnose, and the other tools ask you to open the editor; when you open it, the tools move there. With several editors open, in one project or several, the tools use the newest editor of the agent's project, and the new `editors` tool lists them all and switches to another. An entry you copied before also gets this, once the editor updates the bridge.
+
 ### Fixed
 
 - **AnvilMcp can approve the project's own tools.** Tools in `res://agent_tools/` only load on a machine where their code was approved, and until now only ForgeAgent could approve them. Now **Project → Tools → AnvilMcp: approve the project's tools…** shows their code and approves them, the editor says so when some are waiting, and an agent that asks for one is told to ask you.

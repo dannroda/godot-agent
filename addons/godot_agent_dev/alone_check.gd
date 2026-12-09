@@ -105,7 +105,8 @@ func _check_stdio(entry: Dictionary) -> void:
 	var process := AgentProcess.new()
 	var lines: Array[String] = []
 	process.line_received.connect(func(line: String) -> void: lines.append(line))
-	if not process.start(str(entry.command), PackedStringArray(entry.args), entry.env):
+	# Sin env (m13-37): el shim encuentra este editor por el directorio de trabajo, que es el proyecto.
+	if not process.start(str(entry.command), PackedStringArray(entry.args), entry.get("env", {})):
 		failures.append("el shim de la config stdio no arrancó: %s" % process.last_error())
 		return
 	process.send_line(JSON.stringify({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "alone-check", "version": "1"}}}))
