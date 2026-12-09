@@ -232,6 +232,7 @@ func _init(plugin: EditorPlugin) -> void:
 func _enter_tree() -> void:
 	# Las extensiones ya cargaron (Godot las carga antes que los plugins): el arranque fue bueno.
 	SupervisorClient.mark_ready()
+	AddonVersion.warn_if_mismatched("ForgeAgent", "res://addons/forge_agent/plugin.cfg")
 	if SupervisorClient.is_supervised():
 		SupervisorClient.install_restart_guard(get_tree())
 
@@ -364,8 +365,7 @@ func _enter_tree() -> void:
 	_oneshot.account_choices = func() -> Array[Dictionary]:
 		var controller := _oneshot.controller
 		var current := controller.profile() if controller.profile() else _tab_profile(_session_id_of(controller))
-		var quota := controller.quota
-		return AccountChoices.list(_settings, current, controller.account_quota, quota.pause_threshold if quota.pause_enabled else 2.0)
+		return AccountChoices.list(_settings, current, controller.account_quota, controller.quota.pause_threshold if controller.quota.pause_enabled else 2.0)
 	_oneshot.resume_auto = _settings.quota_resume_auto()
 	_oneshot.reserve_accounts = _settings.quota_reserve_accounts()
 	_oneshot.store.dir = ONESHOT_STORE_DIR

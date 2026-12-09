@@ -41,6 +41,7 @@ const PlaytestDebugger := preload("res://addons/forge_anvil_common/playtest/play
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
 const EditorUndo := preload("../editor/editor_undo.gd")
 
 ## Sube cuando un cambio de la API rompe a un cliente; el cliente no se engancha a otra versión.
@@ -143,6 +144,7 @@ func add(channel: StringName, message: String, raw: String = "") -> void:
 
 
 func start() -> void:
+	AddonVersion.warn_if_mismatched("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg")
 	_own_defaults = {"turn_checks": turn_checks, "playtest_on_manual_runs": playtest_on_manual_runs, "is_approved": is_approved,
 		"max_output_chars": max_output_chars, "max_image_side": max_image_side, "compact": compact, "project_tools_dir": project_tools_dir}
 	PlaytestAutoload.remove_orphan(_plugin)

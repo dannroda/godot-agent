@@ -63,3 +63,18 @@ func test_project_tool_base_migration() -> void:
 	assert_eq(ProjectToolLoader.migrate_base(path, migrated), migrated, "una vez")
 	assert_eq(ProjectToolLoader.approval_key("p", path, old_source, ""), ProjectToolLoader.approval_key("p", path, migrated, ""), "aprobada antes, aprobada después")
 	assert_false(ProjectToolLoader.approval_key("p", path, migrated + "#x", "") == ProjectToolLoader.approval_key("p", path, migrated, ""), "otro código, otra clave")
+
+
+## Un plugin con otra versión que la librería común avisa (m13-34): pasa al instalar a mano un zip
+## de una versión sobre el otro plugin de otra.
+func test_version_mismatch() -> void:
+	var AddonVersion := load("res://addons/forge_anvil_common/core/addon_version.gd")
+	assert_eq(AddonVersion.mismatch("ForgeAgent", "res://addons/forge_agent/plugin.cfg"), "", "en este repo coinciden")
+	assert_eq(AddonVersion.mismatch("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg"), "", "los dos")
+	var cfg := ProjectSettings.globalize_path(ROOT).path_join("other_plugin.cfg")
+	DirAccess.make_dir_recursive_absolute(cfg.get_base_dir())
+	var file := FileAccess.open(cfg, FileAccess.WRITE)
+	file.store_string("[plugin]\nversion=\"9.9.9\"\n")
+	file.close()
+	var problem: String = AddonVersion.mismatch("AnvilMcp", cfg)
+	assert_true(problem.contains("AnvilMcp 9.9.9") and problem.contains(AddonVersion.version()), "nombra las dos versiones · " + problem)

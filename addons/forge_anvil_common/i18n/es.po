@@ -7098,3 +7098,6 @@ msgstr "⚠ Cambiar de cuenta de suscripción para saltar los límites de uso pu
 
 msgid "Providers forbid getting around their usage limits, and their abuse checks can limit or suspend accounts that rotate when quota runs out, or several personal subscriptions used together for more capacity. Separate accounts for personal and work use are fine. To keep going past a limit, switch to another agent or use an API key (pay per use)."
 msgstr "Los proveedores prohíben eludir sus límites de uso, y sus controles contra abusos pueden limitar o suspender cuentas que rotan cuando se acaba la cuota, o varias suscripciones personales usadas juntas para tener más capacidad. Separar cuentas personales y de trabajo está bien. Para seguir pasado un límite, cambiá a otro agente o usá una API key (pago por uso)."
+
+msgid "%s %s runs with addons/forge_anvil_common %s, which doesn't match: install ForgeAgent and AnvilMcp from the same release (both zips bring the library)."
+msgstr "%s %s corre con addons/forge_anvil_common %s, que no coincide: instalá ForgeAgent y AnvilMcp del mismo release (los dos zips traen la librería)."
