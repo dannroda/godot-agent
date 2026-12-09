@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## Pestañas de sesión (m7-44): marcas y avisos de las sesiones que esperan al usuario.
 
-const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
-const SessionTabs := preload("res://addons/godot_agent/ui/dock/session_tabs.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
+const AgentTheme := preload("res://addons/forge_agent/ui/agent_theme.gd")
+const SessionTabs := preload("res://addons/forge_agent/ui/dock/session_tabs.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 
 
 ## m12-19: un toast por sesión mientras siga esperando; responder lo habilita de nuevo.
@@ -74,7 +74,7 @@ func test_main_tab_is_pinned() -> void:
 ## m11-40: con el editor sin foco, un turno que termina o una espera avisan fuera del editor (una vez
 ## por espera, nunca un turno cancelado ni con el ajuste apagado); con foco, nada.
 func test_notifies_outside_when_unfocused() -> void:
-	const DesktopNotifier := preload("res://addons/godot_agent/editor/desktop_notifier.gd")
+	const DesktopNotifier := preload("res://addons/forge_agent/editor/desktop_notifier.gd")
 	var launched: Array = []
 	var focused := [false]
 	var enabled := [true]

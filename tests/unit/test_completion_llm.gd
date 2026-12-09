@@ -2,13 +2,13 @@ extends "test_case.gd"
 ## Completado (M8c): formato de cada endpoint LLM, contexto del proyecto con presupuesto y el
 ## proveedor contra un server HTTP falso (respuesta, cancelación, errores).
 
-const LlmProfile := preload("res://addons/godot_agent/completion/llm/llm_profile.gd")
-const LlmClient := preload("res://addons/godot_agent/completion/llm/llm_client.gd")
-const LlmContext := preload("res://addons/godot_agent/completion/llm/llm_context.gd")
-const LlmProvider := preload("res://addons/godot_agent/completion/llm/llm_provider.gd")
-const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
-const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")
-const CompletionResult := preload("res://addons/godot_agent/completion/completion_result.gd")
+const LlmProfile := preload("res://addons/forge_agent/completion/llm/llm_profile.gd")
+const LlmClient := preload("res://addons/forge_agent/completion/llm/llm_client.gd")
+const LlmContext := preload("res://addons/forge_agent/completion/llm/llm_context.gd")
+const LlmProvider := preload("res://addons/forge_agent/completion/llm/llm_provider.gd")
+const ProjectContext := preload("res://addons/forge_agent/completion/project_context.gd")
+const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
+const CompletionResult := preload("res://addons/forge_agent/completion/completion_result.gd")
 const FakeLlmServer := preload("res://tests/fake_llm_server.gd")
 
 const FIXTURE := "res://tests/completion_fixture"

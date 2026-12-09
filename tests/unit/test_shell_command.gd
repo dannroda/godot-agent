@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Comandos de shell con el formato de cada agente (m17-24): Antigravity manda rawInput.CommandLine
 ## (y command_line) y solo ofrece «una vez».
 
-const ShellCommand := preload("res://addons/godot_agent/session/shell_command.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
+const ShellCommand := preload("res://addons/forge_agent/session/shell_command.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const OPTIONS := [

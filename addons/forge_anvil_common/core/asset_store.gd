@@ -28,7 +28,7 @@ const DESCRIPTION_LIMIT := 240
 ## el export plugin la saltea).
 const MANIFEST_PATH := "res://.godot_agent/assets.json"
 ## Plugins que no se tocan desde acá: el propio harness (se actualiza con su updater).
-const PROTECTED_FOLDERS: PackedStringArray = ["godot_agent", "anvil", "forge_anvil_common", "godot_agent_dev"]
+const PROTECTED_FOLDERS: PackedStringArray = ["forge_agent", "anvil_mcp", "forge_anvil_common", "godot_agent", "godot_agent_dev"]
 
 var manifest_path: String = MANIFEST_PATH
 

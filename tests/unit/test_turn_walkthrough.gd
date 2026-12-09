@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Recorrer los cambios de un turno (m11-93): un trozo por paso, archivo por archivo, con los hallazgos
 ## de Revisar que caen en esas líneas, y Anterior / Siguiente.
 
-const TurnChangesDialog := preload("res://addons/godot_agent/ui/turn_changes_dialog.gd")
+const TurnChangesDialog := preload("res://addons/forge_agent/ui/turn_changes_dialog.gd")
 
 
 func _hunk(index: int, new_start: int) -> Dictionary:

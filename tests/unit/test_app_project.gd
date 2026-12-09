@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## (ProjectDirs.root), su user:// se calcula como Godot, y AppLauncher arma la copia del addon.
 
 const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
-const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")
-const AppLauncher := preload("res://addons/godot_agent/standalone/app_launcher.gd")
+const ProjectConfig := preload("res://addons/forge_agent/config/project_config.gd")
+const AppLauncher := preload("res://addons/forge_agent/standalone/app_launcher.gd")
 
 const TMP := "user://test_app_project"
 
@@ -32,12 +32,12 @@ func test_user_dir_like_godot() -> void:
 
 func test_config_from_the_chosen_project() -> void:
 	var dir := ProjectSettings.globalize_path(TMP).path_join("game")
-	DirAccess.make_dir_recursive_absolute(dir.path_join("addons/godot_agent/config"))
+	DirAccess.make_dir_recursive_absolute(dir.path_join("addons/forge_agent/config"))
 	ProjectDirs.root = dir
 	var config: Resource = ProjectConfig.new()
 	config.set(&"turn_snapshots", false)
 	assert_eq(config.call(&"save_to_project"), OK, "se guarda en la carpeta elegida")
-	assert_true(FileAccess.file_exists(dir.path_join("addons/godot_agent/config/project_config.tres")), "ahí, no en res://")
+	assert_true(FileAccess.file_exists(dir.path_join("addons/forge_agent/config/project_config.tres")), "ahí, no en res://")
 	assert_false(ProjectConfig.load_or_default().get(&"turn_snapshots"), "y se lee de ahí")
 	ProjectDirs.root = ""
 	_clean()
@@ -47,16 +47,16 @@ func test_launcher_keeps_its_copy_in_sync() -> void:
 	var target := ProjectSettings.globalize_path(TMP).path_join("app")
 	var first := AppLauncher.prepare(target)
 	assert_eq([first.error, first.changed], [OK, true], "la primera vez copia")
-	assert_true(FileAccess.file_exists(target.path_join("addons/godot_agent/standalone/main.gd")), "el addon")
+	assert_true(FileAccess.file_exists(target.path_join("addons/forge_agent/standalone/main.gd")), "el addon")
 	assert_true(FileAccess.get_file_as_string(target.path_join("project.godot")).contains("standalone/main.tscn"), "con la app como escena principal")
 	assert_false(FileAccess.get_file_as_string(target.path_join("project.godot")).contains("autoload"), "y sin autoloads")
 	assert_true(FileAccess.get_file_as_string(target.path_join("project.godot")).contains("res://icon.svg") and FileAccess.get_file_as_string(target.path_join("icon.svg")).contains("#f0a85a"), "con el logo del proyecto como ícono (m21-15)")
-	assert_false(FileAccess.file_exists(target.path_join("addons/godot_agent/config/project_config.tres")), "sin el config del usuario")
+	assert_false(FileAccess.file_exists(target.path_join("addons/forge_agent/config/project_config.tres")), "sin el config del usuario")
 	assert_false(AppLauncher.prepare(target).changed, "la segunda, nada que copiar")
-	FileAccess.open(target.path_join("addons/godot_agent/stale.gd"), FileAccess.WRITE).store_string("class_name Old\n")
-	DirAccess.make_dir_recursive_absolute(target.path_join("addons/godot_agent/old_dir"))
+	FileAccess.open(target.path_join("addons/forge_agent/stale.gd"), FileAccess.WRITE).store_string("class_name Old\n")
+	DirAccess.make_dir_recursive_absolute(target.path_join("addons/forge_agent/old_dir"))
 	assert_true(AppLauncher.prepare(target).changed, "lo que ya no está en el addon")
-	assert_false(FileAccess.file_exists(target.path_join("addons/godot_agent/stale.gd")) or DirAccess.dir_exists_absolute(target.path_join("addons/godot_agent/old_dir")), "se borra")
+	assert_false(FileAccess.file_exists(target.path_join("addons/forge_agent/stale.gd")) or DirAccess.dir_exists_absolute(target.path_join("addons/forge_agent/old_dir")), "se borra")
 	_clean()
 
 
@@ -66,15 +66,15 @@ func _clean() -> void:
 
 ## m21-21: otra carpeta se abre en otra ventana de la app, con --project.
 func test_other_project_window_args() -> void:
-	var Main := load("res://addons/godot_agent/standalone/main.gd")
+	var Main := load("res://addons/forge_agent/standalone/main.gd")
 	assert_eq(Main.project_window_args("/juegos/dos/"), PackedStringArray(["--", "--project=/juegos/dos"]), "la carpeta, sin barra final")
 
 
 ## m21-25: Inter y JetBrains Mono vienen con el addon, con su licencia: la app no depende de que estén instaladas.
 func test_bundled_fonts() -> void:
-	const AgentTheme := preload("res://addons/godot_agent/ui/agent_theme.gd")
+	const AgentTheme := preload("res://addons/forge_agent/ui/agent_theme.gd")
 	for path: String in [AgentTheme.INTER_FONT, AgentTheme.MONO_FONT]:
 		assert_true(AgentTheme.bundled_font(path) is FontFile, "se carga del addon: " + path)
 	assert_true(AgentTheme.app_theme().default_font is FontFile, "la app usa Inter del addon, no una del sistema")
 	for license: String in ["Inter-OFL.txt", "JetBrainsMono-OFL.txt"]:
-		assert_true(FileAccess.get_file_as_string("res://addons/godot_agent/ui/fonts/" + license).contains("SIL Open Font License"), "con su licencia: " + license)
+		assert_true(FileAccess.get_file_as_string("res://addons/forge_agent/ui/fonts/" + license).contains("SIL Open Font License"), "con su licencia: " + license)

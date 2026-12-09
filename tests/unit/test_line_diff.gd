@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Diff por líneas.
 
-const LineDiff := preload("res://addons/godot_agent/core/line_diff.gd")
+const LineDiff := preload("res://addons/forge_agent/core/line_diff.gd")
 
 
 func test_counts_and_first_line() -> void:

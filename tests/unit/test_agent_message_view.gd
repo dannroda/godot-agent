@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## Vista del texto del agente: bloques de código y el bloque findings plegado (m12-38).
 
-const AgentMessageView := preload("res://addons/godot_agent/ui/dock/entries/agent_message_view.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
-const CodeBlockView := preload("res://addons/godot_agent/ui/markdown/code_block_view.gd")
+const AgentMessageView := preload("res://addons/forge_agent/ui/dock/entries/agent_message_view.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
+const CodeBlockView := preload("res://addons/forge_agent/ui/markdown/code_block_view.gd")
 
 const TEXT := "Two things.\n\n```json\n{\"findings\": [{\"path\": \"a.gd\", \"line\": 3, \"title\": \"x\"}, {\"path\": \"b.gd\", \"line\": 1, \"title\": \"y\"}]}\n```\n"
 

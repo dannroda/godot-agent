@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Contenido de tool calls en el dock (spec §6): imágenes ACP en base64; subagentes plegados.
 
-const ToolGroupView := preload("res://addons/godot_agent/ui/dock/entries/tool_group_view.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const ToolGroupView := preload("res://addons/forge_agent/ui/dock/entries/tool_group_view.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 
 func test_decode_image() -> void:
@@ -90,7 +90,7 @@ func _has_button_text(root: Node, text: String) -> bool:
 
 ## m12-17: las tools del editor con nombre para personas, y ninguno más largo que el tope.
 func test_short_names_for_people() -> void:
-	const ToolCallScript := preload("res://addons/godot_agent/session/tool_call.gd")
+	const ToolCallScript := preload("res://addons/forge_agent/session/tool_call.gd")
 	var call := ToolCallScript.new()
 	call.title = "mcp__godot__connect_signal"
 	assert_eq(ToolGroupView._short_name(call), "Connect signal", "godot.connect_signal")
@@ -105,7 +105,7 @@ func test_every_godot_tool_has_a_name() -> void:
 	var regex := RegEx.create_from_string("McpTool\\.create\\(\"([a-z_0-9]+)\"")
 	var missing: PackedStringArray = []
 	var count := 0
-	for dir: String in ["res://addons/anvil_mcp/mcp/tools", "res://addons/godot_agent/session/tools"]:
+	for dir: String in ["res://addons/anvil_mcp/mcp/tools", "res://addons/forge_agent/session/tools"]:
 		for file: String in DirAccess.get_files_at(dir):
 			if not file.ends_with(".gd"):
 				continue

@@ -5,13 +5,13 @@ extends RefCounted
 ## franja muestra el link, el permiso pedido «desde el celular» y contestado allá queda cerrado en
 ## su tarjeta, «Apagar» lo apaga y en One-shot el botón no aparece.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const LayoutCheck := preload("layout_check.gd")
-const PERMISSION_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/permission_view.gd"
-const NOTICE_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/notice_view.gd"
+const PERMISSION_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/permission_view.gd"
+const NOTICE_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/notice_view.gd"
 const EDITED_FILE := "res://tests/tmp/remote_activity_edit.gd"
 const CREATED_FILE := "res://tests/tmp/remote_activity_new.gd"
 const FAKE_URL := "https://claude.ai/code/session_01FakeRemoteSession"

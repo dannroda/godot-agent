@@ -4,17 +4,17 @@ extends "test_case.gd"
 ## de fallo y el tooltip del estado se redactan, el entorno del agente registra sus keys al arrancar
 ## y un historial viejo se reproduce sin ellos.
 
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
-const ElicitationView := preload("res://addons/godot_agent/ui/dock/entries/elicitation_view.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
+const ElicitationView := preload("res://addons/forge_agent/ui/dock/entries/elicitation_view.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const AcpClient := preload("res://addons/forge_agent/acp/acp_client.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 
-const FsHandler := preload("res://addons/godot_agent/acp/fs_handler.gd")
+const FsHandler := preload("res://addons/forge_agent/acp/fs_handler.gd")
 
 const TOKEN := "tok_0123456789abcdef0123456789abcdef"
 

@@ -3,8 +3,8 @@ extends "test_case.gd"
 ## cada cambio de la tabla pasa sin aviso, uno fuera de la tabla se anota y se aplica igual, y en
 ## el código nada asigna `phase` ni `_stage` fuera de su setter.
 
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const SOURCE := "res://addons/godot_agent/oneshot/oneshot_run.gd"
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const SOURCE := "res://addons/forge_agent/oneshot/oneshot_run.gd"
 
 
 func test_phase_table_covers_every_phase() -> void:

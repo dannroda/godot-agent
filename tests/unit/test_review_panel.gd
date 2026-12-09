@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Contadores del panel de revisión (m12-43): singular y plural, en inglés y en español.
 
-const ReviewPanel := preload("res://addons/godot_agent/ui/dock/review_panel.gd")
-const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
+const ReviewPanel := preload("res://addons/forge_agent/ui/dock/review_panel.gd")
+const ReviewStore := preload("res://addons/forge_agent/review/review_store.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 

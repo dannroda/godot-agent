@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## descomprimir los binarios.
 
 const AcpRegistry := preload("res://addons/forge_anvil_common/core/acp_registry.gd")
-const AcpRegistryDialog := preload("res://addons/godot_agent/ui/settings/acp_registry_dialog.gd")
+const AcpRegistryDialog := preload("res://addons/forge_agent/ui/settings/acp_registry_dialog.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 
 const DATA := {"version": "1.0.0", "agents": [
@@ -75,7 +75,7 @@ func test_dialog_filter() -> void:
 
 ## m12-13: el aviso de error ofrece reinstalar solo los binarios que bajó el registro.
 func test_is_registry_binary() -> void:
-	const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+	const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 	assert_true(SessionController.is_registry_binary("/home/u/.local/share/godot/godot_agent/agents/antigravity/1.2/agy"), "binario del registro")
 	assert_true(SessionController.is_registry_binary("C:\\Users\\u\\AppData\\Roaming\\Godot\\godot_agent\\agents\\x\\1\\x.exe"), "en Windows")
 	assert_false(SessionController.is_registry_binary("npx"), "npx no")
@@ -109,7 +109,7 @@ func test_is_outdated() -> void:
 	assert_true(AcpRegistry.is_outdated(agents[2], {"command": "npx", "args": ["-y", "@kilocode/cli@7.7", "acp"]}, root), "npx con otro paquete")
 	assert_false(AcpRegistry.is_outdated(agents[2], AcpRegistry.profile_for(agents[2], ""), root), "npx al día")
 	assert_false(AcpRegistry.is_outdated(agents[0], {"command": "fast-agent"}, root), "uvx hecho a mano")
-	const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+	const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 	assert_eq(AgentProfile.from_dict(AcpRegistry.profile_for(agy, root + "/antigravity-acp/1.5.2")).registry_version(), "1.5.2", "Ajustes muestra la versión")
 	assert_eq(AgentProfile.from_dict({"command": "agy", "args": ["acp"]}).registry_version(), "", "hecho a mano: sin versión")
 

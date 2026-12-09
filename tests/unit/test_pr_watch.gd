@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Seguir un PR (m11-92): qué hay para arreglar, sin repetir lo ya mandado, y el prompt con lo de
 ## GitHub en sobre no confiable.
 
-const PrWatch := preload("res://addons/godot_agent/core/pr_watch.gd")
+const PrWatch := preload("res://addons/forge_agent/core/pr_watch.gd")
 
 
 func _data(sha: String) -> Dictionary:

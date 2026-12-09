@@ -4,13 +4,13 @@ extends "test_case.gd"
 ## de Settings (qué aprueba guardar y qué no).
 
 const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const TurnChecksEditor := preload("res://addons/godot_agent/ui/settings/turn_checks_editor.gd")
+const TurnChecksEditor := preload("res://addons/forge_agent/ui/settings/turn_checks_editor.gd")
 
 
 func _dir(name: String) -> String:

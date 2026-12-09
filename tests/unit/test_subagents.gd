@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Subagentes de Claude Code (m7-43): su grupo de permisos, el límite por modo y los que están en curso.
 
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const M := SessionModel.HarnessMode

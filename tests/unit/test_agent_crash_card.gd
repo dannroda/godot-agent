@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## La tarjeta de caída del agente (m13-22): las últimas líneas del stderr, recortadas; el Agent
 ## Log conserva cada línea entera.
 
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 
 
 func _json_line(chars: int) -> String:

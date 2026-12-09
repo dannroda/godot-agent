@@ -17,10 +17,10 @@ extends RefCounted
 ##    queda negado (shell, project tools, MCP de terceros).
 ## No toca los EditorSettings: la carpeta de modos va por dock.modes_dir.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 const LayoutCheck := preload("layout_check.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const WORK_DIR := "res://tests/tmp/modes"
 const WAIT_MS := 30000
 

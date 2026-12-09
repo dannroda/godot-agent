@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Markdown → BBCode (spec §13).
 
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 
 func _md() -> MarkdownBBCode:

@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Completado (M8a): ProjectContext sobre tests/completion_fixture y cada regla de ContextRules.
 
-const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
-const ContextRules := preload("res://addons/godot_agent/completion/local/context_rules.gd")
-const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")
+const ProjectContext := preload("res://addons/forge_agent/completion/project_context.gd")
+const ContextRules := preload("res://addons/forge_agent/completion/local/context_rules.gd")
+const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
 
 const FIXTURE := "res://tests/completion_fixture"
 const PLAYER := FIXTURE + "/actors/player.gd"

@@ -7,11 +7,11 @@ extends RefCounted
 ## un prefijo. M8c: el indicador en la barra del Script Editor y los modos híbrido y local contra un
 ## LLM falso (tests/fake_llm_server.gd), cambiando de modo sin reiniciar.
 
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const CompletionIndicator := preload("res://addons/godot_agent/completion/completion_indicator.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const CompletionIndicator := preload("res://addons/forge_agent/completion/completion_indicator.gd")
 const FakeLlmServer := preload("res://tests/fake_llm_server.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const SERVICE_SCRIPT := "res://addons/godot_agent/completion/completion_service.gd"
+const SERVICE_SCRIPT := "res://addons/forge_agent/completion/completion_service.gd"
 const DIR := "res://tests/tmp/cc"
 const TARGET := DIR + "/target.gd"
 const SCENE := DIR + "/target.tscn"

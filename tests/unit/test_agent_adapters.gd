@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## Adaptadores por agente (m13-04): cuál sale de cada perfil y qué cambia en cada uno.
 
-const AgentAdapters := preload("res://addons/godot_agent/session/agents/agent_adapters.gd")
-const ClaudeExtensions := preload("res://addons/godot_agent/extensions/claude_extensions.gd")
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const AgentAdapters := preload("res://addons/forge_agent/session/agents/agent_adapters.gd")
+const ClaudeExtensions := preload("res://addons/forge_agent/extensions/claude_extensions.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 
@@ -55,8 +55,8 @@ func test_antigravity_reads_quota() -> void:
 ## Antigravity escribe su skill de run_workflow en <cwd>/skills/ en cada session/new (m18-03): el
 ## harness avisa una vez por proyecto, y nada si no está o con otro agente.
 func test_antigravity_skills_notice_once() -> void:
-	const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-	const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+	const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+	const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 	var dir := ProjectSettings.globalize_path(temp_dir("agy_skills"))
 	OS.execute("rm", ["-rf", dir.path_join("skills")])
 	var antigravity := AgentAdapters.for_profile("/agents/agy_acp_server.par", PackedStringArray(), "antigravity-acp")

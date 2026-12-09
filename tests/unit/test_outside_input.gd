@@ -3,18 +3,18 @@ extends "test_case.gd"
 ## terminó) se lee del final de su transcript y sale en el chat antes de la respuesta, y en el
 ## historial. El transcript es uno armado (tests/fixtures/outside_input), no uno real.
 
-const OutsideInput := preload("res://addons/godot_agent/session/outside_input.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionExport := preload("res://addons/godot_agent/session/session_export.gd")
-const SessionDigest := preload("res://addons/godot_agent/session/session_digest.gd")
-const ClaudeAdapter := preload("res://addons/godot_agent/session/agents/claude_adapter.gd")
-const AgentAdapter := preload("res://addons/godot_agent/session/agents/agent_adapter.gd")
+const OutsideInput := preload("res://addons/forge_agent/session/outside_input.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionExport := preload("res://addons/forge_agent/session/session_export.gd")
+const SessionDigest := preload("res://addons/forge_agent/session/session_digest.gd")
+const ClaudeAdapter := preload("res://addons/forge_agent/session/agents/claude_adapter.gd")
+const AgentAdapter := preload("res://addons/forge_agent/session/agents/agent_adapter.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const UserMessageView := preload("res://addons/godot_agent/ui/dock/entries/user_message_view.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const UserMessageView := preload("res://addons/forge_agent/ui/dock/entries/user_message_view.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const FIXTURE := "res://tests/fixtures/outside_input/transcript.jsonl"

@@ -250,8 +250,8 @@ msgstr "Agregar al contexto"
 msgid "Add to the presets"
 msgstr "Agregar a los presets"
 
-msgid "addons/godot_agent/* will be added to the exclusion filter of the presets that don't have it, in export_presets.cfg. Continue?"
-msgstr "Se agrega addons/godot_agent/* al filtro de exclusión de los presets que no lo tienen, en export_presets.cfg. ¿Seguir?"
+msgid "addons/forge_agent/* will be added to the exclusion filter of the presets that don't have it, in export_presets.cfg. Continue?"
+msgstr "Se agrega addons/forge_agent/* al filtro de exclusión de los presets que no lo tienen, en export_presets.cfg. ¿Seguir?"
 
 msgid "Adds the conventions from this review to CLAUDE.md (with a preview)"
 msgstr "Agrega las convenciones de esta revisión a CLAUDE.md (con vista previa)"
@@ -1493,8 +1493,8 @@ msgstr "Se agotó el presupuesto de %s."
 msgid "The %s profile is used when you press \"New session\"."
 msgstr "El perfil %s se usa al tocar \"Nueva sesión\"."
 
-msgid "The addon never ends up in an exported game: an export plugin skips it. Also, each preset should exclude addons/godot_agent/* in its filter, in case the addon is disabled before exporting."
-msgstr "El addon nunca llega a un juego exportado: un export plugin lo saltea. Además, cada preset debería excluir addons/godot_agent/* en su filtro, por si el addon se deshabilita antes de exportar."
+msgid "The addon never ends up in an exported game: an export plugin skips it. Also, each preset should exclude addons/forge_agent/* in its filter, in case the addon is disabled before exporting."
+msgstr "El addon nunca llega a un juego exportado: un export plugin lo saltea. Además, cada preset debería excluir addons/forge_agent/* en su filtro, por si el addon se deshabilita antes de exportar."
 
 msgid "The agent edits scenes, scripts and settings and runs the game without asking. Shell commands, the Asset Store and project tools ask first."
 msgstr "El agente edita escenas, scripts y settings y corre el juego sin preguntar. Los comandos de shell, el Asset Store y las herramientas del proyecto preguntan antes."
@@ -2262,8 +2262,8 @@ msgstr "Importar .mcp.json"
 msgid "Adds the servers of the project's .mcp.json (the file Claude Code and other agents read) that are not on the list yet."
 msgstr "Agrega los servidores del .mcp.json del proyecto (el archivo que leen Claude Code y otros agentes) que todavía no están en la lista."
 
-msgid "This project: saved in addons/godot_agent/config/project_config.tres, so it goes with the project. All my projects: saved in the editor settings."
-msgstr "Este proyecto: se guarda en addons/godot_agent/config/project_config.tres, así que va con el proyecto. Todos mis proyectos: se guarda en la configuración del editor."
+msgid "This project: saved in addons/forge_agent/config/project_config.tres, so it goes with the project. All my projects: saved in the editor settings."
+msgstr "Este proyecto: se guarda en addons/forge_agent/config/project_config.tres, así que va con el proyecto. Todos mis proyectos: se guarda en la configuración del editor."
 
 msgid "Saved in"
 msgstr "Guardado en"
@@ -2475,8 +2475,8 @@ msgstr "Tenés la última versión (%s)."
 msgid "Version %s is available: see the notice in the dock."
 msgstr "Está disponible la versión %s: mirá el aviso en el dock."
 
-msgid "Godot Agent Harness %s will be downloaded and installed over addons/godot_agent, and the editor will restart. Open scenes are saved first, and the agent's tabs reopen with their sessions after the restart. Your project settings (project_config.tres) are kept."
-msgstr "Se va a bajar Godot Agent Harness %s e instalar sobre addons/godot_agent, y el editor se reinicia. Antes se guardan las escenas abiertas, y las pestañas del agente vuelven a abrirse con su sesión después del reinicio. La configuración del proyecto (project_config.tres) queda."
+msgid "Godot Agent Harness %s will be downloaded and installed over addons/forge_agent, and the editor will restart. Open scenes are saved first, and the agent's tabs reopen with their sessions after the restart. Your project settings (project_config.tres) are kept."
+msgstr "Se va a bajar Godot Agent Harness %s e instalar sobre addons/forge_agent, y el editor se reinicia. Antes se guardan las escenas abiertas, y las pestañas del agente vuelven a abrirse con su sesión después del reinicio. La configuración del proyecto (project_config.tres) queda."
 
 msgid "Update and restart"
 msgstr "Actualizar y reiniciar"
@@ -4197,8 +4197,8 @@ msgstr "El proyecto no está en un repositorio git: el workflow quedó en la car
 msgid ".godot_agent/ is ignored by git: the saved regressions won't be in the repository, so the CI will find none. Un-ignore .godot_agent/playtests/regressions/ or commit it with git add -f."
 msgstr ".godot_agent/ está ignorado por git: las regresiones guardadas no van a estar en el repositorio y el CI no va a encontrar ninguna. Sacá .godot_agent/playtests/regressions/ del .gitignore o commitealo con git add -f."
 
-msgid "addons/godot_agent/ is ignored by git: the CI needs the addon to run the regressions. Commit it or install it in the workflow."
-msgstr "addons/godot_agent/ está ignorado por git: el CI necesita el addon para correr las regresiones. Commitealo o instalalo en el workflow."
+msgid "addons/forge_agent/ is ignored by git: the CI needs the addon to run the regressions. Commit it or install it in the workflow."
+msgstr "addons/forge_agent/ está ignorado por git: el CI necesita el addon para correr las regresiones. Commitealo o instalalo en el workflow."
 
 msgid "The GDExtension %s is ready to install in %s, tested by the agent: restart the editor to load it."
 msgstr "La GDExtension %s está lista para instalar en %s, probada por el agente: reiniciá el editor para cargarla."
@@ -4926,8 +4926,8 @@ msgstr "Aprobado en esta máquina: %s. El agente los recibe desde la próxima se
 msgid "Approved on this machine: %s. It runs after the next turn that changes files."
 msgstr "Aprobado en esta máquina: %s. Corre después del próximo turno que cambie archivos."
 
-msgid "Project MCP servers not started: %s. They come with the project's settings (addons/godot_agent/config/project_config.tres), and a project server now only starts on a machine where its command was approved, so a cloned project can't launch programs without asking. The agent doesn't get their tools in this session; approve them and they start with the next session."
-msgstr "MCP servers del proyecto que no arrancaron: %s. Vienen con la configuración del proyecto (addons/godot_agent/config/project_config.tres), y ahora un server del proyecto solo arranca en una máquina donde se aprobó su comando, así un proyecto clonado no puede lanzar programas sin preguntar. El agente no tiene sus tools en esta sesión; aprobalos y arrancan con la próxima sesión."
+msgid "Project MCP servers not started: %s. They come with the project's settings (addons/forge_agent/config/project_config.tres), and a project server now only starts on a machine where its command was approved, so a cloned project can't launch programs without asking. The agent doesn't get their tools in this session; approve them and they start with the next session."
+msgstr "MCP servers del proyecto que no arrancaron: %s. Vienen con la configuración del proyecto (addons/forge_agent/config/project_config.tres), y ahora un server del proyecto solo arranca en una máquina donde se aprobó su comando, así un proyecto clonado no puede lanzar programas sin preguntar. El agente no tiene sus tools en esta sesión; aprobalos y arrancan con la próxima sesión."
 
 msgid "Project MCP servers not approved on this machine, left out: %s."
 msgstr "MCP servers del proyecto sin aprobar en esta máquina, quedaron afuera: %s."
@@ -4944,11 +4944,11 @@ msgstr "Mirá qué corre cada server y permitilos todos en esta máquina."
 msgid "Approve project MCP servers"
 msgstr "Aprobar MCP servers del proyecto"
 
-msgid "These MCP servers come with the project's settings (addons/godot_agent/config/project_config.tres). When a session starts, the agent launches each command on this computer (or connects to the URL):\n\n%s\n\nAllow them only if you trust them. If one changes, it asks again."
-msgstr "Estos MCP servers vienen con la configuración del proyecto (addons/godot_agent/config/project_config.tres). Al arrancar una sesión, el agente lanza cada comando en esta computadora (o se conecta a la URL):\n\n%s\n\nPermitilos solo si confiás en ellos. Si alguno cambia, vuelve a preguntar."
+msgid "These MCP servers come with the project's settings (addons/forge_agent/config/project_config.tres). When a session starts, the agent launches each command on this computer (or connects to the URL):\n\n%s\n\nAllow them only if you trust them. If one changes, it asks again."
+msgstr "Estos MCP servers vienen con la configuración del proyecto (addons/forge_agent/config/project_config.tres). Al arrancar una sesión, el agente lanza cada comando en esta computadora (o se conecta a la URL):\n\n%s\n\nPermitilos solo si confiás en ellos. Si alguno cambia, vuelve a preguntar."
 
-msgid "This check comes with the project's settings (addons/godot_agent/config/project_config.tres). After each Build or Auto turn that changes files, it runs this program on this computer, without a shell:\n\n%s\n\nAllow it only if you trust the command. If the command changes, it asks again."
-msgstr "Este check viene con la configuración del proyecto (addons/godot_agent/config/project_config.tres). Después de cada turno de Construir o Auto que cambie archivos, corre este programa en esta computadora, sin shell:\n\n%s\n\nPermitilo solo si confiás en el comando. Si el comando cambia, vuelve a preguntar."
+msgid "This check comes with the project's settings (addons/forge_agent/config/project_config.tres). After each Build or Auto turn that changes files, it runs this program on this computer, without a shell:\n\n%s\n\nAllow it only if you trust the command. If the command changes, it asks again."
+msgstr "Este check viene con la configuración del proyecto (addons/forge_agent/config/project_config.tres). Después de cada turno de Construir o Auto que cambie archivos, corre este programa en esta computadora, sin shell:\n\n%s\n\nPermitilo solo si confiás en el comando. Si el comando cambia, vuelve a preguntar."
 
 msgid "not approved on this machine"
 msgstr "sin aprobar en esta máquina"
@@ -5451,8 +5451,8 @@ msgstr "Aprobado en esta máquina: %s. Corre la próxima vez que pase su evento.
 msgid "Approve a project hook"
 msgstr "Aprobar un hook del proyecto"
 
-msgid "This hook comes with the project's settings (addons/godot_agent/config/project_config.tres). It runs on its own, on this computer, every time its event happens:\n\n%s\n\nAllow it only if you trust it. If the hook changes, it asks again."
-msgstr "Este hook viene con la configuración del proyecto (addons/godot_agent/config/project_config.tres). Corre solo, en esta computadora, cada vez que pasa su evento:\n\n%s\n\nPermitilo solo si confiás en él. Si el hook cambia, vuelve a preguntar."
+msgid "This hook comes with the project's settings (addons/forge_agent/config/project_config.tres). It runs on its own, on this computer, every time its event happens:\n\n%s\n\nAllow it only if you trust it. If the hook changes, it asks again."
+msgstr "Este hook viene con la configuración del proyecto (addons/forge_agent/config/project_config.tres). Corre solo, en esta computadora, cada vez que pasa su evento:\n\n%s\n\nPermitilo solo si confiás en él. Si el hook cambia, vuelve a preguntar."
 
 msgid "Project hook «%s»"
 msgstr "Hook del proyecto «%s»"
@@ -6555,8 +6555,8 @@ msgstr "Se guarda en la config del proyecto (project_config.tres): se comparte c
 msgid "Saved in this machine's editor settings: applies to every project you open."
 msgstr "Se guarda en los ajustes del editor de esta máquina: vale para todos los proyectos que abras."
 
-msgid "«%s» can't be used: pick a visible folder inside the project, outside addons/godot_agent."
-msgstr "«%s» no sirve: elegí una carpeta visible dentro del proyecto, fuera de addons/godot_agent."
+msgid "«%s» can't be used: pick a visible folder inside the project, outside addons/forge_agent."
+msgstr "«%s» no sirve: elegí una carpeta visible dentro del proyecto, fuera de addons/forge_agent."
 
 msgid "Discard changes"
 msgstr "Descartar cambios"
@@ -6573,8 +6573,8 @@ msgstr "Guardados. Se aplican desde la próxima sesión."
 msgid "Change folder…"
 msgstr "Cambiar carpeta…"
 
-msgid "A folder inside the project, outside addons/godot_agent. Saved in the project's config, shared through git."
-msgstr "Una carpeta dentro del proyecto, fuera de addons/godot_agent. Se guarda en la config del proyecto y se comparte por git."
+msgid "A folder inside the project, outside addons/forge_agent. Saved in the project's config, shared through git."
+msgstr "Una carpeta dentro del proyecto, fuera de addons/forge_agent. Se guarda en la config del proyecto y se comparte por git."
 
 msgid "Modes folder:"
 msgstr "Carpeta de modos:"

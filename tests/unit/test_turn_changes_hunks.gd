@@ -3,11 +3,11 @@ extends "test_case.gd"
 ## borde: un trozo cuyas líneas cambiaron después, un archivo con cambios sin guardar en el editor,
 ## uno que otra sesión está editando, el turno todavía corriendo y una sesión en una copia aparte.
 
-const TurnSnapshots := preload("res://addons/godot_agent/session/turn_snapshots.gd")
-const TurnChanges := preload("res://addons/godot_agent/ui/turn_changes.gd")
-const TurnChangesDialog := preload("res://addons/godot_agent/ui/turn_changes_dialog.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const TurnSnapshots := preload("res://addons/forge_agent/session/turn_snapshots.gd")
+const TurnChanges := preload("res://addons/forge_agent/ui/turn_changes.gd")
+const TurnChangesDialog := preload("res://addons/forge_agent/ui/turn_changes_dialog.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
 

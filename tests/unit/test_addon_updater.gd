@@ -32,10 +32,10 @@ func test_extract_and_validate() -> void:
 	var root := _clean("updater_extract")
 	var zip := root.path_join("addon.zip")
 	_zip(zip, {
-		"addons/godot_agent/plugin.cfg": "[plugin]\nversion=\"0.2.0\"\n",
-		"addons/godot_agent/core/a.gd": "extends Node\n",
+		"addons/forge_agent/plugin.cfg": "[plugin]\nversion=\"0.2.0\"\n",
+		"addons/forge_agent/core/a.gd": "extends Node\n",
 		"README.md": "fuera del addon",
-		"addons/godot_agent/../../evil.gd": "no",
+		"addons/forge_agent/../../evil.gd": "no",
 	})
 	var result := AddonUpdater.extract(zip, root.path_join("out"), "0.2.0")
 	assert_true(result.ok, "extrae: %s" % result.error)
@@ -125,7 +125,7 @@ func test_two_zips_and_common_library() -> void:
 	var root := _clean("updater_common")
 	var zip := root.path_join("agent.zip")
 	_zip(zip, {
-		"addons/godot_agent/plugin.cfg": "[plugin]\nversion=\"0.5.0\"\n",
+		"addons/forge_agent/plugin.cfg": "[plugin]\nversion=\"0.5.0\"\n",
 		"addons/forge_anvil_common/version.cfg": "[plugin]\nversion=\"0.5.0\"\n",
 		"addons/forge_anvil_common/core/a.gd": "extends Node\n",
 	})

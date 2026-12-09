@@ -18,7 +18,7 @@ touch "$TMP/._sc_"
 mkdir -p "$TMP/editor_data" "$TMP/project/tests"
 cp "$ROOT/project.godot" "$TMP/project/"
 cp -R "$ROOT/addons" "$TMP/project/"
-rm -f "$TMP/project/addons/godot_agent/config/project_config.tres"
+rm -f "$TMP/project/addons/forge_agent/config/project_config.tres"
 # El plugin de dev usa scripts de tests/.
 cp -R "$ROOT/tests/." "$TMP/project/tests/"
 rm -rf "$TMP/project/tests/upstream" "$TMP/project/tests/tmp"

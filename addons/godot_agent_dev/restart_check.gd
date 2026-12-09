@@ -8,13 +8,13 @@ extends RefCounted
 ## solo la segunda recibe «The editor restarted (<motivo>). Continue.». Al final, «Restart and resume»
 ## del menú ⋯ pasa por el mismo camino, sin pestaña que lo pida.
 
-const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
+const RestartResume := preload("res://addons/forge_agent/session/restart_resume.gd")
 const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
-const TARGET_PLUGIN := "godot_agent"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
+const TARGET_PLUGIN := "forge_agent"
 const REASON := "the check enabled a plugin"
 const LABEL := "Restart tab"
 const WAIT_S := 15.0

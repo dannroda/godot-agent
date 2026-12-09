@@ -4,7 +4,7 @@ extends RefCounted
 ## proyecto, m11-46): visibles, versionables y configurables en Settings. Las mismas reglas para todas.
 
 ## Las carpetas del harness: ninguna carpeta configurable puede caer adentro.
-const PROTECTED_PREFIXES: PackedStringArray = ["addons/godot_agent", "addons/anvil_mcp", "addons/forge_anvil_common"]
+const PROTECTED_PREFIXES: PackedStringArray = ["addons/forge_agent", "addons/anvil_mcp", "addons/forge_anvil_common"]
 ## Las tools propias del proyecto (m11-46), si la configuración no dice otra carpeta.
 const PROJECT_TOOLS_DEFAULT := "res://agent_tools"
 

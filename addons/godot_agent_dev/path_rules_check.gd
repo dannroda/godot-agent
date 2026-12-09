@@ -6,8 +6,8 @@ extends RefCounted
 ## 3. El próximo prompt lleva la regla, como bloque del harness sin sobre, y el chat la muestra como
 ##    adjunto «rules: …»; el siguiente ya no la lleva.
 
-const PathRules := preload("res://addons/godot_agent/core/path_rules.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PathRules := preload("res://addons/forge_agent/core/path_rules.gd")
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const RULE := "res://.agents/rules/zz_path_rules_check.md"
 const WAIT_S := 30.0
 

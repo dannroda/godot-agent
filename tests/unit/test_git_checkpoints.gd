@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Checkpoints git del One-shot (spec §10) sobre un repo temporal en user://.
 
-const GitCheckpoints := preload("res://addons/godot_agent/oneshot/git_checkpoints.gd")
+const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")
 
 
 func _repo(name: String) -> String:

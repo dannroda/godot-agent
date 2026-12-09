@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Skills de Claude Code (m7-36): frontmatter, catálogo de usuario, proyecto y plugins, las settings
 ## que van en session/new, y crear, importar y copiar.
 
-const SkillCatalog := preload("res://addons/godot_agent/extensions/skill_catalog.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const SkillCatalog := preload("res://addons/forge_agent/extensions/skill_catalog.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 
 
 func _fresh(name: String) -> String:

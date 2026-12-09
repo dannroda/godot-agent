@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## m12-59: el dock sin sesión dice qué hace el harness, el modo elegido con lo que permite y cómo empezar.
 
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 
 
 func test_empty_hint() -> void:

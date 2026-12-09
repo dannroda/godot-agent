@@ -3,13 +3,13 @@ extends "test_case.gd"
 ## política de solo lectura que cubre todos los grupos, el grupo second_opinion, la tool del agente con
 ## la respuesta en sobre, el aviso con la respuesta y la tarjeta que llega igual, rechazada sola.
 
-const SecondOpinion := preload("res://addons/godot_agent/session/second_opinion.gd")
-const SecondOpinionTools := preload("res://addons/godot_agent/session/tools/second_opinion_tools.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
+const SecondOpinion := preload("res://addons/forge_agent/session/second_opinion.gd")
+const SecondOpinionTools := preload("res://addons/forge_agent/session/tools/second_opinion_tools.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")

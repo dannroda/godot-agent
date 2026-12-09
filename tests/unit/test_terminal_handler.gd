@@ -1,13 +1,13 @@
 extends "test_case.gd"
 ## Terminales ACP (m11-15): terminal/create, output, wait_for_exit, kill, release y política.
 
-const Preauthorizations := preload("res://addons/godot_agent/session/preauthorizations.gd")
-const TerminalHandler := preload("res://addons/godot_agent/acp/terminal_handler.gd")
-const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const Preauthorizations := preload("res://addons/forge_agent/session/preauthorizations.gd")
+const TerminalHandler := preload("res://addons/forge_agent/acp/terminal_handler.gd")
+const AcpClient := preload("res://addons/forge_agent/acp/acp_client.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 
 
 func test_utf8_boundary_truncation() -> void:

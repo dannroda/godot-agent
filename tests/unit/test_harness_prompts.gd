@@ -2,15 +2,15 @@ extends "test_case.gd"
 ## m12-44: los prompts que arma el harness se ven como del harness (atenuados, plegados, con la
 ## etiqueta en el idioma de la interfaz) y al agente le llega el texto en inglés sin cambios.
 
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const UserMessageView := preload("res://addons/godot_agent/ui/dock/entries/user_message_view.gd")
-const PromptQueue := preload("res://addons/godot_agent/session/prompt_queue.gd")
-const PromptQueueView := preload("res://addons/godot_agent/ui/dock/prompt_queue_view.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const UserMessageView := preload("res://addons/forge_agent/ui/dock/entries/user_message_view.gd")
+const PromptQueue := preload("res://addons/forge_agent/session/prompt_queue.gd")
+const PromptQueueView := preload("res://addons/forge_agent/ui/dock/prompt_queue_view.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const PROMPT := "Keep going with the plan: the next pending task is “Score”. Verify with run_scene."

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Comandos del agente: van solos y primero en el prompt (m7-21).
 
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 
 
 func test_is_slash_command() -> void:

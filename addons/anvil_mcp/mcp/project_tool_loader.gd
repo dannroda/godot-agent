@@ -19,6 +19,8 @@ const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_a
 const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
 const AgentToolContext := preload("../api/agent_tool_context.gd")
+const BASE := "res://addons/anvil_mcp/api/agent_tool.gd"
+const OLD_BASE := "res://addons/godot_agent/api/agent_tool.gd"
 
 ## refresh() vio algo distinto (una tool nueva, editada, borrada o aprobada): por acá el plugin avisa
 ## de las frenadas también cuando las encuentra una llamada y no el filesystem.
@@ -62,9 +64,25 @@ static func normalize_dir(configured: String) -> String:
 	return ProjectDirs.normalize(configured)
 
 
-## El texto aprobado de una tool: su ruta, su código y el de los helpers de la carpeta.
+## El texto aprobado de una tool: su ruta, su código y el de los helpers de la carpeta. El código va con
+## la base de antes de la 0.5 (OLD_BASE), así una tool aprobada sigue aprobada después de migrate_base.
 static func approval_key(project: String, path: String, source: String, helpers: String) -> String:
-	return MachineApproval.key(project, "project-tool %s\n%s\n%s" % [path, source.sha256_text(), helpers])
+	return MachineApproval.key(project, "project-tool %s\n%s\n%s" % [path, source.replace(BASE, OLD_BASE).sha256_text(), helpers])
+
+
+## Las tools escritas antes de la 0.5 extienden la base en la carpeta vieja del agente, que ya no existe:
+## pasan a la de AnvilMcp (m13-34). Devuelve el código, cambiado o no.
+## shortcut: se puede sacar cuando ningún proyecto tenga tools de antes de la 0.5.
+static func migrate_base(path: String, source: String) -> String:
+	if not source.contains(OLD_BASE) or FileAccess.file_exists(OLD_BASE):
+		return source
+	var migrated := source.replace(OLD_BASE, BASE)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return source
+	file.store_string(migrated)
+	file.close()
+	return migrated
 
 
 ## La entrada de export_presets.cfg que deja la carpeta afuera ("agent_tools/*").
@@ -83,7 +101,7 @@ func refresh() -> bool:
 	for path: String in files.tools:
 		var tool_name := path.get_file().get_basename()
 		seen[tool_name] = true
-		var source := FileAccess.get_file_as_string(path)
+		var source := migrate_base(path, FileAccess.get_file_as_string(path))
 		var key := approval_key(project_dir, path, source, helpers)
 		var approved: bool = is_approved.is_valid() and bool(is_approved.call(key))
 		var current: Dictionary = _entries.get(tool_name, {})

@@ -1,13 +1,13 @@
 extends "test_case.gd"
 ## Diálogo de Settings (M7): carga, validación, overrides de la matriz y destino de cada valor.
 
-const SettingsDialog := preload("res://addons/godot_agent/ui/settings/settings_dialog.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const ProjectConfig := preload("res://addons/godot_agent/config/project_config.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SuggestedAgents := preload("res://addons/godot_agent/core/suggested_agents.gd")
+const SettingsDialog := preload("res://addons/forge_agent/ui/settings/settings_dialog.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const ProjectConfig := preload("res://addons/forge_agent/config/project_config.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SuggestedAgents := preload("res://addons/forge_agent/core/suggested_agents.gd")
 
 
 ## Sin agentes preseteados: los tests cargan tres a mano.
@@ -141,7 +141,7 @@ func test_completion_section() -> void:
 	assert_eq(profile.get(&"api_key_env"), "MISTRAL_API_KEY", "acepta el nombre con o sin $")
 	assert_eq(profile.get(&"stops"), PackedStringArray(["\n\n", "func "]), "stops con escapes, uno por línea")
 	assert_true(dialog.validate().is_empty(), "un nombre de variable valida")
-	var codestral: RefCounted = preload("res://addons/godot_agent/completion/llm/llm_profile.gd").make("codestral")
+	var codestral: RefCounted = preload("res://addons/forge_agent/completion/llm/llm_profile.gd").make("codestral")
 	codestral.set(&"api_key_env", "")
 	profiles.append(codestral)
 	assert_true(str(dialog.validate().get("message")).contains("needs the name"), "codestral sin variable no valida")
@@ -171,7 +171,7 @@ func test_completion_section() -> void:
 func test_completion_save() -> void:
 	var settings := HarnessSettings.new()
 	var config := ProjectConfig.new()
-	var page: Node = preload("res://addons/godot_agent/ui/settings/completion_settings_page.gd").new()
+	var page: Node = preload("res://addons/forge_agent/ui/settings/completion_settings_page.gd").new()
 	page.set(&"metrics_provider", func() -> Array[Dictionary]:
 		return [{"source": "llm", "p50": 210.0, "p95": 480.0, "shown": 4, "accepted": 1, "acceptance": 0.25, "errors": 2}] as Array[Dictionary])
 	page.call(&"load_from", settings, config)
@@ -296,7 +296,7 @@ func test_matrix_cells_and_column_reset() -> void:
 
 ## m12-24: arriba lo que se usa; los números del completado en «Avanzado», plegado.
 func test_completion_advanced_folded() -> void:
-	var page: Node = preload("res://addons/godot_agent/ui/settings/completion_settings_page.gd").new()
+	var page: Node = preload("res://addons/forge_agent/ui/settings/completion_settings_page.gd").new()
 	var advanced: FoldableContainer = page.get(&"_advanced")
 	assert_true(advanced.folded, "plegado de entrada")
 	for name: StringName in [&"_threshold_spin", &"_margin_spin", &"_debounce_spin", &"_llm_debounce_spin", &"_corpus_edit"]:
@@ -329,7 +329,7 @@ func test_dirty_sections() -> void:
 func test_mode_models() -> void:
 	var dialog := _dialog()
 	var settings: HarnessSettings = dialog.get(&"_settings")
-	var store := preload("res://addons/godot_agent/core/mode_models.gd").new(settings)
+	var store := preload("res://addons/forge_agent/core/mode_models.gd").new(settings)
 	store.remember("claude-code", SessionModel.HarnessMode.ASK, "opus", "Opus")
 	store.remember("claude-code", SessionModel.HarnessMode.ONESHOT, "haiku", "Haiku")
 	dialog.call(&"_edit_profile", 0)

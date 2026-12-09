@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## Criterios de evaluación del juego (D40): overrides, textos para los prompts, veredicto y el
 ## bloque de puntajes del evaluador.
 
-const GameCriteria := preload("res://addons/godot_agent/oneshot/game_criteria.gd")
-const FindingsParser := preload("res://addons/godot_agent/review/findings_parser.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
+const GameCriteria := preload("res://addons/forge_agent/oneshot/game_criteria.gd")
+const FindingsParser := preload("res://addons/forge_agent/review/findings_parser.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
 
 
 func test_resolve() -> void:

@@ -12,11 +12,11 @@ extends RefCounted
 ## Las aprobaciones van a una tienda en memoria (el Xvfb usa los EditorSettings del usuario).
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
 const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const WORK_DIR := "res://tests/tmp/recipe"
 const WAIT_MS := 30000
 

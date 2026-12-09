@@ -10,7 +10,7 @@ extends RefCounted
 ## 3. Una línea escrita arriba (sin guardar) corre las marcas una línea, y el ✗ no rechaza: el motivo
 ##    (cambios sin guardar) sale en la banda.
 
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const FOLDER := "res://tests/m11_66_fixture"
 const SCRIPT_PATH := FOLDER + "/marks_target.gd"
 const BEFORE := "extends CharacterBody2D\n\nvar speed := 100\n\n\nfunc _ready() -> void:\n\tprint(\"ready\")\n\n\nfunc jump() -> void:\n\tpass\n"

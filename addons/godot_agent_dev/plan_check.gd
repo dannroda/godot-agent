@@ -24,16 +24,16 @@ extends RefCounted
 ## 9. Aprobar: guarda el plan, pasa a Construir y manda PLAN_APPROVED con la ruta.
 ## 10. /plan en el composer pide otro plan; otro mensaje con la tarjeta pendiente la cancela.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const ModeModels := preload("res://addons/godot_agent/core/mode_models.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const ModeModels := preload("res://addons/forge_agent/core/mode_models.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const PlanStore := preload("res://addons/forge_agent/session/plan_store.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PLAN_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd"
-const PERMISSION_VIEW_SCRIPT := "res://addons/godot_agent/ui/dock/entries/permission_view.gd"
+const PLAN_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd"
+const PERMISSION_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/permission_view.gd"
 const SCENARIO := "res://tests/scripts/plan_mode.json"
 const BLOCK_SCENARIO := "res://tests/scripts/plan_block.json"
 ## Corrida corta con Claude Code real (gasta tokens): una copia del jugador de tests/docs_demo.

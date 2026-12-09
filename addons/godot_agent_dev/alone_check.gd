@@ -8,10 +8,10 @@ extends RefCounted
 
 const McpCheck := preload("mcp_check.gd")
 const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const FORGE := "godot_agent"
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const FORGE := "forge_agent"
 const ANVIL := "anvil_mcp"
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 
 var failures: Array[String] = []
 var _tree: SceneTree

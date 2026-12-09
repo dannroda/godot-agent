@@ -9,13 +9,13 @@ extends RefCounted
 ## deshabilitar y habilitar el plugin): las variantes vuelven con su juicio y la comparación. Al final
 ## borra las copias y sus ramas.
 
-const RestartResume := preload("res://addons/godot_agent/session/restart_resume.gd")
+const RestartResume := preload("res://addons/forge_agent/session/restart_resume.gd")
 const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
-const TARGET_PLUGIN := "godot_agent"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
+const TARGET_PLUGIN := "forge_agent"
 const FIXTURES := "res://tests/fixtures/regressions/pass"
 const GOAL := "A better jump"
 const VARIANTS := ["Coyote time and a jump buffer", "Stronger gravity when falling", "Variable jump height"]

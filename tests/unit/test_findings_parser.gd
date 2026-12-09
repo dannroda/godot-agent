@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Parser tolerante de hallazgos (spec §9.4) y checks (§10).
 
-const FindingsParser := preload("res://addons/godot_agent/review/findings_parser.gd")
+const FindingsParser := preload("res://addons/forge_agent/review/findings_parser.gd")
 
 
 func test_fenced_block() -> void:

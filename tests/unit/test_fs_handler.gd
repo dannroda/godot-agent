@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## fs/read_text_file y fs/write_text_file sin editor.
 
-const FsHandler := preload("res://addons/godot_agent/acp/fs_handler.gd")
-const AcpClient := preload("res://addons/godot_agent/acp/acp_client.gd")
+const FsHandler := preload("res://addons/forge_agent/acp/fs_handler.gd")
+const AcpClient := preload("res://addons/forge_agent/acp/acp_client.gd")
 
 
 func _handler(root: String) -> FsHandler:

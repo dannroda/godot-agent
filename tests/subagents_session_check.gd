@@ -6,16 +6,16 @@ extends SceneTree
 ##   godot --headless --path <repo> --script tests/subagents_session_check.gd
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 
 const TIMEOUT_S := 400.0
-const PROMPT := "In a single message, launch two general-purpose subagents in parallel with the Agent tool: one reads addons/godot_agent/plugin.cfg with the Read tool and reports its version line, the other reads project.godot with the Read tool and reports its config/name line. If one of them is rejected, do not retry it and do not do its work yourself. Then reply with what each one reported, or \"rejected\" for one that did not run."
+const PROMPT := "In a single message, launch two general-purpose subagents in parallel with the Agent tool: one reads addons/forge_agent/plugin.cfg with the Read tool and reports its version line, the other reads project.godot with the Read tool and reports its config/name line. If one of them is rejected, do not retry it and do not do its work yourself. Then reply with what each one reported, or \"rejected\" for one that did not run."
 
 
 func _initialize() -> void:

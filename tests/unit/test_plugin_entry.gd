@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## El punto de entrada del plugin (m16-15). Al habilitarlo, el editor compila plugin.gd sin caché y eso
 ## cuesta ~1,8 ms por cada script que nombra: con todo el plugin ahí eran ~180 ms de los ~430 del enable.
 
-const ENTRY := "res://addons/godot_agent/plugin.gd"
-const AGENT := "res://addons/godot_agent/agent_plugin.gd"
+const ENTRY := "res://addons/forge_agent/plugin.gd"
+const AGENT := "res://addons/forge_agent/agent_plugin.gd"
 ## Lo que plugin.gd llama sin tipo en agent_plugin.gd: un nombre cambiado no da error de parseo.
 const CALLED_BY_ENTRY: PackedStringArray = ["build", "make_visible", "has_main_screen", "plugin_name", "plugin_icon"]
 

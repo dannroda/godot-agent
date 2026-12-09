@@ -5,13 +5,13 @@ extends RefCounted
 ## otra hasta que el turno termina; godot.sessions lo muestra; cerrar la pestaña suelta todo.
 ## Guarda capturas en `<prefijo>_*.png`.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
+const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
 
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const SOURCE := "res://tests/tmp/sessions_source.txt"
 const TARGET := "res://tests/tmp/sessions_target.txt"
 

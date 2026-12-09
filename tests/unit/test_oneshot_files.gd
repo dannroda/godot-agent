@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Archivos de traspaso del One-shot (D41): carpeta, .gdignore, rutas, lectura y escritura.
 
-const OneShotFiles := preload("res://addons/godot_agent/oneshot/oneshot_files.gd")
+const OneShotFiles := preload("res://addons/forge_agent/oneshot/oneshot_files.gd")
 
 
 func test_prepare_and_paths() -> void:

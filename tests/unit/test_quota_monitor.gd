@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## QuotaMonitor (spec §10.1, D22): fuentes, estados, umbrales, hora de reinicio y backoff.
 
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
-const QuotaRing := preload("res://addons/godot_agent/ui/dock/quota_ring.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
+const QuotaRing := preload("res://addons/forge_agent/ui/dock/quota_ring.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 const NOW := 1792560000  # unix fijo para los tests
@@ -233,7 +233,7 @@ func test_model_weekly_windows() -> void:
 	assert_true(absf(monitor.max_utilization() - 0.53) < 0.001, "máximo sin la de Fable: %s" % monitor.max_utilization())
 	var rows := _ring_rows(monitor)
 	assert_eq(rows[2].label, "Week · Fable (another model)", "la de Fable sigue en el panel")
-	assert_eq(rows[2].color, preload("res://addons/godot_agent/ui/agent_theme.gd").MUTED, "en gris")
+	assert_eq(rows[2].color, preload("res://addons/forge_agent/ui/agent_theme.gd").MUTED, "en gris")
 	assert_eq(rows[1].label, "Week · inner ring", "la general es la de adentro")
 	assert_true(str(rows[-1].label).contains("Week · Fable 5 % left · resets in 2 days (another model)"), "y en el texto: " + str(rows[-1].label))
 	# El selector cambia cuál cuenta antes del próximo turno.
@@ -336,7 +336,7 @@ func test_codex_status_locale_and_spend() -> void:
 
 ## m11-100: al abrir, la cuota que se vio la vez anterior, vieja hasta que el agente informa.
 func test_restore_saved_quota() -> void:
-	const AccountQuotaBook := preload("res://addons/godot_agent/core/account_quota_book.gd")
+	const AccountQuotaBook := preload("res://addons/forge_agent/core/account_quota_book.gd")
 	var book := AccountQuotaBook.new()
 	book.path = "user://test_account_quota_restore.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(book.path))

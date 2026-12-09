@@ -10,19 +10,19 @@ extends RefCounted
 ## <shot>.png. Los textos de la interfaz se comparan con `I18n.t()`: pasa en cualquier idioma
 ## (GODOT_AGENT_LANGUAGE=es, m13-20).
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const GitCheckpoints := preload("res://addons/godot_agent/oneshot/git_checkpoints.gd")
-const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")
+const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
 const LayoutCheck := preload("layout_check.gd")
 ## Centro angosto (m12-41): con el dock ancho el centro del editor queda en unos 380 px en el tour de
 ## UX (31_oneshot_angosto.png, con la escala por defecto del editor); acá el dock se ensancha hasta
 ## dejarlo en 340, para que el caso valga también con una fuente más chica.
 const NARROW_CENTER_WIDTH := 340
-const MAIN_SCREEN_SCRIPT := "res://addons/godot_agent/ui/main_screen/agent_main_screen.gd"
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_SCREEN_SCRIPT := "res://addons/forge_agent/ui/main_screen/agent_main_screen.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const MAIN_SCREEN_NAME := "One-shot"
 const REPO_DIR := "user://oneshot_ui_check"
 const STEP_TIMEOUT_S := 15.0

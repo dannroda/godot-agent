@@ -4,8 +4,8 @@
 
 ## 1. Install
 
-1. Download `godot-agent-harness-vX.Y.Z.zip` from the [latest release](https://github.com/dannroda/godot-agent/releases/latest) and unzip it into your project, so that `addons/godot_agent/` ends up in its `addons/` folder. From a clone of the repository, copy `addons/godot_agent/` instead (not `addons/godot_agent_dev/`, which is the repository's test plugin).
-2. **Project → Project Settings → Plugins** → enable **Godot Agent Harness**.
+1. Download `godot-agent-harness-vX.Y.Z.zip` from the [latest release](https://github.com/dannroda/godot-agent/releases/latest) and unzip it into your project, so that `addons/forge_agent/` and `addons/forge_anvil_common/` end up in its `addons/` folder. For the editor tools, do the same with `anvil-mcp-vX.Y.Z.zip` (`addons/anvil_mcp/`). From a clone of the repository, copy those three folders instead (not `addons/godot_agent_dev/`, which is the repository's test plugin).
+2. **Project → Project Settings → Plugins** → enable **ForgeAgent** (and **AnvilMcp** for the editor tools).
 3. You get three surfaces:
    - the **Agent** dock, on the right: the conversation;
    - the **Agent Log** bottom panel: what goes between the editor and the agent, by channel;

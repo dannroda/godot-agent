@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Hooks del proyecto en eventos del editor (m11-24): definición, filtros, aprobación y el runner.
 
-const ProjectHooks := preload("res://addons/godot_agent/core/project_hooks.gd")
-const HookRunner := preload("res://addons/godot_agent/editor/hook_runner.gd")
+const ProjectHooks := preload("res://addons/forge_agent/core/project_hooks.gd")
+const HookRunner := preload("res://addons/forge_agent/editor/hook_runner.gd")
 
 
 func test_normalize_defaults_and_rejects() -> void:

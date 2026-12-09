@@ -15,4 +15,4 @@ window/size/viewport_height=648
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_agent/plugin.cfg")
+enabled=PackedStringArray("res://addons/forge_agent/plugin.cfg")

@@ -2,10 +2,10 @@ extends "test_case.gd"
 ## Historial por partes (m7-55): reanudar lee solo el final del .jsonl, «Mostrar anteriores» lee lo de
 ## antes, el modelo suelta lo viejo al terminar un turno y el export sigue teniendo la sesión entera.
 
-const SessionHistory := preload("res://addons/godot_agent/session/session_history.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const ConversationView := preload("res://addons/godot_agent/ui/dock/conversation_view.gd")
+const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const ConversationView := preload("res://addons/forge_agent/ui/dock/conversation_view.gd")
 const ResumeCheck := preload("res://addons/godot_agent_dev/resume_check.gd")
 const DIR := "user://test_history_window"
 const ID := "window-session"

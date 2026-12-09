@@ -3,10 +3,10 @@ extends "test_case.gd"
 ## dos ediciones (la primera ya escrita por fs/write_text_file llega después como failed).
 
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
-const FsHandler := preload("res://addons/godot_agent/acp/fs_handler.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
+const FsHandler := preload("res://addons/forge_agent/acp/fs_handler.gd")
 
 
 func _update(controller: SessionController, update: Dictionary) -> void:

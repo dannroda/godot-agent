@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Código QR del link de Remote Control (m7-25). Las matrices de referencia son de qrencode 4
 ## (`qrencode -l M -8 -m 0 -t ASCII`), en tests/fixtures/qr/.
 
-const QrCode := preload("res://addons/godot_agent/core/qr_code.gd")
+const QrCode := preload("res://addons/forge_agent/core/qr_code.gd")
 const REMOTE_URL := "https://claude.ai/code/session_01FakeRemoteSession"
 const UTF8_TEXT := "Godot Agent Harness · Remote Control: https://claude.ai/code/session_01AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
 

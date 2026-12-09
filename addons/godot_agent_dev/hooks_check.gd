@@ -13,10 +13,10 @@ extends RefCounted
 ## La aprobación va a una tienda en memoria y los hooks del proyecto se ponen en memoria y se
 ## restauran: no se guarda nada.
 
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const ProjectHooks := preload("res://addons/godot_agent/core/project_hooks.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const ProjectHooks := preload("res://addons/forge_agent/core/project_hooks.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const WORK_DIR := "res://tests/tmp/hooks"
 const SCENE := WORK_DIR + "/level.tscn"
 const TOOLS_DIR := WORK_DIR + "/agent_tools"

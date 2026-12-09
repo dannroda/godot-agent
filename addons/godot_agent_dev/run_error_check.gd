@@ -5,14 +5,14 @@ extends "mcp_check.gd"
 ## manda el prompt a la sesión activa con la etiqueta del harness; un run del agente (run_scene) no
 ## avisa; apagado en Ajustes tampoco. Necesita ventana (tests/run_in_xvfb.sh).
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const HarnessSettings := preload("res://addons/godot_agent/core/harness_settings.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const BROKEN_SCENE := "res://tests/fixtures/run_broken.tscn"
 const RUN_ARGS_ENV := "GODOT_AGENT_TEST_RUN_ARGS"
 const RUN_ARGS_SETTING := "editor/run/main_run_args"

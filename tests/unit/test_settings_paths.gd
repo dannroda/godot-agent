@@ -4,11 +4,11 @@ extends "test_case.gd"
 ## m12-57 reordenó las secciones: «MCP servers → Advanced», «Interface», «Plan quota», «Completion» y
 ## «Export» ya no existen. El CHANGELOG no se revisa: sus versiones viejas nombran lo que había entonces.
 
-const SCANNED: PackedStringArray = ["res://addons/godot_agent", "res://addons/godot_agent_dev", "res://docs/wiki", "res://README.md", "res://README.es.md", "res://PRIVACY.md"]
+const SCANNED: PackedStringArray = ["res://addons/forge_agent", "res://addons/godot_agent_dev", "res://docs/wiki", "res://README.md", "res://README.es.md", "res://PRIVACY.md"]
 
 
 func test_settings_paths_exist() -> void:
-	var dialog := FileAccess.get_file_as_string("res://addons/godot_agent/ui/settings/settings_dialog.gd")
+	var dialog := FileAccess.get_file_as_string("res://addons/forge_agent/ui/settings/settings_dialog.gd")
 	assert_false(dialog.contains("\"MCP servers\",  # i18n"), "los servidores MCP se editan en Extensions (m12-58)")
 	for label: String in ["General", "After each turn", "Code completion", "Advanced"]:
 		assert_true(dialog.contains("\"%s\",  # i18n" % label), "la sección %s existe" % label)

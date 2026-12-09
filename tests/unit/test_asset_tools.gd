@@ -5,9 +5,9 @@ extends "test_case.gd"
 const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const GodotAddonsTab := preload("res://addons/godot_agent/ui/extensions/godot_addons_tab.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const GodotAddonsTab := preload("res://addons/forge_agent/ui/extensions/godot_addons_tab.gd")
 
 
 func test_tools_and_groups() -> void:
@@ -26,7 +26,7 @@ func test_tools_and_groups() -> void:
 func test_addons_list_and_enable() -> void:
 	var root := _clean("asset_tools_plugins")
 	_write(root.path_join("addons/dialogue/plugin.cfg"), "[plugin]\nname=\"Dialogue\"\nversion=\"4.1\"\n")
-	_write(root.path_join("addons/godot_agent/plugin.cfg"), "[plugin]\nname=\"Harness\"\n")
+	_write(root.path_join("addons/forge_agent/plugin.cfg"), "[plugin]\nname=\"Harness\"\n")
 	var state := {}
 	var tools := AssetTools.new()
 	tools.addons_dir = root.path_join("addons")
@@ -38,7 +38,7 @@ func test_addons_list_and_enable() -> void:
 	assert_false(result.isError, "activa: %s" % _text(result))
 	assert_true(state.get(root.path_join("addons/dialogue/plugin.cfg"), false), "por la ruta de su plugin.cfg")
 	assert_true(_text(await tools._addons_list({})).contains("enabled"), "ahora activo")
-	assert_true(tools._plugin_enable({"plugin": "godot_agent", "enabled": false}).isError, "el harness no se toca")
+	assert_true(tools._plugin_enable({"plugin": "forge_agent", "enabled": false}).isError, "el harness no se toca")
 	assert_true(tools._plugin_enable({"plugin": "nope", "enabled": true}).isError, "uno que no está")
 	tools.set_enabled = func(_path: String, _on: bool) -> void: pass
 	assert_true(tools._plugin_enable({"plugin": "addons/dialogue", "enabled": false}).isError, "Godot no lo cambió")

@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## en alerta cuando piden atención; sin máquinas en marcha no hay chips. m12-56: el texto propio de
 ## cada máquina, la antigüedad legible, cuándo sigue el One-shot y qué chips hacen algo al clic.
 
-const AgentDock := preload("res://addons/godot_agent/ui/dock/agent_dock.gd")
+const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 
 
 func test_machine_chips() -> void:

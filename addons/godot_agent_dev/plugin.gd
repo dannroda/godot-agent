@@ -102,15 +102,15 @@ const CYCLE_ARG := "--godot-agent-cycle-test"
 const SCREENSHOT_ARG := "--godot-agent-screenshot="
 const UI_TEST_ARG := "--godot-agent-ui-test="
 const UI_SHOT_ARG := "--godot-agent-ui-shot="
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const SYNC_ARG := "--godot-agent-sync-test"
-const SYNC_SCRIPT := "res://addons/godot_agent/editor/editor_sync.gd"
+const SYNC_SCRIPT := "res://addons/forge_agent/editor/editor_sync.gd"
 const EXTERNAL_ARG := "--godot-agent-external-test"
 const EXTERNAL_SCENE := "res://tests/fixtures/main_fixture.tscn"
 const SYNC_TARGET := "res://tests/tmp/sync_target.gd"
@@ -136,7 +136,7 @@ const ModesCheck := preload("modes_check.gd")
 const PathRulesCheck := preload("path_rules_check.gd")
 const PlanCriteriaCheck := preload("plan_criteria_check.gd")
 const TooltipsCheck := preload("tooltips_check.gd")
-const GitCheckpoints := preload("res://addons/godot_agent/oneshot/git_checkpoints.gd")
+const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")
 const TurnChecksCheck := preload("turn_checks_check.gd")
 const AskMenuCheck := preload("ask_menu_check.gd")
 const HooksCheck := preload("hooks_check.gd")
@@ -146,7 +146,7 @@ const InstancesCheck := preload("instances_check.gd")
 const BakeCheck := preload("bake_check.gd")
 const PlaytestLoopCheck := preload("playtest_loop_check.gd")
 const QuitCheck := preload("quit_check.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
 const EDIT_ARG := "--godot-agent-edit-test"
 const EditCheck := preload("edit_check.gd")
 const RUN_ARG := "--godot-agent-run-test"
@@ -185,8 +185,8 @@ const COMPLETION_ARG := "--godot-agent-completion-test"
 const I18N_ARG := "--godot-agent-i18n-test"
 const LayoutCheck := preload("layout_check.gd")
 const I18N_CATALOG := "res://addons/forge_anvil_common/i18n/es.po"
-const MAIN_SCREEN_SCRIPT := "res://addons/godot_agent/ui/main_screen/agent_main_screen.gd"
-const LOG_PANEL_SCRIPT := "res://addons/godot_agent/ui/log_panel/agent_log_panel.gd"
+const MAIN_SCREEN_SCRIPT := "res://addons/forge_agent/ui/main_screen/agent_main_screen.gd"
+const LOG_PANEL_SCRIPT := "res://addons/forge_agent/ui/log_panel/agent_log_panel.gd"
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 ## Ids que se muestran tal cual aunque coincidan con un msgid (canales del Agent Log).
 const I18N_IDS: Array[String] = ["quota"]
@@ -243,14 +243,14 @@ const ProfileCheck := preload("profile_check.gd")
 const ProfileToolCheck := preload("profile_tool_check.gd")
 const DEBUG_ARG := "--godot-agent-debug-test"
 const DebugCheck := preload("debug_check.gd")
-const MAIN_PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 ## user:// propio de cada checkout para los checks (m13-17); vive en tests/, que no viaja con el addon.
 const TEST_USER_DIR_SCRIPT := "res://tests/test_user_dir.gd"
 const RUN_FIXTURE := "res://tests/fixtures/run_fixture.tscn"
 const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const MAIN_SCREEN_NAME := "One-shot"
-const TARGET_PLUGIN := "godot_agent"
+const TARGET_PLUGIN := "forge_agent"
 ## Check de ciclos (m16-12): el plugin que se cicla (por defecto godot_agent; el self-test pasa el que
 ## pierde objetos) y el control, un plugin vacío que se cicla intercalado en la misma corrida.
 const CYCLE_TARGET_ARG := "--godot-agent-cycle-target="
@@ -1057,7 +1057,7 @@ func _run_crash_test(when: String) -> void:
 	await get_tree().create_timer(2.0).timeout
 	var main_plugin := _find_by_script(MAIN_PLUGIN_SCRIPT)
 	if main_plugin == null:
-		_finish(1, "no se encontró el plugin godot_agent")
+		_finish(1, "no se encontró el plugin forge_agent")
 		return
 	if when in ["during", "during_script"]:
 		var run_tools: Object = Engine.get_meta(&"anvil_mcp").get(&"run_tools")
@@ -2047,7 +2047,7 @@ func _run_settings_shots(prefix: String) -> void:
 		dialog.call(&"_apply_profile_form")
 	# m7-34/m7-35 (desde m12-58 en Extensions → Servidores MCP): un server de terceros guardado allá
 	# suma su fila a la matriz de permisos de Ajustes. La config se restaura al final.
-	var config_path := "res://addons/godot_agent/config/project_config.tres"
+	var config_path := "res://addons/forge_agent/config/project_config.tres"
 	var had_config := FileAccess.file_exists(config_path)
 	var config_before := FileAccess.get_file_as_string(config_path) if had_config else ""
 	var user_settings: Object = dialog.get(&"_settings")
@@ -2530,7 +2530,7 @@ func _layout_problems() -> PackedStringArray:
 	var banner: Control = dock.get(&"_export_banner")
 	var banner_label: Label = dock.get(&"_export_banner_label")
 	var banner_state := [banner.visible, banner_label.text]
-	banner_label.text = "The export presets Android, Android (bench) do not exclude 'addons/godot_agent/*'. If you export with the plugin disabled, the addon ends up in the game."
+	banner_label.text = "The export presets Android, Android (bench) do not exclude 'addons/forge_agent/*'. If you export with the plugin disabled, the addon ends up in the game."
 	banner.visible = true
 	# Oculto: otra pestaña del slot al frente.
 	var slot := holder as TabContainer if holder is TabContainer else null
@@ -2594,7 +2594,7 @@ func _addon_orphans() -> PackedStringArray:
 	for id: int in _orphan_ids():
 		var node := instance_from_id(id) as Node
 		var script := node.get_script() as Script if node else null
-		if script and script.resource_path.begins_with("res://addons/godot_agent/"):
+		if script and script.resource_path.begins_with("res://addons/forge_agent/"):
 			result.append("%s (%s)" % [node.name, script.resource_path.get_file()])
 	return result
 

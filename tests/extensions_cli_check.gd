@@ -5,7 +5,7 @@ extends SceneTree
 ## Uso: godot --headless --path . --script tests/extensions_cli_check.gd
 
 const TestUserDir := preload("res://tests/test_user_dir.gd")
-const ClaudeExtensions := preload("res://addons/godot_agent/extensions/claude_extensions.gd")
+const ClaudeExtensions := preload("res://addons/forge_agent/extensions/claude_extensions.gd")
 
 var _checks := 0
 var _failures := 0

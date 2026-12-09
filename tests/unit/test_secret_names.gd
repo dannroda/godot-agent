@@ -1,9 +1,9 @@
 extends "test_case.gd"
 ## Qué nombres de variables y headers son de secretos (m13-28): palabras enteras, no subcadenas.
 
-const SecretNames := preload("res://addons/godot_agent/core/secret_names.gd")
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const ExternalMcpServers := preload("res://addons/godot_agent/session/external_mcp_servers.gd")
+const SecretNames := preload("res://addons/forge_agent/core/secret_names.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
 
 
 func test_secret_names() -> void:

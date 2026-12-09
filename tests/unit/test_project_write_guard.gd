@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## Escrituras al proyecto que se saltean el editor (D48): comandos de shell y escenas escritas a mano.
 
-const ProjectWriteGuard := preload("res://addons/godot_agent/session/project_write_guard.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const ProjectWriteGuard := preload("res://addons/forge_agent/session/project_write_guard.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const OPTIONS := [
 	{"optionId": "allow", "name": "Allow", "kind": "allow_once"},
@@ -171,7 +171,7 @@ func test_auto_rejection_reaches_the_agent_with_its_reason() -> void:
 
 ## En un One-shot, el motivo va como la guía del run (al terminar el turno), sin cortar el turno.
 func test_reject_feedback_in_oneshot_goes_to_the_run() -> void:
-	var dock: Control = load("res://addons/godot_agent/ui/dock/agent_dock.gd").new()
+	var dock: Control = load("res://addons/forge_agent/ui/dock/agent_dock.gd").new()
 	var taken: Array[String] = []
 	dock.submit_interceptor = func(text: String, take_blocks: Callable) -> bool:
 		taken.append(text)

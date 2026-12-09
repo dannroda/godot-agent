@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Composer del dock: Enter envía; Ctrl+Enter envía y pide seguir al agente; Shift+Enter baja de línea; tipear / o @ abre la
 ## lista propia (filtra, flechas, Enter/Tab eligen, Esc cierra).
 
-const Composer := preload("res://addons/godot_agent/ui/dock/composer.gd")
+const Composer := preload("res://addons/forge_agent/ui/dock/composer.gd")
 
 
 func test_enter_sends_and_ctrl_enter_breaks_line() -> void:
@@ -380,7 +380,7 @@ func test_add_menu_and_meter() -> void:
 	composer.call(&"set_screenshot_available", false)
 	assert_true(menu.get_popup().is_item_disabled(1), "sin imágenes, la imagen apagada")
 	composer.free()
-	const QuotaRing := preload("res://addons/godot_agent/ui/dock/quota_ring.gd")
+	const QuotaRing := preload("res://addons/forge_agent/ui/dock/quota_ring.gd")
 	assert_eq(QuotaRing.context_line(38000, 200000), "Context: 38k of 200k (19 %)", "el contexto en el tooltip del anillo")
 
 

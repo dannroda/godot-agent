@@ -4,15 +4,15 @@ extends "test_case.gd"
 ## fallan y su segunda vuelta, los que no se pueden probar, el tope y «Verificar el resto».
 
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const ChatEntry := preload("res://addons/godot_agent/session/chat_entry.gd")
-const HarnessPrompts := preload("res://addons/godot_agent/session/harness_prompts.gd")
-const PlanApproval := preload("res://addons/godot_agent/session/plan_approval.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const PlanStore := preload("res://addons/godot_agent/session/plan_store.gd")
-const PlanApprovalView := preload("res://addons/godot_agent/ui/dock/entries/plan_approval_view.gd")
-const MarkdownBBCode := preload("res://addons/godot_agent/ui/markdown/markdown_bbcode.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
+const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
+const PlanApproval := preload("res://addons/forge_agent/session/plan_approval.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const PlanStore := preload("res://addons/forge_agent/session/plan_store.gd")
+const PlanApprovalView := preload("res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd")
+const MarkdownBBCode := preload("res://addons/forge_agent/ui/markdown/markdown_bbcode.gd")
 
 const PLAN := """# Plan: Lives
 

@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## EditorSync.replace_buffer: reemplazo mínimo, deshacible, conservando el cursor.
 
-const EditorSync := preload("res://addons/godot_agent/editor/editor_sync.gd")
+const EditorSync := preload("res://addons/forge_agent/editor/editor_sync.gd")
 
 const BASE := "extends Node\n\nvar a := 1\nvar b := 2\n\nfunc _ready() -> void:\n\tpass\n"
 

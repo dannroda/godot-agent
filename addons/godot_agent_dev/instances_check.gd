@@ -10,10 +10,10 @@ extends RefCounted
 ## 5. Una instancia que no corre da error. Stop corta todas: ningún proceso queda vivo, y el autoload
 ##    de playtest no queda en project.godot.
 
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
 const GameInstances := preload("res://addons/forge_anvil_common/playtest/game_instances.gd")
-const PLUGIN_SCRIPT := "res://addons/godot_agent/agent_plugin.gd"
+const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/instances/main.tscn"
 const WAIT_MS := 20000
 

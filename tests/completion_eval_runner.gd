@@ -5,10 +5,10 @@ extends RefCounted
 ## Métricas por combinación: exact match de la primera línea, sugerencias correctas (prefijo de lo
 ## esperado), similitud por tokens, cobertura, falsos positivos y latencia; y qué fuente ganó.
 
-const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
-const LocalProvider := preload("res://addons/godot_agent/completion/local/local_provider.gd")
-const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")
-const CompletionResult := preload("res://addons/godot_agent/completion/completion_result.gd")
+const ProjectContext := preload("res://addons/forge_agent/completion/project_context.gd")
+const LocalProvider := preload("res://addons/forge_agent/completion/local/local_provider.gd")
+const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
+const CompletionResult := preload("res://addons/forge_agent/completion/completion_result.gd")
 const GdLexer := preload("res://addons/forge_anvil_common/completion/local/gd_lexer.gd")
 
 const EVAL_DIR := "res://tests/completion_eval"

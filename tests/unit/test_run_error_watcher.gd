@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m11-55: un run manual con errores deja un aviso una vez por run; los del agente, el ajuste apagado
 ## y los runs limpios no; el texto del aviso y el prompt llevan el motivo y los errores.
 
-const RunErrorWatcher := preload("res://addons/godot_agent/editor/run_error_watcher.gd")
+const RunErrorWatcher := preload("res://addons/forge_agent/editor/run_error_watcher.gd")
 const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 

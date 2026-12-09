@@ -93,7 +93,7 @@ A project can add its own tools in GDScript, for the operations of that game tha
 
 ```gdscript
 @tool
-extends "res://addons/godot_agent/api/agent_tool.gd"
+extends "res://addons/anvil_mcp/api/agent_tool.gd"
 
 func _description() -> String:
 	return "Places a row of crates in the open scene."
@@ -114,6 +114,8 @@ func _run(args: Dictionary, ctx) -> Variant:
 	ctx.undo_redo.commit_action()
 	return "Placed %d crates." % args.count
 ```
+
+Tools written before 0.5 extend `res://addons/godot_agent/api/agent_tool.gd`. That folder no longer exists, so AnvilMcp changes the line to the new path the first time it loads them. A tool you already approved stays approved.
 
 - The file starts with `@tool` (it isn't inherited) and has no `class_name`. `_parameters()` is a JSON schema; the arguments are checked against it before `_run`. `_run` can use `await` and returns text, an `Image`, a `Dictionary` or `Array` (sent as JSON) or `error("why")` for a failure the agent can fix. `ctx` has `undo_redo` (changes made through it undo with Ctrl+Z), `project_dir` and `note(text)` for the harness log.
 - The agent finds them with `godot.methods` (marked `[project tool]`) and calls them with `godot.run`; they don't take room in the tool list, also with the compact list off. A tool you edit is used from the next call, without restarting the session.

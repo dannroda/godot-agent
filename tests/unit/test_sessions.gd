@@ -2,14 +2,14 @@ extends "test_case.gd"
 ## Varias sesiones abiertas a la vez (m7-44): archivos por turno, el juego de a una, la sesión que
 ## llama a una tool godot.* y el canal entre sesiones.
 
-const SessionCoordinator := preload("res://addons/godot_agent/session/session_coordinator.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
+const SessionCoordinator := preload("res://addons/forge_agent/session/session_coordinator.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const SessionTools := preload("res://addons/godot_agent/session/tools/session_tools.gd")
+const SessionTools := preload("res://addons/forge_agent/session/tools/session_tools.gd")
 
 const OPTIONS := [
 	{"optionId": "allow", "name": "Allow", "kind": "allow_once"},

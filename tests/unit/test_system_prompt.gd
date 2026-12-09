@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## System prompt del harness: las convenciones de Godot van en todos los modos (m7-19).
 
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const GameCriteria := preload("res://addons/godot_agent/oneshot/game_criteria.gd")
+const GameCriteria := preload("res://addons/forge_agent/oneshot/game_criteria.gd")
 
 const CONVENTIONS: PackedStringArray = [
 	"Godot conventions", "scenes saved on disk", "built-in nodes", "Call down, signal up",

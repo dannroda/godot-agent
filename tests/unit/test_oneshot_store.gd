@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Runs del One-shot en disco (D37): guardar y cargar, el último a medias, versión y limpieza.
 
-const OneShotStore := preload("res://addons/godot_agent/oneshot/oneshot_store.gd")
+const OneShotStore := preload("res://addons/forge_agent/oneshot/oneshot_store.gd")
 
 
 func test_save_load_and_interrupted() -> void:

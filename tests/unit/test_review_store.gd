@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Revisión vigente (spec §9.4, D23): ingesta del turno, descartar, alcance, prompts y CLAUDE.md.
 
-const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
+const ReviewStore := preload("res://addons/forge_agent/review/review_store.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 const TURN := "Revisé src/.\n```json\n{\"findings\": [\n {\"path\": \"src/player.gd\", \"line\": 20, \"severity\": \"perf\", \"title\": \"get_node en _process\", \"body\": \"Cada frame.\", \"suggestion\": \"@onready var sprite := $Sprite\"},\n {\"path\": \"src/player.gd\", \"line\": 8, \"severity\": \"bug\", \"title\": \"Sin delta\", \"body\": \"Depende de los FPS.\", \"suggestion\": \"position += velocity * delta\"},\n {\"path\": \"src/ui/hud.gd\", \"line\": 3, \"severity\": \"order\", \"title\": \"Lee antes de _ready\", \"body\": \"\", \"suggestion\": \"\"}\n]}\n```"

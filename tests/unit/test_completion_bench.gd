@@ -3,9 +3,9 @@ extends "test_case.gd"
 ## escenas; mide el build del índice (en el hilo del test) y la latencia por consulta del proveedor
 ## local con una mezcla de reglas y recuperación. Criterio: p95 < 10 ms por consulta.
 
-const ProjectContext := preload("res://addons/godot_agent/completion/project_context.gd")
-const LocalProvider := preload("res://addons/godot_agent/completion/local/local_provider.gd")
-const CompletionRequest := preload("res://addons/godot_agent/completion/completion_request.gd")
+const ProjectContext := preload("res://addons/forge_agent/completion/project_context.gd")
+const LocalProvider := preload("res://addons/forge_agent/completion/local/local_provider.gd")
+const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
 
 const SCRIPTS := 200
 const SCENES := 60

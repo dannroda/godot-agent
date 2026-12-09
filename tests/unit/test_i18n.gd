@@ -4,7 +4,7 @@ extends "test_case.gd"
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 ## ForgeAgent, AnvilMcp y la librería común comparten un catálogo (forge_anvil_common/i18n/es.po).
-const ADDON_DIRS: PackedStringArray = ["res://addons/godot_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
+const ADDON_DIRS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
 ## Los checks del editor comparan con I18n.t() textos del addon (m13-20).
 const DEV_DIR := "res://addons/godot_agent_dev"
 const MARKER := "# i18n"

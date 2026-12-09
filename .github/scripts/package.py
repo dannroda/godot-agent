@@ -1,4 +1,4 @@
-"""Arma un zip del release: el de ForgeAgent (addons/godot_agent/) o el de AnvilMcp (addons/anvil_mcp/), cada uno
+"""Arma un zip del release: el de ForgeAgent (addons/forge_agent/) o el de AnvilMcp (addons/anvil_mcp/), cada uno
 con la librería común (addons/forge_anvil_common/), que es la misma en los dos.
 
 Toma lo que está en git de esas carpetas (nada de la config local ni del plugin de dev) y le
@@ -6,7 +6,11 @@ suma README.md, README.es.md, CHANGELOG.md y LICENSE dentro de la carpeta del pl
 relativos de los READMEs (wiki, capturas, CONTRIBUTING…) apuntan a archivos que no viajan en el zip:
 pasan a URLs de GitHub fijadas al tag (las imágenes, a raw.githubusercontent.com).
 
-Uso: python3 .github/scripts/package.py <versión> <zip de salida> [forge|anvil]
+Con `bridge` arma el zip del puente desde la 0.4.2 (m13-34): solo addons/godot_agent/, con
+release/godot_agent/plugin.gd y un plugin.cfg con la versión. El release lo sube último, porque el
+updater de la 0.4.2 elige el último .zip y extrae de él addons/godot_agent.
+
+Uso: python3 .github/scripts/package.py <versión> <zip de salida> [forge|anvil|bridge]
 """
 
 import io
@@ -17,7 +21,7 @@ import tarfile
 import zipfile
 
 REPO = "dannroda/godot-agent"
-PLUGINS = {"forge": "addons/godot_agent/", "anvil": "addons/anvil_mcp/"}
+PLUGINS = {"forge": "addons/forge_agent/", "anvil": "addons/anvil_mcp/"}
 COMMON = "addons/forge_anvil_common/"
 EXTRA = ["README.md", "README.es.md", "CHANGELOG.md", "LICENSE"]
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
@@ -48,9 +52,31 @@ def tracked_addon_files(*folders: str) -> dict[str, bytes]:
     return files
 
 
+BRIDGE = "addons/godot_agent/"
+BRIDGE_CFG = """[plugin]
+
+name="ForgeAgent (update)"
+description="Moves an update from 0.4.2 to ForgeAgent and AnvilMcp, then removes itself."
+author="DTO"
+version="%s"
+script="plugin.gd"
+"""
+
+
+def bridge(version: str, out: str) -> None:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(BRIDGE + "plugin.cfg", BRIDGE_CFG % version)
+        archive.writestr(BRIDGE + "plugin.gd", open("release/godot_agent/plugin.gd", "rb").read())
+    print(f"{out}: puente, en {BRIDGE}")
+
+
 def main() -> None:
     version, out = sys.argv[1], sys.argv[2]
-    addon = PLUGINS[sys.argv[3] if len(sys.argv) > 3 else "forge"]
+    kind = sys.argv[3] if len(sys.argv) > 3 else "forge"
+    if kind == "bridge":
+        bridge(version, out)
+        return
+    addon = PLUGINS[kind]
     tag = f"v{version}"
     files = tracked_addon_files(addon, COMMON)
     for name in EXTRA:

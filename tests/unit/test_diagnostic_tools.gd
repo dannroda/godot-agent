@@ -4,8 +4,8 @@ extends "test_case.gd"
 const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
 const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
 const EditorLogger := preload("res://addons/forge_anvil_common/core/editor_logger.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 
 

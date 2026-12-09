@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Cola de prompts del dock: orden, pausa y reanudación, quitar y editar desde la vista.
 
-const PromptQueue := preload("res://addons/godot_agent/session/prompt_queue.gd")
-const PromptQueueView := preload("res://addons/godot_agent/ui/dock/prompt_queue_view.gd")
+const PromptQueue := preload("res://addons/forge_agent/session/prompt_queue.gd")
+const PromptQueueView := preload("res://addons/forge_agent/ui/dock/prompt_queue_view.gd")
 
 
 func test_order_and_pause() -> void:

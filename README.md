@@ -29,7 +29,7 @@ An editor addon for Godot 4 (GDScript and C# projects) that connects a coding ag
 
 It has five modes: **Ask**, **Review**, **Build**, **Auto** (Build that runs the shell commands your rules allow without asking) and **One-shot**, plus **Plan** to get a plan to approve before building. Plan, Build and Auto are buttons in the composer; the rest are under **More ▾**, plus the [project modes](docs/wiki/en/Modes-and-permissions.md#project-modes) a project defines. One-shot pursues a whole goal ("a 2-player Pong with score") with a plan, budgets, git checkpoints and playtests.
 
-- Two plugins that also work apart: **Godot Agent Harness** (the dock, the agent client) and **AnvilMcp** (the MCP server with the `godot.*` editor tools). AnvilMcp works with any agent that speaks MCP, and the harness works without AnvilMcp or with another Godot MCP server. See [How it works → Two plugins](docs/wiki/en/How-it-works.md#two-plugins).
+- Two plugins that also work apart: **ForgeAgent** (the dock, the agent client) and **AnvilMcp** (the MCP server with the `godot.*` editor tools). AnvilMcp works with any agent that speaks MCP, and ForgeAgent works without AnvilMcp or with another Godot MCP server. See [How it works → Two plugins](docs/wiki/en/How-it-works.md#two-plugins).
 - 100 % statically typed GDScript: no GDExtension, no dependencies.
 - Editor-only: nothing from the addon ends up in an exported game.
 - The harness never merges, never pushes on its own (the one exception is **Push and open a PR**, off by default, which you choose when closing a separate copy), never stores keys and never reads the agent's credentials (to label accounts it reads only the email Claude Code keeps in its configuration). It has no telemetry: what you share goes to the agent you choose and its provider. Text from outside the harness (the game's output, scene texts, Asset Store pages) reaches the agent in an envelope marked as untrusted data, not instructions. Details in [PRIVACY.md](PRIVACY.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
@@ -65,8 +65,8 @@ The [wiki](docs/wiki/en/Home.md) explains how the harness works and how to use e
 
 ## Install
 
-1. Download `godot-agent-harness-vX.Y.Z.zip` and `anvil-mcp-vX.Y.Z.zip` from the [latest release](https://github.com/dannroda/godot-agent/releases/latest) and unzip both into your project, so that `addons/godot_agent/`, `addons/anvil_mcp/` and `addons/forge_anvil_common/` end up in its `addons/` folder. Without AnvilMcp the agent works, but without the `godot.*` editor tools. From a clone of this repository, copy those three folders instead; don't copy `addons/godot_agent_dev/`: it's this repository's test plugin.
-2. **Project → Project Settings → Plugins**: enable **AnvilMcp** and **Godot Agent Harness**.
+1. Download `godot-agent-harness-vX.Y.Z.zip` and `anvil-mcp-vX.Y.Z.zip` from the [latest release](https://github.com/dannroda/godot-agent/releases/latest) and unzip both into your project, so that `addons/forge_agent/`, `addons/anvil_mcp/` and `addons/forge_anvil_common/` end up in its `addons/` folder. Without AnvilMcp the agent works, but without the `godot.*` editor tools. From a clone of this repository, copy those three folders instead; don't copy `addons/godot_agent_dev/`: it's this repository's test plugin.
+2. **Project → Project Settings → Plugins**: enable **AnvilMcp** and **ForgeAgent**.
 3. Three surfaces appear:
    - the **Agent** dock (right side);
    - the **Agent Log** bottom panel;

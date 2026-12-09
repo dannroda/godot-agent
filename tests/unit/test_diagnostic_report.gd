@@ -1,10 +1,10 @@
 extends "test_case.gd"
 ## m11-80: el informe de diagnóstico para un issue, solo con valores de listas cerradas.
 
-const DiagnosticReport := preload("res://addons/godot_agent/core/diagnostic_report.gd")
-const DiagnosticReportDialog := preload("res://addons/godot_agent/ui/diagnostic_report_dialog.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const QuotaMonitor := preload("res://addons/godot_agent/core/quota_monitor.gd")
+const DiagnosticReport := preload("res://addons/forge_agent/core/diagnostic_report.gd")
+const DiagnosticReportDialog := preload("res://addons/forge_agent/ui/diagnostic_report_dialog.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 
 ## Lo que no puede salir nunca en el informe.
 const PRIVATE: PackedStringArray = ["/home/ana", "C:\\Users\\ana", "ana@example.com", "player.gd", "secret-token", "Ana Pérez", "hola agente"]

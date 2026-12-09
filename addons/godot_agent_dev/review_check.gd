@@ -6,13 +6,13 @@ extends RefCounted
 ## Aplicar arreglo y Arreglar en modo Construir (pasan a Construir y sacan lo arreglado), y la vista
 ## previa de Exportar a CLAUDE.md.
 
-const AgentProfile := preload("res://addons/godot_agent/core/agent_profile.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const ReviewStore := preload("res://addons/godot_agent/review/review_store.gd")
-const ReviewAnnotations := preload("res://addons/godot_agent/review/review_annotations.gd")
-const DOCK_SCRIPT := "res://addons/godot_agent/ui/dock/agent_dock.gd"
-const ANNOTATIONS_SCRIPT := "res://addons/godot_agent/review/review_annotations.gd"
+const ReviewStore := preload("res://addons/forge_agent/review/review_store.gd")
+const ReviewAnnotations := preload("res://addons/forge_agent/review/review_annotations.gd")
+const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
+const ANNOTATIONS_SCRIPT := "res://addons/forge_agent/review/review_annotations.gd"
 const FIXTURE_DIR := "res://tests/fixtures/review"
 const REVIEW_PROMPT := "Revisá los scripts de tests/fixtures/review/ (review_player.gd, review_spawner.gd y review_hud.gd). Son tres archivos chicos: leelos y reportá solo los problemas reales."
 ## Bug sembrado → texto de la línea con el bug y severidades aceptadas.

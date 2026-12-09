@@ -2,7 +2,7 @@
 # Sube la versión de ForgeAgent (plugin.cfg), AnvilMcp (plugin.cfg) y la librería común (version.cfg, la que
 # leen ACP y MCP): las tres van siempre juntas. Imprime la nueva. Uso: bump-version.sh patch|minor|major|X.Y.Z
 set -eu
-CFG=addons/godot_agent/plugin.cfg
+CFG=addons/forge_agent/plugin.cfg
 CURRENT=$(sed -n 's/^version="\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' "$CFG")
 if [ -z "$CURRENT" ]; then
 	echo "no version=\"X.Y.Z\" in $CFG" >&2

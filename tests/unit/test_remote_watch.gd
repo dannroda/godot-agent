@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Foto de archivos de Remote Control (m7-22).
 
-const RemoteWatch := preload("res://addons/godot_agent/session/remote_watch.gd")
+const RemoteWatch := preload("res://addons/forge_agent/session/remote_watch.gd")
 
 
 func _project(name: String) -> String:
@@ -99,7 +99,7 @@ func test_merge() -> void:
 
 
 func test_describe() -> void:
-	var RemoteActivity := load("res://addons/godot_agent/session/remote_activity.gd")
+	var RemoteActivity := load("res://addons/forge_agent/session/remote_activity.gd")
 	var changes: Array[Dictionary] = []
 	for i in 8:
 		changes.append({"path": "res://s%d.gd" % i, "change": RemoteWatch.FileChange.MODIFIED, "before": ""})

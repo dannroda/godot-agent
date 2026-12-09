@@ -4,21 +4,21 @@ extends "test_case.gd"
 ## (también en Auto), las escrituras del agente rechazadas sin tarjeta, las tools godot.* que declaran
 ## qué escriben (falla cerrada) y las instrucciones en el system prompt.
 
-const ProjectModes := preload("res://addons/godot_agent/core/project_modes.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const PermissionRequest := preload("res://addons/godot_agent/session/permission_request.gd")
-const PermissionBroker := preload("res://addons/godot_agent/session/permission_broker.gd")
+const ProjectModes := preload("res://addons/forge_agent/core/project_modes.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
+const PermissionBroker := preload("res://addons/forge_agent/session/permission_broker.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
-const RunReport := preload("res://addons/godot_agent/oneshot/run_report.gd")
-const OneShotRun := preload("res://addons/godot_agent/oneshot/oneshot_run.gd")
-const MainScreen := preload("res://addons/godot_agent/ui/main_screen/agent_main_screen.gd")
-const ModeTemplates := preload("res://addons/godot_agent/core/mode_templates.gd")
-const ModesTab := preload("res://addons/godot_agent/ui/extensions/modes_tab.gd")
+const RunReport := preload("res://addons/forge_agent/oneshot/run_report.gd")
+const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
+const MainScreen := preload("res://addons/forge_agent/ui/main_screen/agent_main_screen.gd")
+const ModeTemplates := preload("res://addons/forge_agent/core/mode_templates.gd")
+const ModesTab := preload("res://addons/forge_agent/ui/extensions/modes_tab.gd")
 const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
 
 const M := SessionModel.HarnessMode

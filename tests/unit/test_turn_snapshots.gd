@@ -2,13 +2,13 @@ extends "test_case.gd"
 ## Snapshots por turno (m11-01, m11-02) sobre un repo de git temporal: qué cambió un turno y volver
 ## atrás un archivo o todo, sin tocar la rama, el index ni HEAD del usuario.
 
-const TurnSnapshots := preload("res://addons/godot_agent/session/turn_snapshots.gd")
+const TurnSnapshots := preload("res://addons/forge_agent/session/turn_snapshots.gd")
 const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
-const SessionController := preload("res://addons/godot_agent/session/session_controller.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const TurnChanges := preload("res://addons/godot_agent/ui/turn_changes.gd")
-const SessionCoordinator := preload("res://addons/godot_agent/session/session_coordinator.gd")
+const TurnChanges := preload("res://addons/forge_agent/ui/turn_changes.gd")
+const SessionCoordinator := preload("res://addons/forge_agent/session/session_coordinator.gd")
 
 
 func test_parse_diff() -> void:

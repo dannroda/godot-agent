@@ -1,8 +1,8 @@
 extends "test_case.gd"
 ## Seguir al agente (m11-33): a dónde salta por cada tool call y cuándo espera al usuario.
 
-const AgentFollower := preload("res://addons/godot_agent/editor/agent_follower.gd")
-const ToolCall := preload("res://addons/godot_agent/session/tool_call.gd")
+const AgentFollower := preload("res://addons/forge_agent/editor/agent_follower.gd")
+const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
 
 
 func _call(title: String, input: Variant, kind := "other", status := ToolCall.STATUS_COMPLETED) -> ToolCall:

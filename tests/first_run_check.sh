@@ -31,7 +31,7 @@ interface/editor/localization/editor_language = "$LANG_CODE"
 EOF
 cp "$ROOT/project.godot" "$TMP/project/"
 cp -R "$ROOT/addons" "$TMP/project/"
-rm -f "$TMP/project/addons/godot_agent/config/project_config.tres"
+rm -f "$TMP/project/addons/forge_agent/config/project_config.tres"
 cp -R "$ROOT/tests/." "$TMP/project/tests/"
 rm -rf "$TMP/project/tests/upstream" "$TMP/project/tests/tmp"
 "$TMP/godot" --headless --path "$TMP/project" --import >/dev/null 2>&1 || true

@@ -6,8 +6,8 @@ const ProjectToolLoader := preload("res://addons/anvil_mcp/mcp/project_tool_load
 const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const PermissionPolicy := preload("res://addons/godot_agent/session/permission_policy.gd")
-const SessionModel := preload("res://addons/godot_agent/session/session_model.gd")
+const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
+const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentTool := preload("res://addons/anvil_mcp/api/agent_tool.gd")
 
 const PROJECT := "/p/game"
@@ -62,13 +62,13 @@ func _clean(dir: String) -> String:
 func test_resolve_dir() -> void:
 	assert_eq(ProjectToolLoader.resolve_dir(""), "res://agent_tools", "vacío: la de siempre")
 	assert_eq(ProjectToolLoader.resolve_dir("tools/agent/"), "res://tools/agent", "relativa a res://")
-	assert_eq(ProjectToolLoader.resolve_dir("res://addons/godot_agent/x"), "res://agent_tools", "nunca adentro del addon")
+	assert_eq(ProjectToolLoader.resolve_dir("res://addons/forge_agent/x"), "res://agent_tools", "nunca adentro del addon")
 	assert_eq(ProjectToolLoader.resolve_dir("res://"), "res://agent_tools", "nunca la raíz")
 	assert_eq(ProjectToolLoader.normalize_dir("res://../outside"), "", "fuera del proyecto, no")
 	assert_eq(ProjectToolLoader.normalize_dir(".godot/x"), "", "carpetas con punto, no")
 	assert_eq(ProjectToolLoader.normalize_dir("res://agent_tools/"), "res://agent_tools", "la de siempre, escrita entera")
 	# La misma regla que la carpeta de recetas (core/project_dirs.gd).
-	for value: String in ["  //tools/agent// ", "a/./b", "addons/godot_agent", "res://.hidden", "x/../y"]:
+	for value: String in ["  //tools/agent// ", "a/./b", "addons/forge_agent", "res://.hidden", "x/../y"]:
 		assert_eq(ProjectToolLoader.normalize_dir(value), ProjectDirs.normalize(value), "como las recetas: «%s»" % value)
 	assert_eq(ProjectToolLoader.normalize_dir("  //tools/agent// "), "res://tools/agent", "espacios y barras de más")
 	assert_eq(ProjectToolLoader.export_filter("res://tools/agent"), "tools/agent/*", "el filtro del preset")

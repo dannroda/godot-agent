@@ -6,7 +6,7 @@ const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
 const ToolLoopGuard := preload("res://addons/anvil_mcp/mcp/tool_loop_guard.gd")
-const LoopDetector := preload("res://addons/godot_agent/oneshot/loop_detector.gd")
+const LoopDetector := preload("res://addons/forge_agent/oneshot/loop_detector.gd")
 
 
 func _registry(answers: Dictionary) -> ToolRegistry:

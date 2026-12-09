@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## La lista de hooks de Settings (m11-24): aprobación de lo que viene en el archivo, de lo que se edita,
 ## la explicación de auto_send y la validación.
 
-const HooksEditor := preload("res://addons/godot_agent/ui/settings/hooks_editor.gd")
-const ProjectHooks := preload("res://addons/godot_agent/core/project_hooks.gd")
+const HooksEditor := preload("res://addons/forge_agent/ui/settings/hooks_editor.gd")
+const ProjectHooks := preload("res://addons/forge_agent/core/project_hooks.gd")
 
 
 func test_approval_auto_send_and_validate() -> void:
