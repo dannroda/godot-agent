@@ -147,8 +147,11 @@ func run(tree: SceneTree) -> PackedStringArray:
 	_expect(RegEx.create_from_string("\\d+ problems?:").search(physics) == null or physics.contains(":\n<untrusted nonce=\""), "validate_physics: la lista de problemas en sobre (revisión next2 #18) · " + physics.left(300))
 	var tilemap := await _call_text("run", {"method": "validate_tilemap", "params": {}})
 	_expect(tilemap.contains("TileMapLayer"), "validate_tilemap · " + tilemap.left(300))
-	var structure := await _call_text("run", {"method": "validate_scene", "params": {"scenes": [FIXTURE_SCENE]}})
+	var structure := await _call_text("run", {"method": "validate_scene", "params": {"scenes": [FIXTURE_SCENE, "res://no/such.tscn"]}})
 	_expect(structure.begins_with(FIXTURE_SCENE) and structure.contains("error"), "validate_scene · " + structure.left(300))
+	_expect(structure.contains("res://no/such.tscn · The scene res://no/such.tscn does not exist."), "validate_scene: una ruta mala es una línea, no corta las demás · " + structure.left(400))
+	var open_scene := await _call_text("run", {"method": "validate_scene", "params": {}})
+	_expect(open_scene.begins_with(FIXTURE_SCENE), "validate_scene sin argumentos: la abierta · " + open_scene.left(300))
 
 	# Errores nuevos en la respuesta siguiente (m14-02): un script roto que el editor carga.
 	await _call_text("editor_state", {})

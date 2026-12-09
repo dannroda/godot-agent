@@ -82,7 +82,7 @@ func test_list_same_agent_first() -> void:
 	assert_true(popup.is_item_disabled(popup.get_item_index(AccountSwitchMenu.CHOICE_BASE)), "la actual no se elige")
 	assert_true(texts.has("Another agent (new session)"), "los otros agentes, aparte")
 	var note := texts.find("⚠ Switching subscription accounts to get past usage limits may break the provider's terms")
-	assert_true(note > 0 and note < texts.find("Another agent (new session)") and popup.is_item_disabled(note), "aviso de términos al final de las cuentas del mismo agente, sin elegirse (m6-23)")
+	assert_true(note > 0 and note < texts.find("Another agent (new session)") and popup.is_item_disabled(note) and popup.get_item_id(note) == AccountSwitchMenu.TERMS_NOTE, "aviso de términos al final de las cuentas del mismo agente, sin elegirse (m6-23)")
 	assert_true(texts.has("Sign in with another account · Claude"), "sigue el login con otra cuenta")
 	assert_eq(AccountSwitchMenu.choice_of(AccountSwitchMenu.CHOICE_BASE + 2, choices).get("profile_id"), "mio", "el id lleva a la cuenta")
 	assert_eq(AccountSwitchMenu.choice_of(0, choices), {}, "un login no es una cuenta")

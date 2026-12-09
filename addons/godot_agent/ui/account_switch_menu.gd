@@ -7,6 +7,8 @@ extends RefCounted
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const ALREADY_SWITCHED := 1000
+## El aviso de términos (deshabilitado): con id propio, para no tomar el de un login.
+const TERMS_NOTE := 1001
 const CHOICE_BASE := 2000
 const CONFIRM_NAME := "AccountSwitchConfirm"
 
@@ -51,7 +53,7 @@ static func terms_note() -> String:
 
 
 static func _add_terms_note(popup: PopupMenu) -> void:
-	popup.add_item(I18n.t("⚠ Switching subscription accounts to get past usage limits may break the provider's terms"))
+	popup.add_item(I18n.t("⚠ Switching subscription accounts to get past usage limits may break the provider's terms"), TERMS_NOTE)
 	var index := popup.item_count - 1
 	popup.set_item_disabled(index, true)
 	popup.set_item_tooltip(index, terms_note())

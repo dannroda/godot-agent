@@ -8,6 +8,7 @@ const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
 const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
 const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
 const SceneAccess := preload("scene_access.gd")
+const EditorAccess := preload("../editor_access.gd")
 
 const SCENE_ARG := {"type": "string", "description": "res://…tscn path (default: the open scene)"}
 const NODE_ARG := {"type": "string", "description": "Only this node and what is under it (NodePath from the scene root; default: the whole scene)"}
@@ -199,9 +200,9 @@ func _validate_scene(args: Dictionary) -> Dictionary:
 	var parts: PackedStringArray = []
 	for scene: Variant in scenes:
 		var report := scene_report(str(scene))
-		if report.has("error"):
+		if report.has("error") and scenes.size() == 1:
 			return McpTool.error(report.error)
-		parts.append(report.text)
+		parts.append(report.get("text", "%s · %s" % [scene, report.get("error", "")]))
 	return McpTool.text("\n\n".join(parts))
 
 
@@ -209,9 +210,12 @@ func _validate_scene(args: Dictionary) -> Dictionary:
 static func scene_report(scene: String) -> Dictionary:
 	var findings := Findings.new()
 	var path := scene
-	var on_disk := scene.begins_with("res://") and FileAccess.file_exists(scene)
+	if scene.is_empty():  # la abierta: lo del archivo se mira en el que tiene guardado
+		var edited: Node = EditorAccess.editor().get_edited_scene_root()
+		path = edited.scene_file_path if edited else ""
+	var on_disk := path.begins_with("res://") and FileAccess.file_exists(path)
 	if on_disk:
-		disk_issues(scene, findings)
+		disk_issues(path, findings)
 	var cyclic := findings.has_kind("cycle")
 	var resolved: SceneAccess.ResolvedNode = null
 	if not cyclic:
@@ -293,20 +297,30 @@ static func tree_issues(root: Node, findings: Findings) -> void:
 	for node: Node in _all(root):
 		if node != root and node.owner != root:
 			continue
+		var depth := 0 if node == root else root.get_path_to(node).get_name_count()
 		for property: Dictionary in node.get_property_list():
 			if property.usage & PROPERTY_USAGE_STORAGE:
-				_property_issues(node, _path(root, node), property, findings)
+				_property_issues(node, _path(root, node), depth, property, findings)
 
 
-static func _property_issues(node: Node, name: String, property: Dictionary, findings: Findings) -> void:
+## Un camino que sube más arriba de la raíz depende de dónde se instancie la escena: no se juzga
+## (el `skeleton` = ".." de un MeshInstance3D raíz, el `root_node` de un AnimationPlayer raíz).
+static func _leaves_scene(depth: int, target: NodePath) -> bool:
+	if target.is_absolute():
+		return true
+	var ups := 0
+	while ups < target.get_name_count() and target.get_name(ups) == &"..":
+		ups += 1
+	return ups > depth
+
+
+static func _property_issues(node: Node, name: String, depth: int, property: Dictionary, findings: Findings) -> void:
 	var exported: bool = property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE != 0
 	var value: Variant = node.get(property.name)
 	if exported and property.usage & PROPERTY_USAGE_EDITOR and property.type == TYPE_OBJECT and value == null:
 		findings.add("note", "empty:" + property.name, "Exported `%s` is empty (fine if the script assigns it at runtime)" % property.name, name)
-	if node is AnimationMixer and property.name == "root_node":
-		return
 	for target: NodePath in _node_paths(value):
-		if not target.is_empty() and node.get_node_or_null(target) == null:
+		if not target.is_empty() and not _leaves_scene(depth, target) and node.get_node_or_null(target) == null:
 			findings.add("error" if exported else "warning", "path:" + property.name,
 				"%s `%s` = \"%s\" points to no node%s" % ["Exported" if exported else "Property", property.name, target, " (get_node() fails at runtime)" if exported else ""], name)
 

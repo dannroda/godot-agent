@@ -106,7 +106,7 @@ func test_scene_tree_issues() -> void:
 	assert_true(text.contains("- error: Exported `target` = \"../Missing\" points to no node (get_node() fails at runtime) (in Enemy0, Enemy1, Enemy2, Enemy3, Enemy4 and 2 more)"), "export roto, agrupado · " + text)
 	assert_true(text.contains("- warning: Property `remote_path` = \"../Nowhere\" points to no node (in Remote)"), "nativa: aviso")
 	assert_true(text.contains("- note: Exported `weapon` is empty"), "export vacío: nota")
-	assert_false(text.contains("root_node"), "root_node del AnimationPlayer se salta")
+	assert_false(text.contains("root_node"), "root_node del AnimationPlayer: sale de la escena, no se juzga")
 	assert_true(text.find("- error") < text.find("- warning") and text.find("- warning") < text.find("- note"), "errores primero")
 	assert_eq(findings.summary(), "1 error, 1 warning, 1 note", "resumen")
 	root.get_child(0).set(&"target", NodePath("../Remote"))
@@ -132,6 +132,33 @@ func test_scene_disk_issues() -> void:
 	var clean := ValidateTools.Findings.new()
 	ValidateTools.disk_issues(dir + "/c.tscn", clean)
 	assert_true(clean.is_empty(), "mismo nombre con padres distintos no es problema · " + clean.render())
+
+
+## Un camino que sube más arriba de la raíz depende de dónde se instancia la escena: no se juzga.
+func test_scene_paths_leaving_the_root() -> void:
+	var rock := MeshInstance3D.new()  # skeleton = ".." por defecto
+	var findings := ValidateTools.Findings.new()
+	ValidateTools.tree_issues(rock, findings)
+	assert_true(findings.is_empty(), "MeshInstance3D raíz sin aviso · " + findings.render())
+	var root := Node3D.new()
+	var child := Node3D.new()
+	child.name = "Child"
+	root.add_child(child)
+	child.owner = root
+	var remote := RemoteTransform3D.new()
+	remote.name = "Remote"
+	child.add_child(remote)
+	remote.owner = root
+	remote.remote_path = NodePath("../../Gone")  # sube hasta la raíz: dentro de la escena, se juzga
+	var inside := ValidateTools.Findings.new()
+	ValidateTools.tree_issues(root, inside)
+	assert_true(inside.render().contains("`remote_path` = \"../../Gone\""), "dentro de la escena sí · " + inside.render())
+	remote.remote_path = NodePath("../../../Outside")
+	var outside := ValidateTools.Findings.new()
+	ValidateTools.tree_issues(root, outside)
+	assert_true(outside.is_empty(), "fuera de la escena no · " + outside.render())
+	rock.free()
+	root.free()
 
 
 func _write(path: String, text: String) -> void:
