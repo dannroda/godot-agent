@@ -791,6 +791,7 @@ func _build_quota(page: VBoxContainer) -> void:
 	_reserve_check.text = I18n.t("When an account runs out, continue the One-shot with the next account of the same agent")
 	_reserve_check.tooltip_text = I18n.t("Uses the accounts in the dock's agent menu, in that order, skipping the ones still exhausted. It resumes the same session. The run only pauses when none is left.")
 	page.add_child(_reserve_check)
+	page.add_child(_hint("⚠ " + preload("../account_switch_menu.gd").terms_note()))  # el mismo aviso que el menú (m6-23)
 
 
 ## Lo del usuario (m12-57): apariencia, idioma, qué hacer al abrir, avisos y actualizaciones.
@@ -1505,8 +1506,5 @@ func _spin_row(page: VBoxContainer, text: String, min_value: float, max_value: f
 
 
 static func _lines(text: String) -> PackedStringArray:
-	var result: PackedStringArray = []
-	for line: String in text.split("\n"):
-		if not line.strip_edges().is_empty():
-			result.append(line.strip_edges())
-	return result
+	var lines := Array(text.split("\n")).map(func(line: String) -> String: return line.strip_edges())
+	return PackedStringArray(lines.filter(func(line: String) -> bool: return not line.is_empty()))

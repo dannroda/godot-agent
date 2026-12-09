@@ -212,5 +212,5 @@ func test_envelope_coverage() -> void:
 			modes[tool.name] = tool.envelope
 	for tool_name: String in ["editor_state", "tilemap_get", "scene_tree", "get_node", "animation_get", "asset_details"]:
 		assert_eq(modes.get(tool_name), McpTool.ENVELOPE_ALL, tool_name + " en sobre entero")
-	for tool_name: String in ["validate_physics", "validate_tilemap", "game_monitors", "run_regressions", "run_scene", "asset_install"]:
+	for tool_name: String in ["validate_physics", "validate_tilemap", "validate_scene", "game_monitors", "run_regressions", "run_scene", "asset_install"]:
 		assert_eq(modes.get(tool_name), McpTool.ENVELOPE_PARTS, tool_name + " con partes en sobre")

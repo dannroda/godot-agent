@@ -139,7 +139,9 @@ Fuera de un One-shot, el dock muestra el mismo botón **Cambiar de cuenta** al l
 
 #### Cuentas de reserva
 
-Para repartir un run largo entre varias suscripciones, activá **Ajustes → One-shot → Cuota del plan → Cuando se agota una cuenta, seguir el One-shot con la siguiente cuenta del mismo agente**. Cuando el run llega al umbral de pausa o al límite del plan, no se pausa: pasa solo a la siguiente cuenta del mismo agente, en el orden del menú del agente del dock, y retoma la misma sesión. Saltea las cuentas que siguen agotadas o en el umbral. El run solo se pausa cuando no queda ninguna. La actividad dice qué cuenta tomó cada tramo.
+Si tenés más de una cuenta del mismo agente, activá **Ajustes → One-shot → Cuota del plan → Cuando se agota una cuenta, seguir el One-shot con la siguiente cuenta del mismo agente**. Cuando el run llega al umbral de pausa o al límite del plan, no se pausa: pasa solo a la siguiente cuenta del mismo agente, en el orden del menú del agente del dock, y retoma la misma sesión. Saltea las cuentas que siguen agotadas o en el umbral. El run solo se pausa cuando no queda ninguna. La actividad dice qué cuenta tomó cada tramo.
+
+> **Antes, revisá los términos del proveedor.** Los planes de suscripción prohíben eludir sus límites de uso. Rotar cuentas cuando se acaba la cuota, o usar varias suscripciones personales juntas para tener más capacidad, puede hacer que limiten o suspendan las cuentas: los controles contra abusos de los proveedores cruzan IP, equipo y método de pago. Tener cuentas separadas por contexto (personal y trabajo) no es lo mismo. Para seguir pasado un límite sin ese riesgo, cambiá a otro agente o usá una API key (pago por uso). El menú **Cambiar de cuenta** y este ajuste muestran el mismo aviso.
 
 ## Cerrar el editor con un run en curso
 

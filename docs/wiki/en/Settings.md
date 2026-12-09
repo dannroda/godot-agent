@@ -10,7 +10,7 @@ Open **Settings** from the dock header's **⋯** menu. Each block is tagged **Th
 | **Agents** | Agent profiles (see below), second opinion, model by mode. |
 | **Permissions** | The [permission matrix](Modes-and-permissions.md#permissions) per mode, the timeout to answer, the [Auto mode](Modes-and-permissions.md#auto-mode) lists of shell commands, and folders outside the project the agent may use. |
 | **After each turn** | Checking the scripts, rules by file, a snapshot of the project on each turn, the project's checks and hooks, verifying a plan's criteria by playing, the notice for a game you run that stops with an error, and the pull request when closing a separate copy. |
-| **One-shot** | The starting values of each One-shot (budgets, checkpoints, spec review), loop repeats, QA rounds, game criteria (weight and minimum), and the plan quota (warning and pause thresholds, what to do when it resets). |
+| **One-shot** | The starting values of each One-shot (budgets, checkpoints, spec review), loop repeats, QA rounds, game criteria (weight and minimum), and the plan quota (warning and pause thresholds, what to do when it resets, reserve accounts with a warning about the providers' terms: see [One-shot](One-shot#reserve-accounts)). |
 | **Code completion** | [Inline completion](Inline-completion.md). |
 | **Advanced** | The addon's own MCP server (port, **Regenerate token**), result limits, the compact tool list, and the export filter. |
 

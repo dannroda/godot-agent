@@ -594,6 +594,7 @@ const GODOT_TOOL_NAMES := {
 	"install_extension": "Install the GDExtension in the game",  # i18n
 	"restart_editor": "Restart the editor",  # i18n
 	"validate_tilemap": "Validate tilemap",  # i18n
+	"validate_scene": "Validate scene",  # i18n
 }
 
 

@@ -139,7 +139,9 @@ Outside a One-shot, the dock shows the same **Switch account** button next to th
 
 #### Reserve accounts
 
-To spread a long run across several subscriptions, turn on **Settings → One-shot → Plan quota → When an account runs out, continue the One-shot with the next account of the same agent**. When the run reaches the pause threshold or the plan limit, it doesn't pause: it switches by itself to the next account of the same agent, in the order of the dock's agent menu, and resumes the same session. It skips accounts that are still exhausted or at the threshold. The run only pauses when none is left. The activity says which account took each stretch.
+If you have more than one account of the same agent, turn on **Settings → One-shot → Plan quota → When an account runs out, continue the One-shot with the next account of the same agent**. When the run reaches the pause threshold or the plan limit, it doesn't pause: it switches by itself to the next account of the same agent, in the order of the dock's agent menu, and resumes the same session. It skips accounts that are still exhausted or at the threshold. The run only pauses when none is left. The activity says which account took each stretch.
+
+> **Check your provider's terms first.** Subscription plans forbid getting around their usage limits. Rotating accounts when quota runs out, or using several personal subscriptions together for more capacity, can get the accounts limited or suspended: the providers' abuse checks compare IP, machine and payment method. Keeping separate accounts for separate contexts (personal and work) is not the same thing. To keep going past a limit without that risk, switch to another agent or use an API key (pay per use). The **Switch account** menu and this setting show the same warning.
 
 ## Closing the editor mid-run
 
