@@ -117,14 +117,15 @@ func _apply_preset(index: int) -> void:
 
 
 func _on_env_changed() -> void:
-	var clean := ApiKeyPresets.clean_var_name(_env_edit.text)
-	var err := ApiKeyPresets.validate_env_var(clean)
+	var raw := _env_edit.text
+	var clean := ApiKeyPresets.clean_var_name(raw)
+	var err := ApiKeyPresets.validate_env_var(raw)
 	if clean.is_empty():
 		_env_status_label.text = ""
 	elif not err.is_empty():
 		_env_status_label.text = err
 		_env_status_label.add_theme_color_override(&"font_color", AgentTheme.ERROR)
-	elif ApiKeyPresets.env_is_set(clean):
+	elif ApiKeyPresets.env_is_set(raw):
 		_env_status_label.text = I18n.t("Found in the editor's environment.")
 		_env_status_label.add_theme_color_override(&"font_color", AgentTheme.ADDED)
 	else:

@@ -97,6 +97,10 @@ func test_provider_dialog_and_settings_integration() -> void:
 	var env_edit: LineEdit = provider_dialog.get(&"_env_edit")
 	var env_status: Label = provider_dialog.get(&"_env_status_label")
 	var error_label: Label = provider_dialog.get(&"_error_label")
+	env_edit.text = "$$GEMINI_API_KEY"
+	provider_dialog.call(&"_on_env_changed")
+	assert_eq(env_status.text, ApiKeyPresets.validate_env_var("$$GEMINI_API_KEY"), "no limpia $ dos veces en la vista previa de estado")
+
 	env_edit.text = "AIzaSyDummyKey1234567890"
 	provider_dialog.call(&"_on_env_changed")
 	assert_false(env_status.text.contains("AIzaSyDummyKey1234567890"), "no sugiere exportar la clave literal")
