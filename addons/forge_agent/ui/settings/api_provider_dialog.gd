@@ -74,6 +74,7 @@ func open() -> void:
 	_error_label.text = ""
 	if is_inside_tree():
 		popup_centered_clamped(Vector2i(AgentTheme.px(540), AgentTheme.px(480)), 0.85)
+		_provider_option.grab_focus()
 		ExtensionsUi.refit_dialog(self)
 
 
@@ -84,6 +85,7 @@ func _labeled_line(parent: VBoxContainer, text: String, node_name: String) -> Li
 	edit.name = node_name
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(edit)
+	register_text_enter(edit)
 	return edit
 
 
