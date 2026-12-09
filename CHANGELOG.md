@@ -4,6 +4,11 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Fixed
+
+- Updating from 0.4.2 no longer shows an "Object was freed while a signal is being emitted" error right before the editor restarts.
+- AnvilMcp introduces itself as `AnvilMcp` to MCP clients (it said "Godot Agent Harness").
+
 ## [0.5.0] - 2026-12-09
 
 ### Changed

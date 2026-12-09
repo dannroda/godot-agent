@@ -20,7 +20,7 @@ const AgentLog := preload("../core/agent_log.gd")
 const HOST := "127.0.0.1"
 const ENDPOINT := "/mcp"
 const SERVER_NAME := "godot"
-const SERVER_TITLE := "Godot Agent Harness"
+const SERVER_TITLE := "AnvilMcp"
 ## Versiones de MCP que se aceptan; si el cliente pide otra, se responde la primera.
 const PROTOCOL_VERSIONS: PackedStringArray = ["2025-06-18", "2025-03-26", "2024-11-05"]
 const MAX_CONNECTIONS := 16
