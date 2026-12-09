@@ -52,6 +52,9 @@ func test_other_provider_presets() -> void:
 	assert_eq(openai.args, ["-y", "@agentclientprotocol/codex-acp", "-c", "model=\"gpt-5.4\""], "OpenAI -c model=...")
 	assert_eq(openai.env, {"OPENAI_API_KEY": "$OPENAI_API_KEY"}, "OpenAI env")
 
+	var openai_quoted := ApiKeyPresets.build_profile(by_id["openai-api"], "", "a\\\"b")
+	assert_eq(openai_quoted.args, ["-y", "@agentclientprotocol/codex-acp", "-c", "model=\"a\\\\\\\"b\""], "escapa barras y comillas en config_arg")
+
 	var openrouter := ApiKeyPresets.build_profile(by_id["openrouter-claude"])
 	assert_eq(openrouter.env, {
 		"ANTHROPIC_AUTH_TOKEN": "$OPENROUTER_API_KEY",

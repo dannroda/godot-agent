@@ -138,8 +138,9 @@ static func build_profile(preset: Dictionary, source_var: String = "", model: St
 				args.append(str(preset.get("model_flag", "--model")))
 				args.append(clean_model)
 			"config_arg":
+				var escaped := clean_model.replace("\\", "\\\\").replace("\"", "\\\"")
 				args.append(str(preset.get("model_flag", "-c")))
-				args.append(str(preset.get("model_format", "model=\"%s\"")) % clean_model)
+				args.append(str(preset.get("model_format", "model=\"%s\"")) % escaped)
 			"env":
 				env[str(preset.get("model_env", ""))] = clean_model
 	var final_id := profile_id.strip_edges()
