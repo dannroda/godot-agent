@@ -117,6 +117,7 @@ func _apply_preset(index: int) -> void:
 
 
 func _on_env_changed() -> void:
+	_error_label.text = ""
 	var raw := _env_edit.text
 	var clean := ApiKeyPresets.clean_var_name(raw)
 	var err := ApiKeyPresets.validate_env_var(raw)

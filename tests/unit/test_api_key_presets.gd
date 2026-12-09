@@ -109,6 +109,8 @@ func test_provider_dialog_and_settings_integration() -> void:
 	assert_true((dialog.get(&"_profiles") as Array).is_empty(), "no agrega perfil si falló la validación")
 
 	env_edit.text = "GEMINI_API_KEY"
+	provider_dialog.call(&"_on_env_changed")
+	assert_eq(error_label.text, "", "limpia el error previo al corregir la variable")
 	provider_dialog.call(&"_on_confirmed")
 	assert_eq(error_label.text, "", "limpia error al confirmar")
 
@@ -125,6 +127,8 @@ func test_provider_dialog_and_settings_integration() -> void:
 	(form_fields.id as LineEdit).text = "google-ai-studio-2"
 	dialog.open_api_providers()
 	env_edit.text = "GEMINI_API_KEY"
+	provider_dialog.call(&"_on_env_changed")
+	assert_eq(error_label.text, "", "limpia el error previo al corregir la variable")
 	provider_dialog.call(&"_on_confirmed")
 	assert_eq(profiles.size(), 2, "agrega el segundo perfil")
 	assert_eq((profiles[0] as AgentProfile).id, "google-ai-studio-2", "conserva el ID editado en el formulario")
