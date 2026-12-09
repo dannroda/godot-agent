@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
 ### Fixed
 
 - Updating from 0.4.2 no longer shows an "Object was freed while a signal is being emitted" error right before the editor restarts.
