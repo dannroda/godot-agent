@@ -144,7 +144,7 @@ func add(channel: StringName, message: String, raw: String = "") -> void:
 
 
 func start() -> void:
-	AddonVersion.warn_if_mismatched("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg")
+	AddonVersion.warn_if_mismatched("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg", EditorInterface.get_editor_toaster().push_toast.bind(EditorToaster.SEVERITY_WARNING))
 	_own_defaults = {"turn_checks": turn_checks, "playtest_on_manual_runs": playtest_on_manual_runs, "is_approved": is_approved,
 		"max_output_chars": max_output_chars, "max_image_side": max_image_side, "compact": compact, "project_tools_dir": project_tools_dir}
 	PlaytestAutoload.remove_orphan(_plugin)

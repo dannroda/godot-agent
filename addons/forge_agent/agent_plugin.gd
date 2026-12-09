@@ -232,7 +232,7 @@ func _init(plugin: EditorPlugin) -> void:
 func _enter_tree() -> void:
 	# Las extensiones ya cargaron (Godot las carga antes que los plugins): el arranque fue bueno.
 	SupervisorClient.mark_ready()
-	AddonVersion.warn_if_mismatched("ForgeAgent", "res://addons/forge_agent/plugin.cfg")
+	AddonVersion.warn_if_mismatched("ForgeAgent", "res://addons/forge_agent/plugin.cfg", EditorInterface.get_editor_toaster().push_toast.bind(EditorToaster.SEVERITY_WARNING))
 	if SupervisorClient.is_supervised():
 		SupervisorClient.install_restart_guard(get_tree())
 

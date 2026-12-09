@@ -30,9 +30,10 @@ static func mismatch(plugin_name: String, plugin_cfg: String) -> String:
 	return I18n.t("%s %s runs with addons/forge_anvil_common %s, which doesn't match: install ForgeAgent and AnvilMcp from the same release (both zips bring the library).") % [plugin_name, own, version()]
 
 
-## Lo de mismatch, en Output y en un aviso del editor.
-static func warn_if_mismatched(plugin_name: String, plugin_cfg: String) -> void:
+## Lo de mismatch, en Output y con `toast` (el aviso del editor lo pasa el plugin: la app aparte también
+## carga este archivo y no tiene clases del editor).
+static func warn_if_mismatched(plugin_name: String, plugin_cfg: String, toast: Callable) -> void:
 	var problem := mismatch(plugin_name, plugin_cfg)
 	if not problem.is_empty():
 		push_warning(problem)
-		EditorInterface.get_editor_toaster().push_toast(problem, EditorToaster.SEVERITY_WARNING)
+		toast.call(problem)
