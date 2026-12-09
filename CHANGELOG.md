@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-09
+
 ### Added
 
 - **Add agents by API key preset in Settings → Agents.** **+ By API key…** prefills command, CLI arguments, optional model and environment variables (`$VARIABLE` only, never saved keys) for Google AI Studio (Gemini), Anthropic (Claude Code), OpenAI (Codex), OpenRouter (Claude Code / OpenCode) and DeepSeek (Claude Code).
