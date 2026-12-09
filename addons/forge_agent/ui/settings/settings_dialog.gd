@@ -432,10 +432,10 @@ func open_api_providers() -> void:
 		_provider_dialog = ApiProviderDialog.new()
 		_provider_dialog.existing_ids_provider = func() -> PackedStringArray: return PackedStringArray(_profiles.map(func(p: AgentProfile) -> String: return p.id))
 		_provider_dialog.profile_created.connect(func(data: Dictionary) -> void:
-			data["default"] = _profiles.is_empty()
-			_profiles.append(AgentProfile.from_dict(data))
+			_profiles.append(AgentProfile.from_dict(data.merged({"default": _profiles.is_empty()}, true)))
 			_edit_profile(_profiles.size() - 1))
 		add_child(_provider_dialog)
+	_apply_profile_form()
 	_provider_dialog.open()
 
 

@@ -102,4 +102,15 @@ func test_provider_dialog_and_settings_integration() -> void:
 	assert_true(added.is_default, "primer perfil queda predeterminado")
 	assert_true((dialog.get(&"_profile_form") as Control).visible, "abre el formulario del perfil agregado")
 	assert_true(dialog.validate().is_empty(), "SettingsDialog valida tras agregar")
+
+	# Si el usuario editó el ID del perfil abierto sin cambiar de ficha, open_api_providers lo guarda antes de calcular unique_id.
+	var form_fields: Dictionary = dialog.get(&"_form_fields")
+	(form_fields.id as LineEdit).text = "google-ai-studio-2"
+	dialog.open_api_providers()
+	env_edit.text = "GEMINI_API_KEY"
+	provider_dialog.call(&"_on_confirmed")
+	assert_eq(profiles.size(), 2, "agrega el segundo perfil")
+	assert_eq((profiles[0] as AgentProfile).id, "google-ai-studio-2", "conserva el ID editado en el formulario")
+	assert_eq((profiles[1] as AgentProfile).id, "google-ai-studio", "usa el ID libre sin duplicar")
+	assert_true(dialog.validate().is_empty(), "SettingsDialog valida sin IDs duplicados")
 	dialog.free()
