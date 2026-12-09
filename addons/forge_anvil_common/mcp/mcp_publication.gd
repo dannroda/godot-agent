@@ -5,6 +5,7 @@ extends RefCounted
 ## si el editor se cae y lo deja, nadie escucha en el puerto y no se usa.
 
 const AcpRegistry := preload("../core/acp_registry.gd")
+const Shim := preload("mcp_stdio_shim.gd")
 
 const DIR := "godot_agent/mcp"
 ## El caller de las llamadas que llegan con el token publicado: la app, sin pestaña en el editor.
@@ -18,7 +19,11 @@ static func path_for(project: String) -> String:
 
 
 static func publish(project: String, url: String, token: String) -> Error:
-	var path := path_for(project)
+	return write_private(path_for(project), JSON.stringify({"project": project.simplify_path().trim_suffix("/"), "url": url, "token": token, "pid": OS.get_process_id()}))
+
+
+## Escribe `text` en `path` (absoluta) solo legible por el usuario, de una vez (por un .tmp que se renombra).
+static func write_private(path: String, text: String) -> Error:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	FileAccess.set_unix_permissions(path.get_base_dir(), PRIVATE_DIR)
 	var temp := path + ".tmp"
@@ -31,7 +36,7 @@ static func publish(project: String, url: String, token: String) -> Error:
 	file = FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify({"project": project.simplify_path().trim_suffix("/"), "url": url, "token": token, "pid": OS.get_process_id()}))
+	file.store_string(text)
 	file.close()
 	var error := DirAccess.rename_absolute(temp, path)
 	if error != OK:
@@ -52,23 +57,10 @@ static func read(project: String) -> Dictionary:
 
 
 ## Si algo acepta conexiones en el puerto de `url` (127.0.0.1): rechaza enseguida si no.
-## OS.is_process_running no sirve: en Linux solo ve procesos hijos.
+## OS.is_process_running no sirve: en Linux solo ve procesos hijos. Vive en el shim, que corre solo
+## desde su .pck y no puede cargar este archivo.
 static func listening(url: String) -> bool:
-	var port := url.get_slice("://", 1).get_slice("/", 0).get_slice(":", 1).to_int()
-	if port <= 0:
-		return false
-	var peer := StreamPeerTCP.new()
-	if peer.connect_to_host("127.0.0.1", port) != OK:
-		return false
-	var deadline := Time.get_ticks_msec() + 300
-	while Time.get_ticks_msec() < deadline:
-		peer.poll()
-		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTING:
-			break
-		OS.delay_msec(5)
-	var connected := peer.get_status() == StreamPeerTCP.STATUS_CONNECTED
-	peer.disconnect_from_host()
-	return connected
+	return Shim.listening(url)
 
 
 ## Solo si es el de este editor: otro abierto en el mismo proyecto lo pudo haber reemplazado.

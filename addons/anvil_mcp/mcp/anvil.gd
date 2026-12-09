@@ -61,6 +61,17 @@ const EXTERNAL_TOKEN_PATH := "user://anvil_mcp/external_token"
 ## Cómo se conecta otro agente (addons/anvil_mcp/CONNECT.md lo explica): la URL de este arranque, el token
 ## y las entradas mcpServers listas. En .godot/, que git y el export dejan afuera; solo para el usuario.
 const CONNECTION_PATH := "res://.godot/anvil_mcp/connection.json"
+## Los editores con AnvilMcp abiertos en esta máquina, un archivo por proceso (m13-37): el shim stdio
+## busca acá el del proyecto del agente. En el directorio de datos del editor, solo para el usuario.
+const EDITORS_DIR := "godot_agent/anvil_editors"
+## El binario del último editor con ventana que abrió el proyecto: el shim lanza el headless con ese.
+const EDITOR_BINARY_PATH := "res://.godot/anvil_mcp/editor.json"
+## Con este argumento (después de `--`) el shim lanza un editor headless de solo lectura, para cuando el
+## editor no está abierto. Se cierra solo si aparece el editor de verdad o el shim deja de renovar su
+## archivo .keep durante OFFLINE_KEEP_S.
+const OFFLINE_ARG := "--anvil-offline"
+const OFFLINE_KEEP_S := 20
+const OFFLINE_NOTE := "EDITOR_CLOSED: the Godot editor isn't open in this project, so godot.* runs in a headless read-only editor, and godot.%s needs the real one (it changes the project, runs the game or asks for permission). Ask the user to open the project in the Godot editor, then call it again."
 const PROMPT_TEXT_CHARS := 1500
 
 # --- señales para el cliente ------------------------------------------------------------------------
@@ -114,6 +125,8 @@ var playtest_on_manual_runs: Callable = func() -> bool: return false
 
 # --- internos (los checks de dev los leen; un cliente usa los métodos) ---------------------------------
 
+## Lanzado por el shim stdio sin el editor abierto (OFFLINE_ARG): solo atiende lectura y diagnóstico.
+var offline: bool = false
 var registry: ToolRegistry
 var server: McpServer
 var errors: ErrorCollector
@@ -145,6 +158,7 @@ func add(channel: StringName, message: String, raw: String = "") -> void:
 
 func start() -> void:
 	AddonVersion.warn_if_mismatched("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg", EditorInterface.get_editor_toaster().push_toast.bind(EditorToaster.SEVERITY_WARNING))
+	offline = OFFLINE_ARG in OS.get_cmdline_user_args()
 	_own_defaults = {"turn_checks": turn_checks, "playtest_on_manual_runs": playtest_on_manual_runs, "is_approved": is_approved,
 		"max_output_chars": max_output_chars, "max_image_side": max_image_side, "compact": compact, "project_tools_dir": project_tools_dir}
 	PlaytestAutoload.remove_orphan(_plugin)
@@ -167,6 +181,8 @@ func start() -> void:
 	registry.session_authorizer = _authorize
 	registry.guard = _guard
 	registry.precheck = func(caller: String, tool_name: String, args: Dictionary = {}) -> String:
+		if offline and tool_group(tool_name, args) not in AUTO_ALLOWED:
+			return OFFLINE_NOTE % tool_name
 		return str(precheck.call(caller, tool_name, args)) if precheck.is_valid() else ""
 	registry.result_note = func(caller: String, tool_name: String, args: Dictionary) -> String:
 		return str(result_note.call(caller, tool_name, args)) if result_note.is_valid() else ""
@@ -186,10 +202,17 @@ func start() -> void:
 		var external := external_token()
 		if not external.is_empty():
 			server.add_session_token(external, EXTERNAL_CALLER)
-			if _write_connection(external) != OK:
+			if not offline and _write_connection(external) != OK:
 				add(&"mcp", "could not write %s: other agents can't find this server" % CONNECTION_PATH)
-		if McpPublication.publish(EditorAccess.project_path(), server.url(), server.session_token(McpPublication.APP_CALLER)) != OK:
-			add(&"mcp", "could not publish the MCP for the separate window")
+			if _register_editor(external) != OK:
+				add(&"mcp", "could not write in %s: the stdio bridge won't find this editor" % editors_dir())
+		# El headless no se publica: la app aparte y las configs viejas tienen que ver un editor de verdad.
+		if offline:
+			_watch_offline()
+		else:
+			_remember_binary()
+			if McpPublication.publish(EditorAccess.project_path(), server.url(), server.session_token(McpPublication.APP_CALLER)) != OK:
+				add(&"mcp", "could not publish the MCP for the separate window")
 	Engine.set_meta(META, self)
 	if Engine.has_meta(CLIENT_META):
 		(Engine.get_meta(CLIENT_META) as Callable).call(self)
@@ -314,7 +337,11 @@ func stop() -> void:
 			(Engine.get_meta(CLIENT_META) as Callable).call(null)
 	if server:
 		McpPublication.remove(EditorAccess.project_path())
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONNECTION_PATH))
+		DirAccess.remove_absolute(editors_dir().path_join("%d.json" % OS.get_process_id()))
+		# Solo si es el de este editor: otro abierto en el mismo proyecto lo pudo haber reescrito.
+		var connection: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONNECTION_PATH)) if FileAccess.file_exists(CONNECTION_PATH) else null
+		if not connection is Dictionary or int(connection.get("pid", 0)) == OS.get_process_id():
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(CONNECTION_PATH))
 		server.stop()
 		server.queue_free()
 		server = null
@@ -418,17 +445,70 @@ func external_config() -> String:
 	return JSON.stringify({"mcpServers": {SERVER_NAME: stdio_entry()}}, "  ")
 
 
-## La entrada stdio (formato mcpServers: command, args, env) que no cambia entre arranques. {} si el
-## shim no se pudo preparar.
+## La entrada stdio (formato mcpServers: command, args) que sirve en cualquier proyecto y entre
+## arranques: el shim busca el editor del proyecto donde corre el agente (m13-37). {} si el shim no se
+## pudo preparar.
 static func stdio_entry() -> Dictionary:
-	var dir := StdioShimInstaller.ensure_installed()
-	if dir.is_empty():
+	var args := StdioShimInstaller.shim_args()
+	if args.is_empty():
 		return {}
-	return {
-		"command": OS.get_executable_path(),
-		"args": ["--headless", "--no-header", "--path", dir, "--script", "res://mcp_stdio_shim.gd"],
-		"env": {"GODOT_AGENT_MCP_CONNECTION": ProjectSettings.globalize_path(CONNECTION_PATH)},
-	}
+	return {"command": OS.get_executable_path(), "args": Array(args)}
+
+
+static func editors_dir() -> String:
+	return McpPublication.AcpRegistry.editor_data_dir().path_join(EDITORS_DIR)
+
+
+## Este editor en el registro que lee el shim stdio.
+func _register_editor(external: String) -> Error:
+	return McpPublication.write_private(editors_dir().path_join("%d.json" % OS.get_process_id()), JSON.stringify({
+		"project": EditorAccess.project_path(),
+		"url": url(),
+		"token": external,
+		"pid": OS.get_process_id(),
+		"offline": offline,
+		"started": int(Time.get_unix_time_from_system()),
+		"godot": Engine.get_version_info().string,
+	}))
+
+
+func _remember_binary() -> void:
+	var file := FileAccess.open(EDITOR_BINARY_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({"executable": OS.get_executable_path(), "godot": Engine.get_version_info().string}))
+		file.close()
+
+
+func _watch_offline() -> void:
+	add(&"mcp", "headless read-only editor for an agent: only the tools that read or diagnose run")
+	var timer := Timer.new()
+	timer.wait_time = 2.0
+	timer.timeout.connect(_check_offline)
+	add_child(timer)
+	timer.start()
+
+
+## El headless se va cuando el shim que lo lanzó deja de renovar su .keep o se abre el editor de verdad.
+func _check_offline() -> void:
+	var keep := editors_dir().path_join("%d.keep" % OS.get_process_id())
+	var kept := FileAccess.file_exists(keep) and Time.get_unix_time_from_system() - FileAccess.get_modified_time(keep) <= OFFLINE_KEEP_S
+	if kept and not _real_editor_open():
+		return
+	add(&"mcp", "closing the headless editor: %s" % ("the editor was opened" if kept else "no agent uses it"))
+	DirAccess.remove_absolute(keep)
+	get_tree().quit()
+
+
+func _real_editor_open() -> bool:
+	var dir := editors_dir()
+	for file: String in DirAccess.get_files_at(dir):
+		if not file.ends_with(".json"):
+			continue
+		var entry: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(file)))
+		if entry is Dictionary and str(entry.get("project")) == EditorAccess.project_path() and not entry.get("offline", false) \
+				and int(entry.get("pid", 0)) != OS.get_process_id() and McpPublication.listening(str(entry.get("url"))):
+			return true
+	return false
 
 
 func _write_connection(external: String) -> Error:

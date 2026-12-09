@@ -31,6 +31,7 @@ edit:ci:150
 mcp:ci:120
 alone-forge:ci:150
 alone-anvil:ci:150
+shim-discovery:ci:600
 plan:ci:150
 checks:ci:150
 ask-menu:ci:120
@@ -158,6 +159,8 @@ time.sleep(int(sys.argv[1]))' "$limit" &
 		# Compatibility (opengl3, el de los demás checks) no hornea lightmaps: este va con Vulkan.
 		bake-lightmaps) XRUN_RENDERING_DRIVER=vulkan xvfb --godot-agent-bake-test --godot-agent-bake-lightmaps ;;
 		crash) timeout "$limit" sh tests/crash_check.sh "$G" ;;
+		# m13-37: el shim stdio encuentra el editor solo, levanta el headless de lectura y elige entre varios.
+		shim-discovery) timeout "$limit" python3 -I tests/shim_discovery_check.py "$G" ;;
 		quit) XRUN_TIMEOUT="$limit" timeout "$((limit + 30))" sh tests/quit_check.sh "$G" ;;
 		*) xvfb "--godot-agent-$name-test" ;;
 	esac

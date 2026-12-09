@@ -1,16 +1,47 @@
 extends SceneTree
-## Shim stdio → HTTP para agentes que no soportan MCP por HTTP (spec §4.3). Lee mensajes
-## JSON-RPC por stdin (uno por línea), los reenvía por POST al server MCP del editor y escribe las
-## respuestas en stdout. URL y token llegan por env (GODOT_AGENT_MCP_URL, GODOT_AGENT_MCP_TOKEN), o
-## del archivo de conexión de AnvilMcp (GODOT_AGENT_MCP_CONNECTION, D63): se vuelve a leer en cada conexión
-## nueva, así que la misma config sigue andando cuando el editor reinicia con otro puerto.
-## Corre en un proyecto vacío propio (ver StdioShimInstaller): no carga nada del proyecto del
-## usuario ni del addon.
+## Shim stdio → HTTP para agentes que no soportan MCP por HTTP (spec §4.3). Lee mensajes JSON-RPC por
+## stdin (uno por línea), los reenvía por POST al server MCP del editor y escribe las respuestas en
+## stdout. Corre desde un .pck propio (StdioShimInstaller): no carga nada del proyecto del usuario.
+##
+## Con GODOT_AGENT_MCP_URL y GODOT_AGENT_MCP_TOKEN (las pestañas de ForgeAgent) va siempre a ese server.
+## Si no, busca el editor solo (m13-37) en el registro que AnvilMcp deja en el directorio de datos del
+## editor, un archivo por editor abierto:
+## - El proyecto: GODOT_AGENT_PROJECT, el de GODOT_AGENT_MCP_CONNECTION (las configs de antes) o el que
+##   contiene el directorio de trabajo del agente. Sin proyecto, el único que tenga un editor abierto.
+## - De ese proyecto, el editor con ventana más nuevo. Si no hay, lanza un editor headless que solo
+##   atiende lectura y diagnóstico, lo mantiene vivo renovando su .keep, y deja de usarlo cuando se abre
+##   el editor de verdad. El headless reescribe el layout del proyecto: se guarda antes y se restaura.
+## - La tool `editors` la contesta el shim: lista los editores de todos los proyectos y cambia a otro.
+## Cuando cambia el editor en uso, avisa con notifications/tools/list_changed.
 
+## Sube con cada cambio del shim: un addon más viejo no reemplaza uno más nuevo (StdioShimInstaller).
+const REVISION := 2
 const STDIN_BUFFER := 1 << 20
 const TIMEOUT_MS := 600000  # una tool puede esperar un permiso del usuario
 const POLL_MS := 5
 const STREAM_CUT := "the editor closed the event stream before the tool answered (the editor or the addon restarted, or it took too long)"
+const WATCH_MS := 2000
+## Lo que espera una llamada a que arranque el headless: la primera vez importa el proyecto entero.
+const OFFLINE_WAIT_MS := 120000
+## Lo que tarda como mucho el headless en irse cuando el shim lo suelta; después se mata.
+const OFFLINE_EXIT_MS := 15000
+const OFFLINE_ARG := "--anvil-offline"
+const EDITORS_DIR := "godot_agent/anvil_editors"
+const ANVIL_PLUGIN := "res://addons/anvil_mcp/plugin.cfg"
+const LAYOUT := ".godot/editor/editor_layout.cfg"
+const CACHE_DIR := "user://cache"
+const LIST_CHANGED := "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/tools/list_changed\"}"
+const EDITORS_TOOL := "editors"
+const EDITORS_SCHEMA := {
+	"name": EDITORS_TOOL,
+	"title": "Godot editors",
+	"description": "List the Godot editors with AnvilMcp open on this machine (every project) and which one the godot tools use. With `pid`, use that editor. With `project` (a folder inside a Godot project), use that project: its newest editor, or a headless read-only editor if none is open. By default the tools use the project the agent runs in.",
+	"inputSchema": {"type": "object", "properties": {
+		"pid": {"type": "integer", "description": "Use the editor with this process id."},
+		"project": {"type": "string", "description": "Use this Godot project (absolute path)."},
+	}},
+	"annotations": {"readOnlyHint": true},
+}
 
 var _thread: Thread
 var _done: bool = false
@@ -20,38 +51,71 @@ var _path: String = "/mcp"
 var _token: String = ""
 var _session_id: String = ""
 var _client: HTTPClient
-var _connection_file: String = ""
+## "host:port" del editor al que está conectado _client: si cambia el editor en uso, se reconecta.
+var _client_target: String = ""
 ## Cada tools/call va en un hilo con su conexión: una tool que espera un permiso no frena las demás.
 var _workers: Array[Thread] = []
+## Recursivo (Mutex de Godot): _watch corre en el hilo principal y desde `editors`.
 var _lock := Mutex.new()
 static var _print_lock := Mutex.new()
 
+# --- buscar el editor (sin URL fija) ---
+var _discover: bool = false
+var _project: String = ""  # el proyecto en uso ("" = ninguno)
+var _pinned: int = 0  # pid elegido con `editors` (0 = el más nuevo del proyecto)
+var _target_pid: int = 0
+var _init_line: String = ""  # el initialize del cliente, para repetirlo en cada editor nuevo
+var _client_ready: bool = false
+var _next_watch: int = 0
+var _want_offline: bool = false
+var _offline_pid: int = 0
+var _offline_project: String = ""
+var _offline_deadline: int = 0
+var _offline_seen: bool = false
+var _offline_error: String = ""
+## Headless que se soltaron y todavía no se fueron: pid → {project, kill_at, restore}.
+var _leaving: Dictionary = {}
+var _quitting: bool = false
+
 
 func _initialize() -> void:
-	_connection_file = OS.get_environment("GODOT_AGENT_MCP_CONNECTION")
-	if _connection_file.is_empty():
-		_set_target(OS.get_environment("GODOT_AGENT_MCP_URL"), OS.get_environment("GODOT_AGENT_MCP_TOKEN"))
+	var url := OS.get_environment("GODOT_AGENT_MCP_URL")
+	if not url.is_empty() or not OS.get_environment("GODOT_AGENT_MCP_TOKEN").is_empty():
+		_set_target(url, OS.get_environment("GODOT_AGENT_MCP_TOKEN"))
 		if _host.is_empty() or _port <= 0 or _token.is_empty():
 			printerr("mcp_stdio_shim: GODOT_AGENT_MCP_URL or GODOT_AGENT_MCP_TOKEN is missing")
 			quit(2)
 			return
+	else:
+		_discover = true
+		_project = _initial_project()
+		_watch()
 	_thread = Thread.new()
 	_thread.start(_pump)
 
 
 func _process(_delta: float) -> bool:
+	if _discover and Time.get_ticks_msec() >= _next_watch:
+		_next_watch = Time.get_ticks_msec() + WATCH_MS
+		_watch()
 	_lock.lock()
 	var finished := _workers.filter(func(worker: Thread) -> bool: return not worker.is_alive())
 	for worker: Thread in finished:
 		_workers.erase(worker)
 	var working := not _workers.is_empty()
+	if _done and not working and not _quitting:
+		# El agente cerró: se suelta el headless y se espera que se vaya, para restaurar el layout.
+		_quitting = true
+		if _offline_pid > 0:
+			_release_offline()
+	var leaving := not _leaving.is_empty()
 	_lock.unlock()
 	for worker: Thread in finished:
 		worker.wait_to_finish()
 	if _done and _thread and not working:
 		_thread.wait_to_finish()
 		_thread = null
-	return _done and not working
+	return _done and not working and not leaving
 
 
 ## Thread: stdin → POST → stdout. Lo que no es tools/call va en orden por la conexión compartida.
@@ -63,7 +127,8 @@ func _pump() -> void:
 			_done = true
 			return
 		var message: Variant = JSON.parse_string(line)
-		if message is Dictionary and message.get("method") == "tools/call":
+		var method: String = str(message.get("method", "")) if message is Dictionary else ""
+		if method == "tools/call" or (_discover and method == "tools/list"):
 			var worker := Thread.new()
 			_lock.lock()
 			_workers.append(worker)
@@ -74,6 +139,8 @@ func _pump() -> void:
 
 
 func _answer(line: String, message: Variant, shared: bool) -> void:
+	if _discover and message is Dictionary and _answer_here(line, message):
+		return
 	var reply := _post(line, shared)
 	var status: int = reply[0]
 	var body: String = reply[1]
@@ -82,6 +149,380 @@ func _answer(line: String, message: Variant, shared: bool) -> void:
 	elif status != 202 and message is Dictionary and message.has("id"):
 		var error := {"code": -32603, "message": "Editor MCP server: HTTP %d %s" % [status, body.left(200)]}
 		_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.id), "error": error}))
+
+
+## Lo que el shim contesta sin pasarlo tal cual al editor. true si ya respondió.
+func _answer_here(line: String, message: Dictionary) -> bool:
+	var params: Dictionary = message.get("params") if message.get("params") is Dictionary else {}
+	match str(message.get("method", "")):
+		"initialize":
+			_lock.lock()
+			_init_line = line
+			_lock.unlock()
+			_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.get("id")), "result": _initialize_result(line, params)}))
+			return true
+		"notifications/initialized":
+			_client_ready = true
+			return true
+		"ping":
+			_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.get("id")), "result": {}}))
+			return true
+		"tools/list":
+			_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.get("id")), "result": {"tools": _tools(line)}}))
+			return true
+		"tools/call":
+			if params.get("name") == EDITORS_TOOL:
+				return _reply(message, _editors_tool(params.get("arguments") if params.get("arguments") is Dictionary else {}))
+			# El editor en uso se pudo haber cerrado desde la última vuelta de _watch.
+			_watch()
+			if not _await_target(OFFLINE_WAIT_MS):
+				return _reply(message, {"content": [{"type": "text", "text": _no_editor_text()}], "isError": true})
+			return false
+	return false
+
+
+func _reply(message: Dictionary, result: Dictionary) -> bool:
+	_print(JSON.stringify({"jsonrpc": "2.0", "id": json_id(message.get("id")), "result": result}))
+	return true
+
+
+## La respuesta del editor si hay uno; si no, la última que dio (guardada), para que el cliente no dé
+## el server por caído. Siempre con listChanged: el shim avisa cuando cambia de editor.
+func _initialize_result(line: String, params: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	if _has_target():
+		var reply := _post(line, true, false)
+		var parsed: Variant = JSON.parse_string(reply[1]) if reply[0] == 200 else null
+		if parsed is Dictionary and parsed.get("result") is Dictionary:
+			result = parsed.result
+			_write_cache("initialize.json", result)
+	if result.is_empty():
+		var cached: Variant = _read_cache("initialize.json")
+		result = cached if cached is Dictionary else {
+			"protocolVersion": str(params.get("protocolVersion", "2025-06-18")),
+			"serverInfo": {"name": "godot", "title": "AnvilMcp", "version": ""},
+		}
+	result["capabilities"] = {"tools": {"listChanged": true}}
+	return result
+
+
+## Las tools del editor en uso (guardadas por proyecto para cuando no hay editor) y `editors`.
+func _tools(line: String) -> Array:
+	var cache_name := "tools-%s.json" % _project.md5_text()
+	var cached: Variant = _read_cache(cache_name)
+	# Sin nada guardado, se espera al editor (o al headless) para dar la lista de verdad.
+	if _has_target() or (not cached is Array and _await_target(OFFLINE_WAIT_MS)):
+		var reply := _post(line, false)
+		var parsed: Variant = JSON.parse_string(reply[1]) if reply[0] == 200 else null
+		if parsed is Dictionary and parsed.get("result") is Dictionary and parsed.result.get("tools") is Array:
+			cached = parsed.result.tools
+			_write_cache(cache_name, cached)
+	var tools: Array = cached.duplicate() if cached is Array else []
+	tools.append(EDITORS_SCHEMA)
+	return tools
+
+
+func _editors_tool(args: Dictionary) -> Dictionary:
+	var note := ""
+	var failed := false
+	_lock.lock()
+	if int(args.get("pid", 0)) > 0:
+		var pid := int(args.pid)
+		var entry: Dictionary = {}
+		for editor: Dictionary in _editors():
+			if int(editor.pid) == pid:
+				entry = editor
+		if entry.is_empty():
+			note = "No Godot editor with AnvilMcp has pid %d." % pid
+			failed = true
+		else:
+			_pinned = pid
+			_project = str(entry.project)
+			note = "The godot tools now use the editor %d (%s)." % [pid, _project]
+	elif not str(args.get("project", "")).is_empty():
+		var project := project_of(str(args.project))
+		if project.is_empty():
+			note = "%s isn't inside a Godot project." % args.project
+			failed = true
+		else:
+			_pinned = 0
+			_project = project
+			note = "The godot tools now use the project %s." % project
+	_next_watch = 0
+	_watch()
+	_lock.unlock()
+	# Al cambiar a un proyecto sin editor, se espera el headless: la próxima llamada ya anda.
+	if not failed and not _project.is_empty() and str(args.get("project", "")) != "" and not _await_target(OFFLINE_WAIT_MS):
+		note += " " + _no_editor_text()
+	var text := (note + "\n\n" if not note.is_empty() else "") + _listing()
+	return {"content": [{"type": "text", "text": text}], "isError": failed}
+
+
+func _listing() -> String:
+	_lock.lock()
+	var editors := _editors()
+	var lines: PackedStringArray = []
+	for editor: Dictionary in editors:
+		var since := Time.get_datetime_string_from_unix_time(int(editor.get("started", 0)) + int(Time.get_time_zone_from_system().bias) * 60, true)
+		lines.append("%s pid %d · %s · Godot %s · open since %s%s" % ["»" if int(editor.pid) == _target_pid else " ", int(editor.pid),
+			editor.project, editor.get("godot", "?"), since, " · headless, read-only (the editor isn't open)" if editor.get("offline", false) else ""])
+	var project := _project
+	_lock.unlock()
+	var text := "Godot editors with AnvilMcp on this machine (» is the one the godot tools use):\n" + "\n".join(lines) if not lines.is_empty() else "No Godot editor with AnvilMcp is open on this machine."
+	return text + "\n" + ("Project in use: %s" % project if not project.is_empty() else "No project in use: the agent isn't running inside a Godot project. Pass `project` to pick one.")
+
+
+# --- el editor en uso -----------------------------------------------------------------------------
+
+func _has_target() -> bool:
+	_lock.lock()
+	var ready := _port > 0
+	_lock.unlock()
+	return ready
+
+
+## true cuando hay un editor en uso. Si no hay, pide el headless y lo espera hasta `wait_ms`.
+func _await_target(wait_ms: int) -> bool:
+	_lock.lock()
+	var waits := not _project.is_empty() or _pinned > 0
+	if _port <= 0 and waits:
+		_want_offline = true
+		_offline_error = ""
+		_next_watch = 0
+	_lock.unlock()
+	var deadline := Time.get_ticks_msec() + (wait_ms if waits else 0)
+	while true:
+		_lock.lock()
+		var ready := _port > 0
+		var failed := not _offline_error.is_empty()
+		_lock.unlock()
+		if ready:
+			return true
+		if failed or Time.get_ticks_msec() >= deadline or _done:
+			return false
+		OS.delay_msec(50)
+	return false
+
+
+func _no_editor_text() -> String:
+	_lock.lock()
+	var error := _offline_error
+	var project := _project
+	var editors := _editors()
+	_lock.unlock()
+	if not error.is_empty():
+		return error
+	if not project.is_empty():
+		return "The headless editor for %s didn't start in time: it may still be importing the project. Call the tool again in a minute, or ask the user to open the project in the Godot editor." % project
+	if editors.is_empty():
+		return "No Godot editor with AnvilMcp is open, and the agent isn't running inside a Godot project. Ask the user to open the project in the Godot editor, or call godot.%s with the project's folder." % EDITORS_TOOL
+	return "Godot editors are open in several projects and the agent isn't running inside any of them: call godot.%s with `project` or `pid` to pick one.\n\n%s" % [EDITORS_TOOL, _listing()]
+
+
+## Elige el editor en uso y cuida el headless propio. En el hilo principal cada WATCH_MS, y desde `editors`.
+func _watch() -> void:
+	_lock.lock()
+	var editors := _editors()
+	var chosen := _choose(editors)
+	var project := _project if not _project.is_empty() else str(chosen.get("project", ""))
+	if _offline_pid > 0:
+		var mine: bool = editors.any(func(editor: Dictionary) -> bool: return int(editor.pid) == _offline_pid)
+		_offline_seen = _offline_seen or mine
+		var unneeded: bool = _offline_project != project or (not chosen.is_empty() and not chosen.get("offline", false))
+		var exited := _offline_seen and not mine
+		if unneeded or exited:
+			_release_offline()
+		elif not _offline_seen and Time.get_ticks_msec() > _offline_deadline:
+			_offline_error = "The headless editor for %s didn't start (Godot %s). Ask the user to open the project in the Godot editor." % [_offline_project, _binary_for(_offline_project)]
+			_release_offline()
+		else:
+			_keep(_offline_pid)
+	if chosen.is_empty() and _want_offline and _offline_pid == 0 and not project.is_empty() and not _quitting:
+		_want_offline = false
+		_launch_offline(project)
+	_check_leaving(editors)
+	var pid := int(chosen.get("pid", 0))
+	var changed := pid != _target_pid
+	if changed:
+		_target_pid = pid
+		_set_target(str(chosen.get("url", "")), str(chosen.get("token", "")))
+		_session_id = ""
+	var notify := changed and _client_ready
+	_lock.unlock()
+	if notify:
+		_print(LIST_CHANGED)
+
+
+## Los editores vivos, el más nuevo primero. Borra los archivos de los que ya no escuchan (se cayeron).
+func _editors() -> Array[Dictionary]:
+	var dir := editors_dir()
+	var found: Array[Dictionary] = []
+	for file: String in DirAccess.get_files_at(dir):
+		if not file.ends_with(".json"):
+			continue
+		var entry: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(file)))
+		if not entry is Dictionary or str(entry.get("token", "")).is_empty():
+			continue
+		if listening(str(entry.get("url", ""))):
+			found.append(entry)
+		else:
+			DirAccess.remove_absolute(dir.path_join(file))
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("started", 0)) > int(b.get("started", 0)))
+	return found
+
+
+## El elegido con `editors` si sigue abierto; si no, el más nuevo con ventana del proyecto en uso, o
+## uno headless. Sin proyecto, solo si todos los abiertos son del mismo.
+func _choose(editors: Array[Dictionary]) -> Dictionary:
+	if _pinned > 0:
+		for editor: Dictionary in editors:
+			if int(editor.pid) == _pinned:
+				return editor
+		_pinned = 0
+	var project := _project
+	if project.is_empty():
+		var projects: Dictionary = {}
+		for editor: Dictionary in editors:
+			projects[str(editor.project)] = true
+		if projects.size() != 1:
+			return {}
+		project = projects.keys()[0]
+	var headless: Dictionary = {}
+	for editor: Dictionary in editors:
+		if str(editor.project) != project:
+			continue
+		if not editor.get("offline", false):
+			return editor
+		if headless.is_empty() or int(editor.pid) == _offline_pid:
+			headless = editor
+	return headless
+
+
+# --- el headless ----------------------------------------------------------------------------------
+
+func _launch_offline(project: String) -> void:
+	if not FileAccess.get_file_as_string(project.path_join("project.godot")).contains(ANVIL_PLUGIN):
+		_offline_error = "AnvilMcp isn't enabled in %s, so there's no editor to use. Ask the user to open the project in the Godot editor and enable AnvilMcp in Project → Project Settings → Plugins." % project
+		return
+	var backup := _layout_backup(project)
+	if not FileAccess.file_exists(backup) and FileAccess.file_exists(project.path_join(LAYOUT)):
+		DirAccess.make_dir_recursive_absolute(backup.get_base_dir())
+		DirAccess.copy_absolute(project.path_join(LAYOUT), backup)
+	# --quiet: el headless hereda el stdout del shim, que es el canal MCP. Sus errores van por stderr.
+	var pid := OS.create_process(_binary_for(project), ["--editor", "--headless", "--quiet", "--no-header", "--path", project, "--", OFFLINE_ARG])
+	if pid <= 0:
+		_offline_error = "Couldn't start a headless Godot editor for %s (%s). Ask the user to open the project in the Godot editor." % [project, _binary_for(project)]
+		_restore_layout(project)
+		return
+	_offline_pid = pid
+	_offline_project = project
+	_offline_seen = false
+	_offline_deadline = Time.get_ticks_msec() + OFFLINE_WAIT_MS
+	_keep(pid)
+
+
+## Deja de renovar su .keep: el headless se va solo (lo mira cada 2 s). Si no se fue en OFFLINE_EXIT_MS,
+## se mata. El layout se restaura cuando ya no está.
+func _release_offline() -> void:
+	DirAccess.remove_absolute(editors_dir().path_join("%d.keep" % _offline_pid))
+	_leaving[_offline_pid] = {"project": _offline_project, "kill_at": Time.get_ticks_msec() + OFFLINE_EXIT_MS, "restore": true}
+	_offline_pid = 0
+	_offline_project = ""
+
+
+func _check_leaving(editors: Array[Dictionary]) -> void:
+	for pid: int in _leaving.keys():
+		var project := str(_leaving[pid].project)
+		# Si se abrió el editor de verdad, el layout es el suyo (lo guarda al cerrar): no se restaura,
+		# aunque ya se haya cerrado otra vez cuando el headless termina de irse.
+		if editors.any(func(editor: Dictionary) -> bool: return str(editor.project) == project and not editor.get("offline", false)):
+			_leaving[pid].restore = false
+		var gone := not FileAccess.file_exists(editors_dir().path_join("%d.json" % pid)) \
+				and not editors.any(func(editor: Dictionary) -> bool: return int(editor.pid) == pid)
+		if not gone and Time.get_ticks_msec() < int(_leaving[pid].kill_at):
+			continue
+		if not gone:
+			OS.kill(pid)
+			DirAccess.remove_absolute(editors_dir().path_join("%d.json" % pid))
+		var restore: bool = _leaving[pid].restore
+		_leaving.erase(pid)
+		if restore:
+			_restore_layout(project)
+		else:
+			DirAccess.remove_absolute(_layout_backup(project))
+
+
+func _keep(pid: int) -> void:
+	var file := FileAccess.open(editors_dir().path_join("%d.keep" % pid), FileAccess.WRITE)
+	if file:
+		file.store_string(str(OS.get_process_id()))
+		file.close()
+
+
+func _layout_backup(project: String) -> String:
+	return editors_dir().path_join("layout-%s.cfg" % project.md5_text())
+
+
+func _restore_layout(project: String) -> void:
+	var backup := _layout_backup(project)
+	if FileAccess.file_exists(backup):
+		DirAccess.copy_absolute(backup, project.path_join(LAYOUT))
+		DirAccess.remove_absolute(backup)
+
+
+## El binario del último editor con ventana que abrió el proyecto (AnvilMcp lo anota), o este.
+static func _binary_for(project: String) -> String:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(project.path_join(".godot/anvil_mcp/editor.json")))
+	var binary := str(data.get("executable", "")) if data is Dictionary else ""
+	return binary if not binary.is_empty() and FileAccess.file_exists(binary) else OS.get_executable_path()
+
+
+# --- dónde y qué ----------------------------------------------------------------------------------
+
+## Donde AnvilMcp deja el registro: el directorio de datos del editor (AcpRegistry.editor_data_dir).
+static func editors_dir() -> String:
+	var data := OS.get_data_dir().path_join("godot" if OS.get_name() in ["Linux", "FreeBSD", "NetBSD", "OpenBSD", "BSD"] else "Godot")
+	return data.path_join(EDITORS_DIR)
+
+
+static func _initial_project() -> String:
+	var named := OS.get_environment("GODOT_AGENT_PROJECT")
+	var connection := OS.get_environment("GODOT_AGENT_MCP_CONNECTION")
+	if named.is_empty() and not connection.is_empty():
+		named = connection.get_base_dir().get_base_dir().get_base_dir()  # <proyecto>/.godot/anvil_mcp/connection.json
+	if named.is_empty():
+		var here := DirAccess.open(".")
+		# Las configs de antes corren el shim con --path: el directorio de trabajo es el del shim.
+		if here == null or not ProjectSettings.globalize_path("res://").is_empty():
+			return ""
+		named = here.get_current_dir()
+	return project_of(named)
+
+
+## La carpeta del proyecto de Godot que contiene `dir` (la que tiene project.godot), o "".
+static func project_of(dir: String) -> String:
+	var current := dir.simplify_path()
+	while not current.is_empty():
+		if FileAccess.file_exists(current.path_join("project.godot")):
+			return current.trim_suffix("/")
+		var parent := current.get_base_dir()
+		if parent == current:
+			break
+		current = parent
+	return ""
+
+
+func _read_cache(file_name: String) -> Variant:
+	var path := CACHE_DIR.path_join(file_name)
+	return JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+
+
+func _write_cache(file_name: String, data: Variant) -> void:
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	var file := FileAccess.open(CACHE_DIR.path_join(file_name), FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data))
+		file.close()
 
 
 ## Una línea entera de stdout por mensaje, aunque escriban varios hilos.
@@ -100,21 +541,6 @@ func _set_target(url: String, token: String) -> void:
 	_token = token
 
 
-## Relee el archivo de conexión. Si el editor reinició (otra URL), la sesión MCP vieja ya no existe.
-func _reload_connection() -> void:
-	_lock.lock()
-	_reload_target()
-	_lock.unlock()
-
-
-func _reload_target() -> void:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(_connection_file)) if FileAccess.file_exists(_connection_file) else null
-	var url := str(data.get("url", "")) if data is Dictionary else ""
-	if url != "http://%s:%d%s" % [_host, _port, _path]:
-		_session_id = ""
-	_set_target(url, str(data.get("token", "")) if data is Dictionary else "")
-
-
 ## El id como vino: JSON.parse_string da float, y «5.0» no es el id 5 para un cliente que los tipa.
 static func json_id(id: Variant) -> Variant:
 	if id is float and is_equal_approx(id, roundf(id)):
@@ -122,9 +548,32 @@ static func json_id(id: Variant) -> Variant:
 	return id
 
 
+## Si algo acepta conexiones en el puerto de `url` (127.0.0.1): rechaza enseguida si no. McpPublication
+## también lo usa.
+static func listening(url: String) -> bool:
+	var port := url.get_slice("://", 1).get_slice("/", 0).get_slice(":", 1).to_int()
+	if port <= 0:
+		return false
+	var peer := StreamPeerTCP.new()
+	if peer.connect_to_host("127.0.0.1", port) != OK:
+		return false
+	var deadline := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < deadline:
+		peer.poll()
+		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTING:
+			break
+		OS.delay_msec(5)
+	var connected := peer.get_status() == StreamPeerTCP.STATUS_CONNECTED
+	peer.disconnect_from_host()
+	return connected
+
+
 ## Devuelve [status, body]. status 0 si no se pudo conectar. `shared`: por la conexión del hilo de
-## stdin; si no, por una propia que se cierra al terminar.
-func _post(body: String, shared: bool = true) -> Array:
+## stdin; si no, por una propia que se cierra al terminar. `with_session`: en un editor nuevo, antes
+## repite el initialize del cliente (el editor anota quién es).
+func _post(body: String, shared: bool = true, with_session: bool = true) -> Array:
+	if _discover and with_session and _session_id.is_empty() and not _init_line.is_empty():
+		_post(_init_line, false, false)
 	var client: HTTPClient = null
 	for attempt in 2:
 		client = _connected(_client if shared else client)
@@ -185,10 +634,10 @@ func _post(body: String, shared: bool = true) -> Array:
 		if shared:
 			_client = client
 		if status == 404:
-			_session_id = ""  # el editor reinició el server: el cliente tiene que reinicializar
+			_session_id = ""  # el editor reinició el server: se repite el initialize en la próxima
 		return [status, data.get_string_from_utf8()]
-	if not _connection_file.is_empty() and _port <= 0:
-		return [0, "the Godot editor with AnvilMcp is not open in this project (%s doesn't exist)" % _connection_file]
+	if _discover and not _has_target():
+		return [0, _no_editor_text()]
 	return [0, "could not connect to the editor"]
 
 
@@ -219,16 +668,15 @@ static func _print_events(bytes: PackedByteArray, answered: Array = [false]) -> 
 	return bytes.slice(last + 1)
 
 
-## `client` si sigue conectado; si no, uno nuevo conectado al editor, o null.
+## `client` si sigue conectado al editor en uso; si no, uno nuevo conectado a ese editor, o null.
 func _connected(client: HTTPClient) -> HTTPClient:
-	if client and client.get_status() == HTTPClient.STATUS_CONNECTED:
-		return client
-	if not _connection_file.is_empty():
-		_reload_connection()
 	_lock.lock()
 	var host := _host
 	var port := _port
 	_lock.unlock()
+	var target := "%s:%d" % [host, port]
+	if client and client.get_status() == HTTPClient.STATUS_CONNECTED and _client_target == target:
+		return client
 	if host.is_empty() or port <= 0:
 		return null
 	client = HTTPClient.new()
@@ -238,4 +686,5 @@ func _connected(client: HTTPClient) -> HTTPClient:
 	while client.get_status() in [HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING] and Time.get_ticks_msec() < deadline:
 		client.poll()
 		OS.delay_msec(POLL_MS)
+	_client_target = target
 	return client if client.get_status() == HTTPClient.STATUS_CONNECTED else null
