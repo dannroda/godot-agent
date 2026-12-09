@@ -112,5 +112,23 @@ func _check_stdio(entry: Dictionary) -> void:
 	process.send_line(JSON.stringify({"jsonrpc": "2.0", "method": "notifications/initialized"}))
 	process.send_line(JSON.stringify({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}))
 	await _wait(func() -> bool: return lines.size() >= 2)
-	process.stop()
 	_expect(lines.size() == 2 and str(lines[1]).contains("project_info"), "la config stdio llega al server (initialize y tools/list): %s" % [lines])
+	# Una escritura esperando el diálogo de permiso no frena una lectura por el mismo shim.
+	process.send_line(JSON.stringify({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "rename_node", "arguments": {"node_path": "Nope", "new_name": "Nope2"}}}))
+	await _wait(func() -> bool: return _permission_dialog() != null)
+	process.send_line(JSON.stringify({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "project_info", "arguments": {}}}))
+	await _wait(func() -> bool: return lines.any(func(line: String) -> bool: return line.contains("\"id\":4")))
+	_expect(lines.any(func(line: String) -> bool: return line.contains("\"id\":4")) and not lines.any(func(line: String) -> bool: return line.contains("\"id\":3")), "la lectura responde mientras la escritura espera el permiso: %s" % [lines.slice(2)])
+	var dialog := _permission_dialog()
+	if dialog:
+		dialog.get_cancel_button().pressed.emit()
+	await _wait(func() -> bool: return lines.any(func(line: String) -> bool: return line.contains("\"id\":3")))
+	_expect(lines.any(func(line: String) -> bool: return line.contains("\"id\":3") and line.contains("Permission denied")), "y la escritura recibe el rechazo: %s" % [lines.slice(2)])
+	process.stop()
+
+
+func _permission_dialog() -> ConfirmationDialog:
+	for found: Node in _tree.root.find_children("*", "ConfirmationDialog", true, false):
+		if (found as ConfirmationDialog).visible and (found as ConfirmationDialog).title.begins_with("AnvilMcp"):
+			return found
+	return null

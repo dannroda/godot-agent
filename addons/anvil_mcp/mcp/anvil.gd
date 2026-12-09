@@ -661,8 +661,11 @@ func _ask_in_editor(group: String, title: String, description: String) -> bool:
 	dialog.custom_action.connect(func(_action: StringName) -> void:
 		answer[0] = "always"
 		dialog.hide())
-	EditorInterface.get_base_control().add_child(dialog)
-	dialog.popup_centered(Vector2i(560, 0))
+	# Sobre la ventana del editor y sin bloquearlo: con el pedido de un agente de afuera, el diálogo
+	# puede abrirse mientras el usuario mira otro escritorio, y un modal escondido parece un editor colgado.
+	dialog.exclusive = false
+	EditorInterface.popup_dialog_centered(dialog, Vector2i(560, 0))
+	DisplayServer.window_request_attention(EditorInterface.get_base_control().get_window().get_window_id())
 	var deadline := Time.get_ticks_msec() + PROMPT_TIMEOUT_S * 1000
 	while answer[0].is_empty() and Time.get_ticks_msec() < deadline and is_inside_tree():
 		await get_tree().process_frame
