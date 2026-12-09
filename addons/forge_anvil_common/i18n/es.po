@@ -7122,3 +7122,72 @@ msgstr "Estas tools vienen con el proyecto y corren dentro del editor con tus pe
 
 msgid "Approved on this machine: %s. Agents can use them now, with godot.run."
 msgstr "Aprobadas en esta máquina: %s. Los agentes ya pueden usarlas, con godot.run."
+
+msgid "Google AI Studio (Gemini)"
+msgstr "Google AI Studio (Gemini)"
+
+msgid "Node.js (npx) and a Google AI Studio API key in $GEMINI_API_KEY."
+msgstr "Node.js (npx) y una API key de Google AI Studio en $GEMINI_API_KEY."
+
+msgid "Anthropic API (Claude Code)"
+msgstr "Anthropic API (Claude Code)"
+
+msgid "Node.js (npx) and an Anthropic API key in $ANTHROPIC_API_KEY."
+msgstr "Node.js (npx) y una API key de Anthropic en $ANTHROPIC_API_KEY."
+
+msgid "OpenAI API (Codex)"
+msgstr "OpenAI API (Codex)"
+
+msgid "Node.js (npx) and an OpenAI API key in $OPENAI_API_KEY."
+msgstr "Node.js (npx) y una API key de OpenAI en $OPENAI_API_KEY."
+
+msgid "OpenRouter (Claude Code)"
+msgstr "OpenRouter (Claude Code)"
+
+msgid "Node.js (npx) and an OpenRouter API key in $OPENROUTER_API_KEY."
+msgstr "Node.js (npx) y una API key de OpenRouter en $OPENROUTER_API_KEY."
+
+msgid "DeepSeek API (Claude Code)"
+msgstr "DeepSeek API (Claude Code)"
+
+msgid "Node.js (npx) and a DeepSeek API key in $DEEPSEEK_API_KEY."
+msgstr "Node.js (npx) y una API key de DeepSeek en $DEEPSEEK_API_KEY."
+
+msgid "OpenRouter (OpenCode)"
+msgstr "OpenRouter (OpenCode)"
+
+msgid "OpenCode installed in PATH and an OpenRouter API key in $OPENROUTER_API_KEY."
+msgstr "OpenCode instalado en el PATH y una API key de OpenRouter en $OPENROUTER_API_KEY."
+
+msgid "Enter the name of the environment variable that holds the API key."
+msgstr "Escribí el nombre de la variable de entorno que tiene la API key."
+
+msgid "Enter the name of an environment variable (for example GEMINI_API_KEY), not the key itself."
+msgstr "Escribí el nombre de una variable de entorno (por ejemplo GEMINI_API_KEY), no la clave."
+
+msgid "Add agent by API key"
+msgstr "Agregar agente por API key"
+
+msgid "Pick a known provider to prefill the agent's command, CLI arguments and environment variables. Keys are never saved: the profile reads $VARIABLE from the editor's environment."
+msgstr "Elegí un proveedor conocido para prellenar el comando, los argumentos y las variables de entorno del agente. Las claves nunca se guardan: el perfil lee $VARIABLE del entorno del editor."
+
+msgid "API key environment variable"
+msgstr "Variable de entorno de la API key"
+
+msgid "Model (optional)"
+msgstr "Modelo (opcional)"
+
+msgid "Leave empty to use the agent's default or pick the model in the dock composer."
+msgstr "Dejalo vacío para usar el modelo por defecto del agente o elegirlo en el composer del dock."
+
+msgid "Found in the editor's environment."
+msgstr "Encontrada en el entorno del editor."
+
+msgid "Not set in the editor's environment yet. Export %s before starting Godot."
+msgstr "Todavía no está en el entorno del editor. Exportá %s antes de abrir Godot."
+
+msgid "+ By API key…"
+msgstr "+ Por API key…"
+
+msgid "Google AI Studio (Gemini), Anthropic, OpenAI, OpenRouter or DeepSeek: prefills command, arguments and environment."
+msgstr "Google AI Studio (Gemini), Anthropic, OpenAI, OpenRouter o DeepSeek: prellena el comando, los argumentos y el entorno."

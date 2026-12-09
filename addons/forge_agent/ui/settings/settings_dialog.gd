@@ -15,6 +15,7 @@ const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentProfile := preload("../../core/agent_profile.gd")
 const SecretNames := preload("../../core/secret_names.gd")
 const AcpRegistryDialog := preload("acp_registry_dialog.gd")
+const ApiProviderDialog := preload("api_provider_dialog.gd")
 const ProjectConfig := preload("../../config/project_config.gd")
 const PermissionPolicy := preload("../../session/permission_policy.gd")
 const SessionModel := preload("../../session/session_model.gd")
@@ -101,6 +102,7 @@ var _profile_list: VBoxContainer
 var _suggested_box: VBoxContainer
 var _profile_form: VBoxContainer
 var _registry_dialog: AcpRegistryDialog
+var _provider_dialog: ApiProviderDialog
 var _editing: int = -1
 var _form_fields: Dictionary = {}  # nombre -> control
 # Permisos
@@ -425,6 +427,18 @@ func open_registry(query: String = "") -> void:
 	_registry_dialog.open(query)
 
 
+func open_api_providers() -> void:
+	if _provider_dialog == null:
+		_provider_dialog = ApiProviderDialog.new()
+		_provider_dialog.existing_ids_provider = func() -> PackedStringArray: return PackedStringArray(_profiles.map(func(p: AgentProfile) -> String: return p.id))
+		_provider_dialog.profile_created.connect(func(data: Dictionary) -> void:
+			data["default"] = _profiles.is_empty()
+			_profiles.append(AgentProfile.from_dict(data))
+			_edit_profile(_profiles.size() - 1))
+		add_child(_provider_dialog)
+	_provider_dialog.open()
+
+
 ## Carga los valores actuales y abre el diálogo.
 func open(section: SettingsSection = SettingsSection.GENERAL) -> void:
 	_load()
@@ -463,27 +477,24 @@ func _build_agents(page: VBoxContainer) -> void:
 	split.add_child(left)
 	_profile_list = VBoxContainer.new()
 	left.add_child(_profile_list)
-	var add := Button.new()
-	add.text = I18n.t("+ Add agent")
-	add.tooltip_text = I18n.t("A profile you fill in by hand: command, arguments and environment.")
-	add.pressed.connect(func() -> void:
-		var profile: AgentProfile = AgentProfile.new()
-		profile.id = "agente-%d" % (_profiles.size() + 1)
-		profile.display_name = I18n.t("New agent")
-		_profiles.append(profile)
-		_edit_profile(_profiles.size() - 1))
-	var from_registry := Button.new()
-	from_registry.text = I18n.t("+ From the ACP registry…")
-	from_registry.tooltip_text = I18n.t("Claude, Codex, Copilot, Cursor, Google Antigravity and dozens more: pick one and the harness sets up its profile.")
-	from_registry.pressed.connect(func() -> void: open_registry())
 	var add_row := HFlowContainer.new()
-	add_row.add_child(add)
-	add_row.add_child(from_registry)
+	for spec: Array in [
+		[I18n.t("+ Add agent"), I18n.t("A profile you fill in by hand: command, arguments and environment."), func() -> void:
+			var profile := AgentProfile.new()
+			profile.id = "agente-%d" % (_profiles.size() + 1)
+			profile.display_name = I18n.t("New agent")
+			_profiles.append(profile)
+			_edit_profile(_profiles.size() - 1)],
+		[I18n.t("+ By API key…"), I18n.t("Google AI Studio (Gemini), Anthropic, OpenAI, OpenRouter or DeepSeek: prefills command, arguments and environment."), open_api_providers],
+		[I18n.t("+ From the ACP registry…"), I18n.t("Claude, Codex, Copilot, Cursor, Google Antigravity and dozens more: pick one and the harness sets up its profile."), func() -> void: open_registry()],
+	]:
+		var btn := Button.new()
+		btn.text = spec[0]
+		btn.tooltip_text = spec[1]
+		btn.pressed.connect(spec[2])
+		add_row.add_child(btn)
 	left.add_child(add_row)
-	var second_label := Label.new()
-	second_label.text = I18n.t("Second opinion")
-	second_label.add_theme_color_override(&"font_color", AgentTheme.MUTED)
-	left.add_child(second_label)
+	left.add_child(_hint(I18n.t("Second opinion")))
 	_second_opinion_option = OptionButton.new()
 	_second_opinion_option.name = "SecondOpinionAgent"
 	_second_opinion_option.tooltip_text = I18n.t("The agent that gives a second opinion, read only, when you or the agent ask for one. Another model family sees what the first one misses. It runs in its own session and spends that agent's quota.")
@@ -497,41 +508,29 @@ func _build_agents(page: VBoxContainer) -> void:
 	_profile_form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_profile_form.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	split.add_child(_profile_form)
+	var notes := {
+		"env": I18n.t("In env, \"$VAR\" takes the value of VAR from the editor's environment when the agent is launched: keys are not saved."),
+		"account_variable": I18n.t("The environment variable with the agent's configuration folder, where it keeps its login. With it, each dock tab can use another account from the agent menu. Claude Code, Antigravity and Codex don't need it."),
+	}
 	for field: Array in [["id", I18n.t("ID")], ["display_name", I18n.t("Name")], ["command", I18n.t("Command")], ["args", I18n.t("Arguments (one per line)")], ["env", I18n.t("Environment (KEY=value or KEY=$VAR)")], ["account_variable", I18n.t("Account folder variable (optional)")]]:
-		var label := Label.new()
-		label.text = field[1]
-		label.add_theme_color_override(&"font_color", AgentTheme.MUTED)
-		_profile_form.add_child(label)
-		var control: Control
-		if field[0] in ["args", "env"]:
-			var text := TextEdit.new()
-			text.custom_minimum_size.y = AgentTheme.px(70)
-			text.add_theme_font_override(&"font", AgentTheme.mono_font())
-			control = text
-		else:
-			control = LineEdit.new()
+		_profile_form.add_child(_hint(field[1]))
+		var control: Control = TextEdit.new() if field[0] in ["args", "env"] else LineEdit.new()
+		if control is TextEdit:
+			control.custom_minimum_size.y = AgentTheme.px(70)
+			control.add_theme_font_override(&"font", AgentTheme.mono_font())
 		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if field[0] == "env":
-			# La nota de $VAR va junto al campo que la usa.
-			var column := VBoxContainer.new()
-			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			column.add_child(control)
-			column.add_child(_hint(I18n.t("In env, \"$VAR\" takes the value of VAR from the editor's environment when the agent is launched: keys are not saved.")))
-			_profile_form.add_child(column)
-		elif field[0] == "account_variable":
-			var column := VBoxContainer.new()
-			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if field[0] == "account_variable":
 			(control as LineEdit).placeholder_text = "CLAUDE_CONFIG_DIR, GEMINI_HOME, CODEX_HOME…"
+		if notes.has(field[0]):
+			var column := VBoxContainer.new()
+			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			column.add_child(control)
-			column.add_child(_hint(I18n.t("The environment variable with the agent's configuration folder, where it keeps its login. With it, each dock tab can use another account from the agent menu. Claude Code, Antigravity and Codex don't need it.")))
+			column.add_child(_hint(notes[field[0]]))
 			_profile_form.add_child(column)
 		else:
 			_profile_form.add_child(control)
 		_form_fields[field[0]] = control
-	var models_label := Label.new()
-	models_label.text = I18n.t("Model by mode")
-	models_label.add_theme_color_override(&"font_color", AgentTheme.MUTED)
-	_profile_form.add_child(models_label)
+	_profile_form.add_child(_hint(I18n.t("Model by mode")))
 	_mode_models_box = VBoxContainer.new()
 	_mode_models_box.name = "ModeModels"
 	_profile_form.add_child(_mode_models_box)
