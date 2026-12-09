@@ -29,15 +29,21 @@ func _init() -> void:
 	ok_button_text = I18n.t("Add")
 	cancel_button_text = I18n.t("Cancel")
 	dialog_hide_on_ok = false
+	wrap_controls = false
 	min_size = Vector2i(AgentTheme.px(500), AgentTheme.px(380))
 	confirmed.connect(_on_confirmed)
 	_build()
 
 
 func _build() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(scroll)
 	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.add_theme_constant_override(&"separation", AgentTheme.px(8))
-	add_child(page)
+	scroll.add_child(page)
 	page.add_child(ExtensionsUi.muted(I18n.t("Pick a known provider to prefill the agent's command, CLI arguments and environment variables. Keys are never saved: the profile reads $VARIABLE from the editor's environment.")))
 	_provider_option = OptionButton.new()
 	_provider_option.name = "ProviderOption"
@@ -107,6 +113,8 @@ func _apply_preset(index: int) -> void:
 	_model_edit.placeholder_text = str(preset.get("model_placeholder", ""))
 	_error_label.text = ""
 	_on_env_changed()
+	if is_inside_tree() and visible:
+		ExtensionsUi.refit_dialog(self)
 
 
 func _on_env_changed() -> void:
