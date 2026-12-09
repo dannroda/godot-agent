@@ -88,8 +88,11 @@ func test_provider_dialog_and_settings_integration() -> void:
 	assert_true(provider_dialog != null, "crea ApiProviderDialog")
 
 	var env_edit: LineEdit = provider_dialog.get(&"_env_edit")
+	var env_status: Label = provider_dialog.get(&"_env_status_label")
 	var error_label: Label = provider_dialog.get(&"_error_label")
 	env_edit.text = "AIzaSyDummyKey1234567890"
+	provider_dialog.call(&"_on_env_changed")
+	assert_false(env_status.text.contains("AIzaSyDummyKey1234567890"), "no sugiere exportar la clave literal")
 	provider_dialog.call(&"_on_confirmed")
 	assert_false(error_label.text.is_empty(), "rechaza clave literal en diálogo")
 	assert_true((dialog.get(&"_profiles") as Array).is_empty(), "no agrega perfil si falló la validación")
