@@ -15,7 +15,7 @@ extends SceneTree
 ## Cuando cambia el editor en uso, avisa con notifications/tools/list_changed.
 
 ## Sube con cada cambio del shim: un addon más viejo no reemplaza uno más nuevo (StdioShimInstaller).
-const REVISION := 2
+const REVISION := 3
 const STDIN_BUFFER := 1 << 20
 const TIMEOUT_MS := 600000  # una tool puede esperar un permiso del usuario
 const POLL_MS := 5
@@ -76,6 +76,8 @@ var _offline_error: String = ""
 ## Headless que se soltaron y todavía no se fueron: pid → {project, kill_at, restore}.
 var _leaving: Dictionary = {}
 var _quitting: bool = false
+## Nombres de tools marcadas `readOnlyHint: true` en el último tools/list (para reintentar una vez si reinicia el editor).
+var _readonly_tools: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -144,6 +146,13 @@ func _answer(line: String, message: Variant, shared: bool) -> void:
 	var reply := _post(line, shared)
 	var status: int = reply[0]
 	var body: String = reply[1]
+	# Si el editor reinició en medio de una lectura, reconectar y reintentar una vez (nunca mutaciones).
+	if _discover and status != 200 and status != 202 and _is_readonly_call(message):
+		_watch()
+		if _await_target(OFFLINE_WAIT_MS):
+			reply = _post(line, shared)
+			status = reply[0]
+			body = reply[1]
 	if status == 200 and not body.is_empty():
 		_print(body)
 	elif status != 202 and message is Dictionary and message.has("id"):
@@ -201,6 +210,7 @@ func _initialize_result(line: String, params: Dictionary) -> Dictionary:
 		result = cached if cached is Dictionary else {
 			"protocolVersion": str(params.get("protocolVersion", "2025-06-18")),
 			"serverInfo": {"name": "godot", "title": "AnvilMcp", "version": ""},
+			"instructions": "AnvilMcp (godot.* tools of the Godot editor). Call editors to list or pick an editor, methods to discover extra tools, run to call them, and batch for atomic multi-step edits.",
 		}
 	result["capabilities"] = {"tools": {"listChanged": true}}
 	return result
@@ -218,8 +228,34 @@ func _tools(line: String) -> Array:
 			cached = parsed.result.tools
 			_write_cache(cache_name, cached)
 	var tools: Array = cached.duplicate() if cached is Array else []
+	_record_readonly(tools)
 	tools.append(EDITORS_SCHEMA)
 	return tools
+
+
+func _record_readonly(tools: Array) -> void:
+	var found: Dictionary = {}
+	for item: Variant in tools:
+		if item is Dictionary:
+			var ann: Variant = (item as Dictionary).get("annotations")
+			if ann is Dictionary and bool((ann as Dictionary).get("readOnlyHint", false)):
+				found[str((item as Dictionary).get("name", ""))] = true
+	_lock.lock()
+	_readonly_tools = found
+	_lock.unlock()
+
+
+func _is_readonly_call(message: Variant) -> bool:
+	if not message is Dictionary or str((message as Dictionary).get("method", "")) != "tools/call":
+		return false
+	var params: Variant = (message as Dictionary).get("params")
+	if not params is Dictionary:
+		return false
+	var tool_name := str((params as Dictionary).get("name", ""))
+	_lock.lock()
+	var ok := _readonly_tools.has(tool_name)
+	_lock.unlock()
+	return ok
 
 
 func _editors_tool(args: Dictionary) -> Dictionary:

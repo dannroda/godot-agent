@@ -4,6 +4,12 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **AnvilMcp status indicator in the editor bottom bar.** A compact `● MCP · Ask / Auto` button next to the notification bell shows the MCP server state and pending project-tool approvals, and opens a quick menu to switch Ask/Auto, run Setup & Doctor, copy the MCP config or approve project tools.
+- **Agent MCP auto-setup & Doctor in Project → Tools.** **Project → Tools → AnvilMcp: setup agents & doctor…** registers or updates the `godot` stdio MCP entry in Claude Code, Google Antigravity, Cursor, OpenCode and Codex (preserving sibling servers and refusing to overwrite invalid JSON) and diagnoses the full connection chain.
+- **`godot.batch` tool with upfront validation, `dry_run` and automatic rollback.** Agents can run multiple `godot.*` steps in sequence; if a step fails, prior undoable scene edits are reverted in reverse order. The stdio bridge also retries `readOnlyHint` calls once if the editor restarts mid-call and returns compact `initialize.instructions` even before the editor is open.
+
 ## [0.6.2] - 2026-12-10
 
 ### Added
