@@ -165,7 +165,7 @@ func _status_state() -> Dictionary:
 	var editors_dir: String = str(anvil_script.call(&"editors_dir")) if anvil_script else ""
 	return {
 		"listening": listening,
-		"port": int(anvil.call(&"port")) if listening else 0,
+		"port": int(anvil.call(&"listening_port")) if listening else 0,
 		"url": str(anvil.call(&"url")) if listening else "",
 		"mode": _external_mode(),
 		"held_count": held.size(),

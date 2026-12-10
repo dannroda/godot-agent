@@ -32,6 +32,7 @@ const SUMMARIES: Dictionary = {
 	"bake": "Bakes the navigation, lightmaps or occluders of the open scene",  # i18n
 	"create_scene": "Creates a new .tscn with a root node and optionally its script",  # i18n
 	"attach_script": "Attaches a script to a node",  # i18n
+	"batch": "Runs several scene or resource edits in one atomic call with rollback",  # i18n
 	# Archivos
 	"copy_file": "Copies a file or folder into the project",  # i18n
 	"import_model": "Imports a 3D model into the project",  # i18n

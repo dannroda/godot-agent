@@ -7231,6 +7231,9 @@ msgstr "No se pudo guardar la clave localmente (%s)."
 msgid "Paste an API key or switch to Environment variable ($VAR)."
 msgstr "Pegá una API key o cambiá a Variable de entorno ($VAR)."
 
+msgid "Runs several scene or resource edits in one atomic call with rollback"
+msgstr "Ejecuta varias ediciones de escena o recurso en una sola llamada atómica con rollback"
+
 msgid "API key environment variable"
 msgstr "Variable de entorno de la API key"
 

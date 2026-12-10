@@ -443,6 +443,10 @@ func url() -> String:
 	return server.url() if is_listening() else ""
 
 
+func listening_port() -> int:
+	return server.port() if is_listening() else 0
+
+
 ## El token de los agentes externos: se crea la primera vez y queda en user:// solo para el usuario
 ## (0600). "" si no se pudo guardar.
 static func external_token() -> String:
