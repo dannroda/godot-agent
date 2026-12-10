@@ -47,6 +47,17 @@ El puerto, el color de acento, la ubicación del dock y el idioma se aplican al 
 
 Google Antigravity pide iniciar sesión la primera vez (cuenta de Google, Gemini Enterprise, una API key de Gemini o Agent Platform); el dock ofrece los métodos que publica.
 
+### Por API key
+
+**+ Por API key…** separa el **proveedor** (Google AI Studio, Anthropic API, OpenAI API, OpenRouter, DeepSeek API) de la **CLI ACP compatible** (`agy`, `gemini-cli`, `claude-agent-acp`, `codex-acp`, `opencode`). Prioriza binarios ya instalados en el `PATH` y solo cae a `npx` cuando hace falta. Para Google Antigravity (`agy`), agrega `--app-data-dir antigravity-cli-api` para que la autenticación por API key no pise tu sesión de suscripción.
+
+Para guardar la clave podés elegir:
+
+- **Almacén local (fuera del proyecto / git)** (por defecto): guarda la clave en `<datos del editor>/godot_agent/secrets/<NOMBRE>.key` con permisos `0600` en Unix. El perfil solo guarda la referencia `secret:NOMBRE`, así que las claves nunca entran al proyecto, a git ni a los exports de `EditorSettings`.
+- **Variable de entorno (`$VAR`)**: lee la clave del entorno del editor al lanzar el agente.
+
+Tanto `secret:NOMBRE` como `$VAR` se enmascaran automáticamente en el Agent Log, el chat, las tarjetas de permiso y el historial de sesiones.
+
 ## Otros servidores MCP
 
 **Extensiones → Servidores MCP** (menú **⋯** del dock → **Extensiones…**) lista los servidores que tiene el agente y, abajo, edita los servidores MCP de otros programas (Blender, una base de datos, un servicio web…). El addon se los pasa al agente al abrir la sesión, junto a su servidor `godot`, así que sirven con cualquier agente ACP. Los cambios valen desde la próxima sesión.
