@@ -9,9 +9,10 @@ const BatchTools := preload("res://addons/anvil_mcp/mcp/tools/batch_tools.gd")
 
 func _make_registry() -> Dictionary:
 	var registry := ToolRegistry.new()
+	var weak_registry: WeakRef = weakref(registry)
 	var log: Array[String] = []
 	var batch := BatchTools.new()
-	batch.registry_provider = func() -> Object: return registry
+	batch.registry_provider = func() -> Object: return weak_registry.get_ref() as Object
 	var reverted: Array[String] = []
 	batch.undo_step = func(info: Dictionary) -> String:
 		reverted.append(str(info.get("action", "")))
