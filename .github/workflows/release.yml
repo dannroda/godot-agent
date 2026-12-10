@@ -1,8 +1,9 @@
 name: Release
 
-# A mano, desde Actions → Release → Run workflow: corre los tests, sube la versión en plugin.cfg,
-# pasa la sección Unreleased de CHANGELOG.md (en inglés) a la versión nueva, lo commitea en main
-# con el tag vX.Y.Z y publica el release con el zip del addon y esa sección como notas.
+# A mano, desde Actions → Release → Run workflow: verifica que el último CI de push en main
+# haya pasado (o espera si sigue corriendo), sube la versión en plugin.cfg, pasa la sección
+# Unreleased de CHANGELOG.md (en inglés) a la versión nueva, lo commitea en main con el tag
+# vX.Y.Z y publica el release con el zip del addon y esa sección como notas.
 on:
   workflow_dispatch:
     inputs:
@@ -20,14 +21,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
-    uses: ./.github/workflows/ci.yml
-
   release:
-    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -35,6 +33,30 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Verify push CI passed on HEAD
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          RUN_JSON=$(gh run list --workflow=ci.yml --branch=main --event=push --commit "$SHA" --limit 1 --json databaseId,status,conclusion,url)
+          COUNT=$(printf '%s' "$RUN_JSON" | jq length)
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No push CI run found for main@$SHA. Push to main and wait for CI to pass." >&2
+            exit 1
+          fi
+          RUN_ID=$(printf '%s' "$RUN_JSON" | jq -r '.[0].databaseId')
+          STATUS=$(printf '%s' "$RUN_JSON" | jq -r '.[0].status')
+          CONCLUSION=$(printf '%s' "$RUN_JSON" | jq -r '.[0].conclusion')
+          URL=$(printf '%s' "$RUN_JSON" | jq -r '.[0].url')
+          echo "Push CI for $SHA: status=$STATUS conclusion=$CONCLUSION ($URL)"
+          if [ "$STATUS" != "completed" ]; then
+            echo "Waiting for push CI run $RUN_ID to finish..."
+            gh run watch "$RUN_ID" --exit-status
+          elif [ "$CONCLUSION" != "success" ]; then
+            echo "Push CI for $SHA did not succeed (conclusion=$CONCLUSION): $URL" >&2
+            exit 1
+          fi
 
       - name: Bump version
         id: version
