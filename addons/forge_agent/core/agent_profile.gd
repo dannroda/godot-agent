@@ -5,6 +5,7 @@ extends RefCounted
 ## variable del entorno del editor con `$NOMBRE` y se resuelve al lanzar (no se guarda la clave).
 
 const SecretNames := preload("secret_names.gd")
+const SecretStore := preload("secret_store.gd")
 
 ## Claude Code por ACP, para las pruebas contra el agente real: al usuario no se le presetea ninguno.
 const CLAUDE_CODE := {"id": "claude-code", "display_name": "Claude Code", "command": "npx", "args": ["-y", "@agentclientprotocol/claude-agent-acp"]}
@@ -80,12 +81,18 @@ static func inherited_secret_values(names: PackedStringArray) -> PackedStringArr
 	return secret_env_values(found)
 
 
+static func is_secret_reference(value: String) -> bool:
+	return value.begins_with("$") or SecretStore.is_ref(value)
+
+
 func resolved_env() -> Dictionary:
 	var result: Dictionary = {}
 	for key: String in env:
 		var value: String = env[key]
 		if value.begins_with("$") and value.length() > 1:
 			value = OS.get_environment(value.substr(1))
+		elif SecretStore.is_ref(value):
+			value = SecretStore.get_secret(SecretStore.ref_name(value))
 		elif value == "~" or value.begins_with("~/"):
 			value = home_dir() + value.substr(1)
 		result[key] = value

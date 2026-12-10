@@ -37,6 +37,10 @@ func model_changed(quota: RefCounted, model_name: String) -> void:
 	quota.call(&"select_antigravity_model", model_name)
 
 
+func api_key_variable() -> String:
+	return "GEMINI_API_KEY"
+
+
 ## antigravity-acp guarda su login (antigravity-acp/acp_token.json) bajo GEMINI_HOME, o ~/.gemini.
 ## El token no trae el email.
 func account_variable() -> String:

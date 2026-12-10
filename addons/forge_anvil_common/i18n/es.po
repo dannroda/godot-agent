@@ -108,8 +108,8 @@ msgstr "%s: en «Variable con la key» va el nombre de una variable de entorno (
 msgid "%s: %d %% of the budget."
 msgstr "%s: %d %% del presupuesto."
 
-msgid "%s: %s looks like a secret. Use $VARIABLE from the environment: the harness doesn't store keys."
-msgstr "%s: %s parece un secreto. Usá $VARIABLE del entorno: el harness no guarda claves."
+msgid "%s: %s looks like a secret. Use $VARIABLE or a local secret:NAME reference."
+msgstr "%s: %s parece un secreto. Usá $VARIABLE o una referencia local secret:NOMBRE."
 
 msgid "%s: needs the name of the environment variable that holds the key."
 msgstr "%s: necesita el nombre de la variable de entorno con la key."
@@ -1682,8 +1682,8 @@ msgstr "el turno se canceló"
 msgid "There are uncommitted changes in the project.\nThey are saved in a “WIP before the one-shot” commit on the agent's new branch; your current branch is not touched."
 msgstr "Hay cambios sin commitear en el proyecto.\nSe guardan en un commit «WIP before the one-shot» en la rama nueva del agente; tu rama actual no se toca."
 
-msgid "There is an ANTHROPIC_API_KEY in the environment: Claude Code may bill through the API instead of using your subscription."
-msgstr "Hay una ANTHROPIC_API_KEY en el entorno: Claude Code puede facturar por API en lugar de usar tu suscripción."
+msgid "There is a %s in the environment: the agent may bill through the API instead of using your subscription."
+msgstr "Hay un %s en el entorno: el agente puede facturar por API en lugar de usar tu suscripción."
 
 msgid "There is an unfinished One-shot: «%s». It is paused; «Resume One-shot» reopens the agent session."
 msgstr "Hay un One-shot sin terminar: «%s». Está en pausa; «Retomar One-shot» reabre la sesión del agente."
@@ -7126,38 +7126,47 @@ msgstr "Aprobadas en esta máquina: %s. Los agentes ya pueden usarlas, con godot
 msgid "Google AI Studio (Gemini)"
 msgstr "Google AI Studio (Gemini)"
 
-msgid "Node.js (npx) and a Google AI Studio API key in $GEMINI_API_KEY."
-msgstr "Node.js (npx) y una API key de Google AI Studio en $GEMINI_API_KEY."
+msgid "Google Antigravity (agy)"
+msgstr "Google Antigravity (agy)"
 
-msgid "Anthropic API (Claude Code)"
-msgstr "Anthropic API (Claude Code)"
+msgid "Uses a separate --app-data-dir so API key auth does not overwrite your subscription login. Pick \"Gemini API key\" if prompted on first connect."
+msgstr "Usa un --app-data-dir separado para que la API key no pise tu sesión de suscripción. Elegí «Gemini API key» si lo pide al conectar por primera vez."
 
-msgid "Node.js (npx) and an Anthropic API key in $ANTHROPIC_API_KEY."
-msgstr "Node.js (npx) y una API key de Anthropic en $ANTHROPIC_API_KEY."
+msgid "Gemini CLI"
+msgstr "Gemini CLI"
 
-msgid "OpenAI API (Codex)"
-msgstr "OpenAI API (Codex)"
+msgid "Uses local gemini in PATH if installed, otherwise runs @google/gemini-cli via npx."
+msgstr "Usa el binario local gemini del PATH si está instalado; si no, corre @google/gemini-cli por npx."
 
-msgid "Node.js (npx) and an OpenAI API key in $OPENAI_API_KEY."
-msgstr "Node.js (npx) y una API key de OpenAI en $OPENAI_API_KEY."
+msgid "Claude Code (ACP adapter)"
+msgstr "Claude Code (adaptador ACP)"
 
-msgid "OpenRouter (Claude Code)"
-msgstr "OpenRouter (Claude Code)"
+msgid "Claude Code has no native ACP subcommand: uses @agentclientprotocol/claude-agent-acp (local or via npx)."
+msgstr "Claude Code no tiene subcomando ACP nativo: usa @agentclientprotocol/claude-agent-acp (local o por npx)."
 
-msgid "Node.js (npx) and an OpenRouter API key in $OPENROUTER_API_KEY."
-msgstr "Node.js (npx) y una API key de OpenRouter en $OPENROUTER_API_KEY."
+msgid "Codex (ACP adapter)"
+msgstr "Codex (adaptador ACP)"
 
-msgid "DeepSeek API (Claude Code)"
-msgstr "DeepSeek API (Claude Code)"
+msgid "Codex uses @agentclientprotocol/codex-acp (local or via npx)."
+msgstr "Codex usa @agentclientprotocol/codex-acp (local o por npx)."
 
-msgid "Node.js (npx) and a DeepSeek API key in $DEEPSEEK_API_KEY."
-msgstr "Node.js (npx) y una API key de DeepSeek en $DEEPSEEK_API_KEY."
+msgid "OpenCode"
+msgstr "OpenCode"
 
-msgid "OpenRouter (OpenCode)"
-msgstr "OpenRouter (OpenCode)"
+msgid "Requires OpenCode installed in PATH (native opencode acp)."
+msgstr "Requiere OpenCode instalado en el PATH (opencode acp nativo)."
 
-msgid "OpenCode installed in PATH and an OpenRouter API key in $OPENROUTER_API_KEY."
-msgstr "OpenCode instalado en el PATH y una API key de OpenRouter en $OPENROUTER_API_KEY."
+msgid "Anthropic API"
+msgstr "Anthropic API"
+
+msgid "OpenAI API"
+msgstr "OpenAI API"
+
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+msgid "DeepSeek API"
+msgstr "DeepSeek API"
 
 msgid "Enter the name of the environment variable that holds the API key."
 msgstr "Escribí el nombre de la variable de entorno que tiene la API key."
@@ -7168,8 +7177,59 @@ msgstr "Escribí el nombre de una variable de entorno (por ejemplo GEMINI_API_KE
 msgid "Add agent by API key"
 msgstr "Agregar agente por API key"
 
-msgid "Pick a known provider to prefill the agent's command, CLI arguments and environment variables. Keys are never saved: the profile reads $VARIABLE from the editor's environment."
-msgstr "Elegí un proveedor conocido para prellenar el comando, los argumentos y las variables de entorno del agente. Las claves nunca se guardan: el perfil lee $VARIABLE del entorno del editor."
+msgid "Pick a provider and a compatible ACP CLI. Keys saved locally live outside the project (never committed to git) and profiles only store a reference."
+msgstr "Elegí un proveedor y una CLI ACP compatible. Las claves guardadas localmente viven fuera del proyecto (nunca se suben a git) y los perfiles solo guardan una referencia."
+
+msgid "Provider"
+msgstr "Proveedor"
+
+msgid "Agent CLI"
+msgstr "CLI del agente"
+
+msgid "API key storage"
+msgstr "Dónde guardar la API key"
+
+msgid "Local vault (stored outside project / git)"
+msgstr "Almacén local (fuera del proyecto / git)"
+
+msgid "Environment variable ($VAR)"
+msgstr "Variable de entorno ($VAR)"
+
+msgid "API key"
+msgstr "API key"
+
+msgid "Remove saved key"
+msgstr "Borrar clave guardada"
+
+msgid "Installed in PATH: %s"
+msgstr "Instalado en el PATH: %s"
+
+msgid "%s not in PATH — will run via npx."
+msgstr "%s no está en el PATH — se ejecutará por npx."
+
+msgid "Neither %s nor npx found in PATH. Install Node.js or the CLI first."
+msgstr "No se encontraron ni %s ni npx en el PATH. Instalá Node.js o la CLI primero."
+
+msgid "%s not found in PATH. Install it before starting this agent."
+msgstr "No se encontró %s en el PATH. Instalalo antes de iniciar este agente."
+
+msgid "Leave empty to keep saved key, or paste a new one to replace"
+msgstr "Dejalo vacío para mantener la clave guardada, o pegá una nueva para reemplazarla"
+
+msgid "Saved locally as %s (0600, outside git)."
+msgstr "Guardada localmente como %s (0600, fuera de git)."
+
+msgid "Paste API key (stored locally outside the project)"
+msgstr "Pegá la API key (se guarda localmente fuera del proyecto)"
+
+msgid "Not saved locally yet. Stored in %s."
+msgstr "Todavía no está guardada localmente. Se guarda en %s."
+
+msgid "Could not save key locally (%s)."
+msgstr "No se pudo guardar la clave localmente (%s)."
+
+msgid "Paste an API key or switch to Environment variable ($VAR)."
+msgstr "Pegá una API key o cambiá a Variable de entorno ($VAR)."
 
 msgid "API key environment variable"
 msgstr "Variable de entorno de la API key"

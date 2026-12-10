@@ -1078,8 +1078,8 @@ func validate() -> Dictionary:
 		defaults += 1 if profile.is_default else 0
 		for key: String in profile.env:
 			var value: String = profile.env[key]
-			if SecretNames.is_secret(key) and not value.is_empty() and not value.begins_with("$"):
-				return {"section": SettingsSection.AGENTS, "message": I18n.t("%s: %s looks like a secret. Use $VARIABLE from the environment: the harness doesn't store keys.") % [profile.display_name, key]}
+			if SecretNames.is_secret(key) and not value.is_empty() and not AgentProfile.is_secret_reference(value):
+				return {"section": SettingsSection.AGENTS, "message": I18n.t("%s: %s looks like a secret. Use $VARIABLE or a local secret:NAME reference.") % [profile.display_name, key]}
 	if defaults > 1:
 		return {"section": SettingsSection.AGENTS, "message": I18n.t("Only one agent can be the default.")}
 	if _pause_check.button_pressed and _pause_spin.value <= _warn_spin.value:

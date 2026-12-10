@@ -1770,9 +1770,9 @@ func start_with_prompt(profile: AgentProfile, text: String) -> void:
 
 func _warn_api_key(profile: AgentProfile) -> void:
 	var key := _controller.adapter.api_key_variable()
-	if not key.is_empty() and (OS.has_environment(key) or profile.env.has(key)):
+	if not key.is_empty() and OS.has_environment(key) and not profile.env.has(key):
 		_model.add_notice(
-			I18n.t("There is an ANTHROPIC_API_KEY in the environment: Claude Code may bill through the API instead of using your subscription."),
+			I18n.t("There is a %s in the environment: the agent may bill through the API instead of using your subscription.") % key,
 			ChatEntry.NoticeLevel.WARNING
 		)
 
