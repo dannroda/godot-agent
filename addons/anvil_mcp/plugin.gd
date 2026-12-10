@@ -8,6 +8,8 @@ const EXPORT_PLUGIN_PATH := "res://addons/anvil_mcp/export/anvil_export_plugin.g
 ## Ajustes del editor (de esta máquina). El puerto viejo del agente se toma la primera vez.
 const KEY_PORT := "anvil_mcp/port"
 const OLD_KEY_PORT := "godot_agent/mcp/port"
+## Modo de permiso para agentes externos en esta máquina ("ask" o "auto"). Nunca va en project.godot.
+const KEY_EXTERNAL_MODE := "anvil_mcp/external_mode"
 ## Aprobaciones de esta máquina (comandos y tools del proyecto): las mismas que usa el agente.
 const KEY_APPROVED := "godot_agent/security/approved_commands"
 ## El idioma elegido en el agente, si está; si no, el del editor (I18n es de la librería común).
@@ -33,6 +35,10 @@ func _enter_tree() -> void:
 		settings.set_setting(KEY_PORT, int(settings.get_setting(OLD_KEY_PORT)) if settings.has_setting(OLD_KEY_PORT) else 0)
 	settings.set_initial_value(KEY_PORT, 0, false)
 	settings.add_property_info({"name": KEY_PORT, "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "0,65535,1"})
+	if not settings.has_setting(KEY_EXTERNAL_MODE):
+		settings.set_setting(KEY_EXTERNAL_MODE, "ask")
+	settings.set_initial_value(KEY_EXTERNAL_MODE, "ask", false)
+	settings.add_property_info({"name": KEY_EXTERNAL_MODE, "type": TYPE_STRING, "hint": PROPERTY_HINT_ENUM, "hint_string": "ask,auto"})
 	for row: Array in PROJECT_SETTINGS:
 		if not ProjectSettings.has_setting(row[0]):
 			ProjectSettings.set_setting(row[0], row[1])
@@ -55,10 +61,13 @@ func _enter_tree() -> void:
 		var approved: Variant = EditorInterface.get_editor_settings().get_setting(KEY_APPROVED) if EditorInterface.get_editor_settings().has_setting(KEY_APPROVED) else {}
 		return approved is Dictionary and (approved as Dictionary).has(key)
 	anvil.playtest_on_manual_runs = func() -> bool: return bool(ProjectSettings.get_setting("anvil_mcp/playtest/on_manual_runs", false))
+	anvil.external_mode_provider = _external_mode
+	anvil.external_mode_setter = _set_external_mode
 	add_child(anvil)
 	anvil.start()
 	add_tool_menu_item(_menu_label(), _copy_config)
 	add_tool_menu_item(_approve_menu_label(), _review_held_tools)
+	add_tool_menu_item(_mode_menu_label(), _toggle_external_mode)
 	_announce_held_tools.call_deferred()
 	_export_plugin = load(EXPORT_PLUGIN_PATH).new()
 	_export_plugin.remove_playtest_autoload = anvil.remove_playtest_autoload
@@ -68,6 +77,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	remove_tool_menu_item(_menu_label())
 	remove_tool_menu_item(_approve_menu_label())
+	remove_tool_menu_item(_mode_menu_label())
 	if _export_plugin:
 		remove_export_plugin(_export_plugin)
 		_export_plugin = null
@@ -96,6 +106,32 @@ func _copy_config() -> void:
 static func _approve_menu_label() -> String:
 	var I18n: Script = load(I18N_PATH)
 	return I18n.t("AnvilMcp: approve the project's tools…")
+
+
+static func _mode_menu_label() -> String:
+	var I18n: Script = load(I18N_PATH)
+	return I18n.t("AnvilMcp: toggle external agents Auto mode")
+
+
+func _external_mode() -> String:
+	var settings := EditorInterface.get_editor_settings()
+	var value := str(settings.get_setting(KEY_EXTERNAL_MODE)) if settings.has_setting(KEY_EXTERNAL_MODE) else "ask"
+	return value if value in ["ask", "auto"] else "ask"
+
+
+func _set_external_mode(mode: String) -> void:
+	var clean := mode if mode in ["ask", "auto"] else "ask"
+	EditorInterface.get_editor_settings().set_setting(KEY_EXTERNAL_MODE, clean)
+
+
+func _toggle_external_mode() -> void:
+	var I18n: Script = load(I18N_PATH)
+	var next := "auto" if _external_mode() != "auto" else "ask"
+	_set_external_mode(next)
+	if next == "auto":
+		EditorInterface.get_editor_toaster().push_toast(I18n.t("AnvilMcp: external agents set to Auto (edits, run and approved project tools run without asking; restart still asks)."))
+	else:
+		EditorInterface.get_editor_toaster().push_toast(I18n.t("AnvilMcp: external agents set to Ask (changes ask in the editor first)."))
 
 
 ## Al arrancar, si hay tools del proyecto sin aprobar en esta máquina, dónde aprobarlas. Con ForgeAgent

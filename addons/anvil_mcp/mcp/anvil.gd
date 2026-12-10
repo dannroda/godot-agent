@@ -53,6 +53,20 @@ const SERVER_NAME := McpServer.SERVER_NAME
 const IMPORT_WAIT_S := 8
 ## Sin un cliente que pida permiso: leer y diagnosticar pasan; lo demás se pregunta en el editor.
 const AUTO_ALLOWED: PackedStringArray = [ToolGroups.GROUP_READ, ToolGroups.GROUP_DIAGNOSTICS]
+## Modos de permiso para agentes externos (EditorSettings, nunca en project.godot).
+const MODE_ASK := "ask"
+const MODE_AUTO := "auto"
+## En modo Auto pasan además las ediciones, ejecución, ajustes y tools del proyecto ya aprobadas.
+## restart_editor y addons siguen preguntando.
+const AUTO_MODE_ALLOWED: PackedStringArray = [
+	ToolGroups.GROUP_READ,
+	ToolGroups.GROUP_DIAGNOSTICS,
+	ToolGroups.GROUP_EDIT_SCENE,
+	ToolGroups.GROUP_EDIT_FILES,
+	ToolGroups.GROUP_RUN,
+	ToolGroups.GROUP_PROJECT,
+	ToolGroups.GROUP_PROJECT_TOOLS,
+]
 const PROMPT_TIMEOUT_S := 300
 ## El caller de un agente externo (D63): su token se guarda entre arranques y sus llamadas preguntan
 ## en el diálogo de AnvilMcp aunque haya un cliente, porque no son de ninguna pestaña.
@@ -103,6 +117,10 @@ var project_tools_dir: String = ""
 var is_approved: Callable = func(_key: String) -> bool: return false
 ## Callable() -> Array: los checks del proyecto (godot.run_tests).
 var turn_checks: Callable = func() -> Array: return []
+## Callable() -> String: "ask" o "auto" para agentes externos (EditorSettings de esta máquina).
+var external_mode_provider: Callable = func() -> String: return MODE_ASK
+## Callable(mode: String) -> void: guarda el modo elegido desde el diálogo de permiso.
+var external_mode_setter: Callable
 
 # --- hooks del cliente (opcionales; sin cliente, AnvilMcp decide solo) -------------------------------------
 
@@ -711,6 +729,10 @@ func run_saved_regressions(entries: Array[Dictionary], repeat: int) -> Array:
 
 # --- internos ---------------------------------------------------------------------------------------
 
+static func external_auto_allowed(mode: String, group: String) -> bool:
+	return group in AUTO_ALLOWED or (mode == MODE_AUTO and group in AUTO_MODE_ALLOWED)
+
+
 func _authorize(caller: String, group: String, title: String, description: String) -> bool:
 	# La app aparte (m20-06) autoriza cada llamada con el modo y la tarjeta de su pestaña antes de
 	# mandarla; su token no lo ve ningún agente.
@@ -718,7 +740,8 @@ func _authorize(caller: String, group: String, title: String, description: Strin
 		return true
 	if authorizer.is_valid() and caller != EXTERNAL_CALLER:
 		return bool(await authorizer.call(caller, group, title, description))
-	if group in AUTO_ALLOWED or (_grants.has(group) and group != ToolGroups.GROUP_RESTART):
+	var mode := str(external_mode_provider.call()) if external_mode_provider.is_valid() else MODE_ASK
+	if external_auto_allowed(mode, group) or (_grants.has(group) and group != ToolGroups.GROUP_RESTART):
 		return true
 	return await _ask_in_editor(group, title, description)
 
@@ -735,13 +758,15 @@ func _ask_in_editor(group: String, title: String, description: String) -> bool:
 	dialog.cancel_button_text = I18n.t("Deny")
 	if group != ToolGroups.GROUP_RESTART:
 		dialog.add_button(I18n.t("Allow this kind of tool until the editor restarts"), false, "always")
+	if group in AUTO_MODE_ALLOWED and external_mode_setter.is_valid():
+		dialog.add_button(I18n.t("Switch to Auto (allow edits & run)"), false, "auto")
 	var answer := [""]
 	dialog.confirmed.connect(func() -> void: answer[0] = "allow")
 	dialog.canceled.connect(func() -> void:
 		if answer[0].is_empty():
 			answer[0] = "deny")
-	dialog.custom_action.connect(func(_action: StringName) -> void:
-		answer[0] = "always"
+	dialog.custom_action.connect(func(action: StringName) -> void:
+		answer[0] = str(action)
 		dialog.hide())
 	# Sobre la ventana del editor y sin bloquearlo: con el pedido de un agente de afuera, el diálogo
 	# puede abrirse mientras el usuario mira otro escritorio, y un modal escondido parece un editor colgado.
@@ -755,7 +780,9 @@ func _ask_in_editor(group: String, title: String, description: String) -> bool:
 		dialog.queue_free()
 	if answer[0] == "always":
 		_grants[group] = true
-	return answer[0] in ["allow", "always"]
+	elif answer[0] == "auto" and external_mode_setter.is_valid():
+		external_mode_setter.call(MODE_AUTO)
+	return answer[0] in ["allow", "always", "auto"]
 
 
 func _guard(caller: String, tool_name: String, args: Dictionary) -> String:

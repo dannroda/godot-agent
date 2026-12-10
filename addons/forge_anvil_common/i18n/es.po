@@ -7191,3 +7191,15 @@ msgstr "+ Por API key…"
 
 msgid "Google AI Studio (Gemini), Anthropic, OpenAI, OpenRouter or DeepSeek: prefills command, arguments and environment."
 msgstr "Google AI Studio (Gemini), Anthropic, OpenAI, OpenRouter o DeepSeek: prellena el comando, los argumentos y el entorno."
+
+msgid "Switch to Auto (allow edits & run)"
+msgstr "Pasar a Auto (permitir edición y ejecución)"
+
+msgid "AnvilMcp: toggle external agents Auto mode"
+msgstr "AnvilMcp: alternar modo Auto para agentes externos"
+
+msgid "AnvilMcp: external agents set to Auto (edits, run and approved project tools run without asking; restart still asks)."
+msgstr "AnvilMcp: agentes externos en modo Auto (edición, ejecución y tools del proyecto aprobadas corren sin preguntar; reiniciar sigue preguntando)."
+
+msgid "AnvilMcp: external agents set to Ask (changes ask in the editor first)."
+msgstr "AnvilMcp: agentes externos en modo Preguntar (los cambios preguntan primero en el editor)."
