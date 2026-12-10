@@ -5,6 +5,7 @@ extends EditorPlugin
 
 const ANVIL_PATH := "res://addons/anvil_mcp/mcp/anvil.gd"
 const EXPORT_PLUGIN_PATH := "res://addons/anvil_mcp/export/anvil_export_plugin.gd"
+const STATUS_BUTTON_PATH := "res://addons/anvil_mcp/editor/anvil_status_button.gd"
 ## Ajustes del editor (de esta máquina). El puerto viejo del agente se toma la primera vez.
 const KEY_PORT := "anvil_mcp/port"
 const OLD_KEY_PORT := "godot_agent/mcp/port"
@@ -27,6 +28,8 @@ const PROJECT_SETTINGS: Array = [
 ## anvil.gd. Sin tipo a propósito (ver arriba).
 var anvil: Node
 var _export_plugin: EditorExportPlugin
+var _status_button: Button
+var _status_in_bottom_bar: bool = false
 
 
 func _enter_tree() -> void:
@@ -68,6 +71,10 @@ func _enter_tree() -> void:
 	add_tool_menu_item(_menu_label(), _copy_config)
 	add_tool_menu_item(_approve_menu_label(), _review_held_tools)
 	add_tool_menu_item(_mode_menu_label(), _toggle_external_mode)
+	_setup_status_button()
+	if not settings.settings_changed.is_connected(_refresh_status):
+		settings.settings_changed.connect(_refresh_status)
+	anvil.project_tools_changed.connect(_refresh_status)
 	_announce_held_tools.call_deferred()
 	_export_plugin = load(EXPORT_PLUGIN_PATH).new()
 	_export_plugin.remove_playtest_autoload = anvil.remove_playtest_autoload
@@ -75,6 +82,12 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	var settings := EditorInterface.get_editor_settings()
+	if settings and settings.settings_changed.is_connected(_refresh_status):
+		settings.settings_changed.disconnect(_refresh_status)
+	if is_instance_valid(_status_button):
+		load(STATUS_BUTTON_PATH).detach_from_editor(self, _status_button, _status_in_bottom_bar)
+	_status_button = null
 	remove_tool_menu_item(_menu_label())
 	remove_tool_menu_item(_approve_menu_label())
 	remove_tool_menu_item(_mode_menu_label())
@@ -122,6 +135,35 @@ func _external_mode() -> String:
 func _set_external_mode(mode: String) -> void:
 	var clean := mode if mode in ["ask", "auto"] else "ask"
 	EditorInterface.get_editor_settings().set_setting(KEY_EXTERNAL_MODE, clean)
+	_refresh_status()
+
+
+func _setup_status_button() -> void:
+	var script: Script = load(STATUS_BUTTON_PATH)
+	_status_button = script.new()
+	_status_button.set(&"state_provider", _status_state)
+	_status_button.connect(&"toggle_mode_requested", _toggle_external_mode)
+	_status_button.connect(&"copy_config_requested", _copy_config)
+	_status_button.connect(&"approve_tools_requested", _review_held_tools)
+	_status_in_bottom_bar = bool(script.call(&"attach_to_editor", self, _status_button))
+	_refresh_status()
+
+
+func _status_state() -> Dictionary:
+	var listening: bool = is_instance_valid(anvil) and bool(anvil.call(&"is_listening"))
+	var held: Array = anvil.call(&"held_project_tools") if is_instance_valid(anvil) else []
+	return {
+		"listening": listening,
+		"port": int(anvil.call(&"port")) if listening else 0,
+		"url": str(anvil.call(&"url")) if listening else "",
+		"mode": _external_mode(),
+		"held_count": held.size(),
+	}
+
+
+func _refresh_status() -> void:
+	if is_instance_valid(_status_button):
+		_status_button.call(&"refresh")
 
 
 func _toggle_external_mode() -> void:
@@ -174,6 +216,7 @@ func _review_held_tools() -> void:
 		var current: Variant = settings.get_setting(KEY_APPROVED) if settings.has_setting(KEY_APPROVED) else {}
 		settings.set_setting(KEY_APPROVED, approved_with(current, held, Time.get_date_string_from_system()))
 		anvil.held_project_tools()  # vuelve a mirar la carpeta: las aprobadas se cargan ya
+		_refresh_status()
 		EditorInterface.get_editor_toaster().push_toast(I18n.t("Approved on this machine: %s. Agents can use them now, with godot.run.") % ", ".join(PackedStringArray(held.map(func(item: Dictionary) -> String: return str(item.name)))))
 	)
 	dialog.visibility_changed.connect(func() -> void:

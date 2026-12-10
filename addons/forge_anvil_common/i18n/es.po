@@ -7203,3 +7203,27 @@ msgstr "AnvilMcp: agentes externos en modo Auto (edición, ejecución y tools de
 
 msgid "AnvilMcp: external agents set to Ask (changes ask in the editor first)."
 msgstr "AnvilMcp: agentes externos en modo Preguntar (los cambios preguntan primero en el editor)."
+
+msgid "AnvilMcp: server stopped. Click for diagnostics."
+msgstr "AnvilMcp: servidor detenido. Hacé clic para ver el diagnóstico."
+
+msgid "External agents mode: %s"
+msgstr "Modo para agentes externos: %s"
+
+msgid "%d project tools waiting for approval."
+msgstr "%d tools del proyecto esperan aprobación."
+
+msgid "Switch external agents to Ask"
+msgstr "Pasar agentes externos a Preguntar"
+
+msgid "Switch external agents to Auto"
+msgstr "Pasar agentes externos a Auto"
+
+msgid "Copy MCP config"
+msgstr "Copiar config MCP"
+
+msgid "Approve project tools (%d)…"
+msgstr "Aprobar tools del proyecto (%d)…"
+
+msgid "Approve project tools…"
+msgstr "Aprobar tools del proyecto…"
