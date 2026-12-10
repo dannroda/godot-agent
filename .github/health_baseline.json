@@ -3,7 +3,6 @@
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_CONST": 1,
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_SIGNAL": 1,
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_VAR": 1,
-  "addons/anvil_mcp/mcp/tool_registry.gd::func get_tool": 1,
   "addons/anvil_mcp/mcp/tool_registry.gd::func is_extended": 1,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::func set_playtest_loop_handler": 1,
   "addons/forge_agent/acp/acp_client.gd::const ERR_INVALID_REQUEST": 1,

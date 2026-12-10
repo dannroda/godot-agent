@@ -36,6 +36,7 @@ const ExportTools := preload("tools/export_tools.gd")
 const RunTools := preload("tools/run_tools.gd")
 const ProfileTools := preload("tools/profile_tools.gd")
 const TestTools := preload("tools/test_tools.gd")
+const BatchTools := preload("tools/batch_tools.gd")
 const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
 const PlaytestDebugger := preload("res://addons/forge_anvil_common/playtest/playtest_debugger.gd")
 const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
@@ -158,6 +159,7 @@ var profile_tools: ProfileTools
 var project_tools: ProjectToolLoader
 var _plugin: EditorPlugin
 var _store: AssetStore
+var _batch_tools: BatchTools
 ## Grupos que el usuario permitió hasta reiniciar el editor, desde el diálogo propio.
 var _grants: Dictionary = {}
 ## La configuración propia de AnvilMcp, para volver a ella cuando el cliente se va (release_client).
@@ -262,7 +264,10 @@ func _register_tools() -> void:
 	diagnostics.restarter = func(supervise: bool, reason: String) -> String:
 		return str(restarter.call(supervise, reason)) if restarter.is_valid() else "The editor can't be restarted from here."
 	diagnostics.restart_note = func() -> String: return str(restart_note.call()) if restart_note.is_valid() else ""
-	var on_action := func(tool_name: String, args: Dictionary, info: Dictionary) -> void: edit_action.emit(tool_name, args, info)
+	var on_action := func(tool_name: String, args: Dictionary, info: Dictionary) -> void:
+		if _batch_tools:
+			_batch_tools.record_edit_action(info)
+		edit_action.emit(tool_name, args, info)
 	var on_written := func(abs_path: String, old_text: String = "", new_text: String = "") -> void: file_written.emit(abs_path, old_text, new_text)
 	var edit_tools := SceneEditTools.new()
 	edit_tools.on_action = on_action
@@ -299,7 +304,14 @@ func _register_tools() -> void:
 	bake_tools.on_action = on_action
 	registry.register_provider(bake_tools, true)
 	registry.register_provider(ExportTools.new(), true)
+	_batch_tools = BatchTools.new()
+	_batch_tools.registry_provider = _batch_registry
+	registry.register_provider(_batch_tools)
 	_register_game_tools()
+
+
+func _batch_registry() -> ToolRegistry:
+	return registry
 
 
 ## run_scene y game_*, el debugger y el profiler: lo que corre el juego.
