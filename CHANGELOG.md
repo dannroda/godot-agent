@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-10
+
 ### Added
 
 - **AnvilMcp status indicator in the editor bottom bar.** A compact `● MCP · Ask / Auto` button next to the notification bell shows the MCP server state and pending project-tool approvals, and opens a quick menu to switch Ask/Auto, run Setup & Doctor, copy the MCP config or approve project tools.
