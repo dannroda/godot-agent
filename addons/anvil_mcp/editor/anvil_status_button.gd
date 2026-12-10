@@ -5,14 +5,16 @@ extends Button
 ## config y aprobación de project tools.
 
 signal toggle_mode_requested
+signal setup_requested
 signal copy_config_requested
 signal approve_tools_requested
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const ID_TOGGLE_MODE := 1
-const ID_COPY := 2
-const ID_APPROVE := 3
+const ID_SETUP := 2
+const ID_COPY := 3
+const ID_APPROVE := 4
 
 ## `() -> Dictionary`: `{listening: bool, port: int, url: String, mode: String, held_count: int}`.
 var state_provider: Callable
@@ -106,6 +108,7 @@ func _open_menu() -> void:
 		I18n.t("Switch external agents to Ask") if is_auto else I18n.t("Switch external agents to Auto"),
 		ID_TOGGLE_MODE)
 	_menu.add_separator()
+	_menu.add_item(I18n.t("Setup agents & Doctor…"), ID_SETUP)
 	_menu.add_item(I18n.t("Copy MCP config"), ID_COPY)
 	var approve_label := I18n.t("Approve project tools (%d)…") % held if held > 0 else I18n.t("Approve project tools…")
 	_menu.add_item(approve_label, ID_APPROVE)
@@ -120,6 +123,8 @@ func _on_menu_id(id: int) -> void:
 	match id:
 		ID_TOGGLE_MODE:
 			toggle_mode_requested.emit()
+		ID_SETUP:
+			setup_requested.emit()
 		ID_COPY:
 			copy_config_requested.emit()
 		ID_APPROVE:

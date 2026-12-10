@@ -7227,3 +7227,72 @@ msgstr "Aprobar tools del proyecto (%d)…"
 
 msgid "Approve project tools…"
 msgstr "Aprobar tools del proyecto…"
+
+msgid "Setup agents & Doctor…"
+msgstr "Configurar agentes y Doctor…"
+
+msgid "AnvilMcp: setup agents & doctor…"
+msgstr "AnvilMcp: configurar agentes y doctor…"
+
+msgid "AnvilMcp: setup agents & doctor"
+msgstr "AnvilMcp: configurar agentes y doctor"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Register the `godot` MCP server in your agents once for every project, or inspect the connection chain."
+msgstr "Registrá el servidor MCP `godot` en tus agentes una sola vez para todos los proyectos, o revisá la cadena de conexión."
+
+msgid "Agents on this machine"
+msgstr "Agentes en esta máquina"
+
+msgid "Doctor (diagnostics)"
+msgstr "Doctor (diagnóstico)"
+
+msgid "Saved `godot` MCP entry for %s in %s. Reload MCP servers in that agent."
+msgstr "Guardada la entrada MCP `godot` para %s en %s. Recargá los servidores MCP en ese agente."
+
+msgid "Invalid JSON in %s"
+msgstr "JSON inválido en %s"
+
+msgid "AnvilMcp stdio entry is not ready yet."
+msgstr "La entrada stdio de AnvilMcp todavía no está lista."
+
+msgid "Refusing to overwrite invalid JSON in %s."
+msgstr "No se sobrescribe el JSON inválido en %s."
+
+msgid "Could not write %s: %s"
+msgstr "No se pudo escribir %s: %s"
+
+msgid "MCP server"
+msgstr "Servidor MCP"
+
+msgid "Not listening (check the Output panel)."
+msgstr "No está escuchando (revisá el panel Output)."
+
+msgid "Stdio bridge"
+msgstr "Puente stdio"
+
+msgid "Stdio shim pack could not be prepared."
+msgstr "No se pudo preparar el paquete del shim stdio."
+
+msgid "Editor registry"
+msgstr "Registro de editores"
+
+msgid "Editor not registered."
+msgstr "Editor no registrado."
+
+msgid "Project connection file"
+msgstr "Archivo de conexión del proyecto"
+
+msgid "Not written."
+msgstr "No escrito."
+
+msgid "Configured"
+msgstr "Configurado"
+
+msgid "Outdated"
+msgstr "Desactualizado"
+
+msgid "Invalid config"
+msgstr "Config inválida"

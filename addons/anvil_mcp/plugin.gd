@@ -6,6 +6,7 @@ extends EditorPlugin
 const ANVIL_PATH := "res://addons/anvil_mcp/mcp/anvil.gd"
 const EXPORT_PLUGIN_PATH := "res://addons/anvil_mcp/export/anvil_export_plugin.gd"
 const STATUS_BUTTON_PATH := "res://addons/anvil_mcp/editor/anvil_status_button.gd"
+const SETUP_DIALOG_PATH := "res://addons/anvil_mcp/editor/anvil_setup_dialog.gd"
 ## Ajustes del editor (de esta máquina). El puerto viejo del agente se toma la primera vez.
 const KEY_PORT := "anvil_mcp/port"
 const OLD_KEY_PORT := "godot_agent/mcp/port"
@@ -69,6 +70,7 @@ func _enter_tree() -> void:
 	add_child(anvil)
 	anvil.start()
 	add_tool_menu_item(_menu_label(), _copy_config)
+	add_tool_menu_item(_setup_menu_label(), _open_setup_dialog)
 	add_tool_menu_item(_approve_menu_label(), _review_held_tools)
 	add_tool_menu_item(_mode_menu_label(), _toggle_external_mode)
 	_setup_status_button()
@@ -89,6 +91,7 @@ func _exit_tree() -> void:
 		load(STATUS_BUTTON_PATH).detach_from_editor(self, _status_button, _status_in_bottom_bar)
 	_status_button = null
 	remove_tool_menu_item(_menu_label())
+	remove_tool_menu_item(_setup_menu_label())
 	remove_tool_menu_item(_approve_menu_label())
 	remove_tool_menu_item(_mode_menu_label())
 	if _export_plugin:
@@ -121,6 +124,11 @@ static func _approve_menu_label() -> String:
 	return I18n.t("AnvilMcp: approve the project's tools…")
 
 
+static func _setup_menu_label() -> String:
+	var I18n: Script = load(I18N_PATH)
+	return I18n.t("AnvilMcp: setup agents & doctor…")
+
+
 static func _mode_menu_label() -> String:
 	var I18n: Script = load(I18N_PATH)
 	return I18n.t("AnvilMcp: toggle external agents Auto mode")
@@ -143,6 +151,7 @@ func _setup_status_button() -> void:
 	_status_button = script.new()
 	_status_button.set(&"state_provider", _status_state)
 	_status_button.connect(&"toggle_mode_requested", _toggle_external_mode)
+	_status_button.connect(&"setup_requested", _open_setup_dialog)
 	_status_button.connect(&"copy_config_requested", _copy_config)
 	_status_button.connect(&"approve_tools_requested", _review_held_tools)
 	_status_in_bottom_bar = bool(script.call(&"attach_to_editor", self, _status_button))
@@ -152,13 +161,29 @@ func _setup_status_button() -> void:
 func _status_state() -> Dictionary:
 	var listening: bool = is_instance_valid(anvil) and bool(anvil.call(&"is_listening"))
 	var held: Array = anvil.call(&"held_project_tools") if is_instance_valid(anvil) else []
+	var anvil_script: Script = load(ANVIL_PATH)
+	var editors_dir: String = str(anvil_script.call(&"editors_dir")) if anvil_script else ""
 	return {
 		"listening": listening,
 		"port": int(anvil.call(&"port")) if listening else 0,
 		"url": str(anvil.call(&"url")) if listening else "",
 		"mode": _external_mode(),
 		"held_count": held.size(),
+		"editor_record": editors_dir.path_join("%d.json" % OS.get_process_id()) if not editors_dir.is_empty() else "",
+		"connection_path": ProjectSettings.globalize_path("res://.godot/anvil_mcp/connection.json"),
 	}
+
+
+func _open_setup_dialog() -> void:
+	var dialog: AcceptDialog = load(SETUP_DIALOG_PATH).new()
+	dialog.set(&"state_provider", _status_state)
+	dialog.set(&"entry_provider", func() -> Dictionary:
+		return anvil.call(&"stdio_entry") if is_instance_valid(anvil) else {})
+	dialog.call(&"refresh")
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free())
+	EditorInterface.popup_dialog_centered(dialog, Vector2i(620, 480))
 
 
 func _refresh_status() -> void:
