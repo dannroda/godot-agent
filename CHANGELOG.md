@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-10
+
 ### Added
 
 - **Auto mode for external agents in AnvilMcp.** External MCP clients (Antigravity, Claude Code, Codex, etc.) can now be switched between **Ask** (default) and **Auto** on this machine via **Editor Settings → Anvil Mcp → External Mode**, **Project → Tools → AnvilMcp: toggle external agents Auto mode**, or the **Switch to Auto (allow edits & run)** button in the permission dialog. In **Auto**, scene/file edits, running the game, project settings and approved project tools run without prompting; restarting the editor and installing addons still ask.
