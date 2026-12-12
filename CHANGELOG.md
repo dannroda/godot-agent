@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-12
+
 ### Fixed
 
 - **Antigravity 1.5: MCP tools ask like shell commands.** `agy acp` 1.5 sends every MCP call as `call_mcp_tool` with the server in its input, and the harness took them for terminal commands: each one asked, with no option to remember it. They are recognized again: board reads (Scope Compass) go to Read, `godot.*` tools are decided by AnvilMcp, and other servers to their own MCP group, where «always» can be chosen. Cards show `server.tool`.
