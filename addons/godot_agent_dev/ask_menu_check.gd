@@ -4,8 +4,8 @@ extends RefCounted
 ## 1. FileSystem: con un archivo seleccionado, el clic derecho del árbol (item_mouse_selected) arma el
 ##    menú con el ítem del plugin; apretarlo deja «@res://… » en el composer.
 ## 2. Dock Escena: con un nodo seleccionado, rmb_pressed del SceneTreeEditor; deja «@Ruta ».
-## 3. Script Editor: una selección real en el CodeEdit y un clic derecho sobre ella (gui_input); deja el
-##    bloque con @archivo y las líneas.
+## 3. Script Editor: una selección real en el CodeEdit y un clic derecho sobre ella (gui_input); deja un
+##    chip de código con el bloque (@archivo y las líneas) y el composer vacío.
 ## En cada caso el composer de la pestaña activa recibe el texto sin mandarlo (sigue sin turno) y el dock,
 ## escondido detrás de otra pestaña de su ranura antes del clic, queda al frente.
 
@@ -116,7 +116,11 @@ func _script_case() -> void:
 	if not code.has_selection():
 		failures.append("Script Editor: el clic derecho sacó la selección")
 	await _press_item("Script Editor")
-	await _expect("Script Editor", "@%s (lines 3-4):\n```gdscript\nfunc jump() -> void:\n\tprint(\"jump\")\n```\n" % SCRIPT_PATH)
+	await _expect("Script Editor", "")
+	var block := "@%s (lines 3-4):\n```gdscript\nfunc jump() -> void:\n\tprint(\"jump\")\n```\n" % SCRIPT_PATH
+	var chips: Array = (_dock.get(&"_code") as Dictionary).values().map(func(chip: Dictionary) -> String: return "%s:%d %s" % [chip.path, chip.line, chip.block.text])
+	if chips != ["%s:3 %s" % [SCRIPT_PATH, block]]:
+		failures.append("Script Editor: se esperaba un chip de código en la línea 3 con %s y hay %s" % [JSON.stringify(block), JSON.stringify(chips)])
 
 
 ## Composer vacío y el dock tapado por otra pestaña de su ranura, para ver que el ítem lo trae al frente.

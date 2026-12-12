@@ -121,6 +121,8 @@ const PromptQueue := preload("../../session/prompt_queue.gd")
 const PromptQueueView := preload("prompt_queue_view.gd")
 const ReviewPanel := preload("review_panel.gd")
 const FlipbookDialog := preload("../flipbook_dialog.gd")
+const QuotaNotices := preload("quota_notices.gd")
+const ChipOpener := preload("chip_opener.gd")
 const QuotaRing := preload("quota_ring.gd")
 const RemoteControlBanner := preload("remote_control_banner.gd")
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
@@ -321,13 +323,7 @@ var _quota_timer: Timer
 var _account_switch: MenuButton
 var _account_switch_choices: Array[Dictionary] = []
 var _quota_state: int = QuotaMonitor.QuotaState.UNKNOWN
-## Ventanas ya avisadas en este ciclo: {ventana: resets_at}. Al reiniciarse la ventana cambia
-## resets_at y vuelve a avisar. Dos reinicios a menos de QUOTA_CYCLE_SLACK_S son el mismo ciclo: el
-## /usage del CLI lo da al minuto y los turnos, al segundo.
-var _quota_warned: Dictionary = {}
-## Toasts ya mostrados ("ventana@resets_at"): las pestañas de la misma cuenta no los repiten.
-static var _quota_toasts: Dictionary = {}
-const QUOTA_CYCLE_SLACK_S := 3600
+var _quota_notices := QuotaNotices.new()
 var _delete_session_dialog: ConfirmationDialog
 ## Para pegar el código de la página de login (se arma la primera vez).
 var _login_code_dialog: ConfirmationDialog
@@ -536,7 +532,7 @@ func _ready() -> void:
 	_model.usage_changed.connect(_composer.set_usage)
 	_model.usage_changed.connect(func(used: int, total: int) -> void:
 		if _context_watch.update(used, total) and not _model.replaying:
-			_toast(I18n.t("«%s»: context at %d %%.") % [_model.title, _context_watch.percent()]))
+			QuotaNotices.toast(I18n.t("«%s»: context at %d %%.") % [_model.title, _context_watch.percent()]))
 	_context_watch.changed.connect(_refresh_handoff_banner)
 	_model.state_changed.connect(func(_state: SessionModel.SessionState) -> void: _refresh_handoff_banner())
 	_model.entries_cleared.connect(func() -> void:
@@ -1051,31 +1047,11 @@ func _on_quota_changed() -> void:
 		_quota_timer.stop()
 
 
-## Un aviso por ventana (5 h, semana, semana del modelo en uso) al pasar el umbral de aviso: en el
-## chat de la sesión y como toast del editor, una vez por ciclo de la ventana. La cuota guardada de
-## antes (stale) no avisa: puede ser vieja.
 func _warn_quota_windows() -> void:
-	var quota := _controller.quota
-	if quota.is_stale() or quota.is_limited():
-		return
-	for window: String in [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY] + Array(quota.model_windows()):
-		var used := quota.utilization(window)
-		var cycle := quota.resets_at(window)
-		if not quota.applies(window) or used < quota.warn_threshold or absi(int(_quota_warned.get(window, -QUOTA_CYCLE_SLACK_S * 2)) - cycle) < QUOTA_CYCLE_SLACK_S:
-			continue
-		_quota_warned[window] = cycle
-		var text := I18n.t("Plan quota: %s") % quota.describe_window(window)
-		_model.add_notice(text, ChatEntry.NoticeLevel.WARNING)
-		# Por hora de reinicio redondeada: otra pestaña de la misma cuenta lo ve igual aunque la precisión difiera.
-		var key := "%s@%d" % [window, roundi(cycle / float(QUOTA_CYCLE_SLACK_S))]
-		if not _quota_toasts.has(key):
-			_quota_toasts[key] = true
-			_toast(text)
-
-
-func _toast(text: String) -> void:
-	if Engine.is_editor_hint() and AgentTheme.editor():
-		AgentTheme.editor().get_editor_toaster().push_toast(text, 1)  # SEVERITY_WARNING: EditorToaster no existe en la app
+	for notice: Dictionary in _quota_notices.check(_controller.quota):
+		_model.add_notice(notice.text, ChatEntry.NoticeLevel.WARNING)
+		if notice.toast:
+			QuotaNotices.toast(notice.text)
 
 
 func _on_quota_tick() -> void:
@@ -2614,46 +2590,21 @@ func _on_chip_removed(chip_id: String) -> void:
 	_refresh_chips()
 
 
-## Click en un chip: la escena se abre, la selección se muestra en el inspector, un archivo se abre
-## donde corresponde (fuera del proyecto, en el gestor de archivos) y una imagen en el visor.
+## Click en un chip: lleva a lo que nombra (ChipOpener); una imagen, al visor.
 func _on_chip_pressed(chip_id: String) -> void:
-	var editor := AgentTheme.editor()
 	match chip_id:
 		CHIP_SCENE:
-			if editor:
-				_open_in_editor(EditorContext.current_scene_path())
+			if AgentTheme.editor():
+				ChipOpener.open_path(EditorContext.current_scene_path())
 		CHIP_SELECTION:
-			var nodes: Array = editor.get_selection().get_selected_nodes() if editor else []
-			if not nodes.is_empty():
-				editor.set_main_screen_editor("3D" if nodes[0] is Node3D else "2D")
-				editor.edit_node(nodes[0])
+			ChipOpener.show_selection()
 		_ when chip_id.begins_with(CHIP_IMAGE_PREFIX):
-			var image: Image = _images.get(chip_id, {}).get("image")
-			if image:
-				ImageViewer.open(image, str(_images[chip_id].label), self)
+			if _images.has(chip_id):
+				ImageViewer.open(_images[chip_id].image, str(_images[chip_id].label), self)
 		_ when chip_id.begins_with(CHIP_FILE_PREFIX):
-			_open_in_editor(chip_id.trim_prefix(CHIP_FILE_PREFIX))
+			ChipOpener.open_path(chip_id.trim_prefix(CHIP_FILE_PREFIX))
 		_ when chip_id.begins_with(CHIP_CODE_PREFIX):
-			var code: Dictionary = _code.get(chip_id, {})
-			if editor and ResourceLoader.exists(str(code.get("path", ""))):
-				editor.edit_script(load(code.path), int(code.line))
-
-
-## Una escena se abre en su pestaña; un script o un recurso, en su editor; lo demás se marca en el
-## FileSystem. Fuera del proyecto (o en la app), en el gestor de archivos.
-func _open_in_editor(path: String) -> void:
-	var editor := AgentTheme.editor()
-	if not path.begins_with("res://") or editor == null:
-		OS.shell_show_in_file_manager(ProjectSettings.globalize_path(path))
-		return
-	if path.get_extension() in ["tscn", "scn"]:
-		editor.open_scene_from_path(path)
-		var root: Node = editor.get_edited_scene_root()
-		editor.set_main_screen_editor("3D" if root is Node3D else "2D")
-	elif ResourceLoader.exists(path) and path.get_extension() not in ["png", "jpg", "jpeg", "webp", "svg", "glb", "gltf", "wav", "ogg", "mp3"]:
-		editor.edit_resource(load(path))
-	else:
-		editor.get_file_system_dock().navigate_to_path(path)
+			ChipOpener.open_script(str(_code.get(chip_id, {}).get("path", "")), int(_code.get(chip_id, {}).get("line", 1)))
 
 
 ## "+ contexto": script actual, un archivo del proyecto, una captura del viewport o del juego.
@@ -2775,18 +2726,10 @@ func attach_image(image: Image, label: String, tooltip: String = "") -> void:
 		"label": label,
 		"tooltip": tooltip if not tooltip.is_empty() else "%s, %dx%d" % [label, fitted.get_width(), fitted.get_height()],
 		"image": fitted,
-		"icon": _thumbnail(fitted),
+		"icon": ChipOpener.thumbnail(fitted),
 		"block": {"type": "image", "mimeType": "image/png", "data": Marshalls.raw_to_base64(fitted.save_png_to_buffer())},
 	}
 	_refresh_chips()
-
-
-## La miniatura del chip: la imagen a la altura del texto, para reconocerla sin abrirla.
-static func _thumbnail(image: Image) -> Texture2D:
-	var thumb := image.duplicate() as Image
-	var scale := minf(AgentTheme.px(18) / float(maxi(1, thumb.get_height())), AgentTheme.px(40) / float(maxi(1, thumb.get_width())))
-	thumb.resize(maxi(1, roundi(thumb.get_width() * scale)), maxi(1, roundi(thumb.get_height() * scale)), Image.INTERPOLATE_BILINEAR)
-	return ImageTexture.create_from_image(thumb)
 
 
 func _capture_game() -> void:
