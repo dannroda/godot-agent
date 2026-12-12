@@ -4,9 +4,10 @@ extends EditorPlugin
 ## con load() para que habilitar el plugin no recompile todo lo que nombra (m16-15).
 
 const ANVIL_PATH := "res://addons/anvil_mcp/mcp/anvil.gd"
-const EXPORT_PLUGIN_PATH := "res://addons/anvil_mcp/export/anvil_export_plugin.gd"
+const EXPORT_PLUGIN_PATH := "res://addons/anvil_mcp/editor/anvil_export_plugin.gd"
 const STATUS_BUTTON_PATH := "res://addons/anvil_mcp/editor/anvil_status_button.gd"
 const SETUP_DIALOG_PATH := "res://addons/anvil_mcp/editor/anvil_setup_dialog.gd"
+const SETUP_PATH := "res://addons/anvil_mcp/editor/anvil_setup.gd"
 ## Ajustes del editor (de esta máquina). El puerto viejo del agente se toma la primera vez.
 const KEY_PORT := "anvil_mcp/port"
 const OLD_KEY_PORT := "godot_agent/mcp/port"
@@ -78,6 +79,7 @@ func _enter_tree() -> void:
 		settings.settings_changed.connect(_refresh_status)
 	anvil.project_tools_changed.connect(_refresh_status)
 	_announce_held_tools.call_deferred()
+	_repair_agent_configs.call_deferred()
 	_export_plugin = load(EXPORT_PLUGIN_PATH).new()
 	_export_plugin.remove_playtest_autoload = anvil.remove_playtest_autoload
 	add_export_plugin(_export_plugin)
@@ -172,6 +174,15 @@ func _status_state() -> Dictionary:
 		"editor_record": editors_dir.path_join("%d.json" % OS.get_process_id()) if not editors_dir.is_empty() else "",
 		"connection_path": ProjectSettings.globalize_path("res://.godot/anvil_mcp/connection.json"),
 	}
+
+
+## Las configs de agentes que apuntaban a un Godot que ya no está pasan a este (anvil_setup.gd).
+func _repair_agent_configs() -> void:
+	if not is_instance_valid(anvil):
+		return
+	var I18n: Script = load(I18N_PATH)
+	for path: String in load(SETUP_PATH).repair_agents(anvil.call(&"stdio_entry"), ProjectSettings.globalize_path("res://")):
+		print(I18n.t("AnvilMcp: the `godot` entry in %s pointed to a Godot that no longer exists; it now uses %s. Restart the agent to reconnect.") % [path, OS.get_executable_path()])
 
 
 func _open_setup_dialog() -> void:

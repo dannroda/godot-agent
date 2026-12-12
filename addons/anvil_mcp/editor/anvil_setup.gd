@@ -91,6 +91,52 @@ static func install_agent(target: Dictionary, expected_entry: Dictionary) -> Dic
 	return {"ok": true, "error": "", "path": path}
 
 
+## Al abrir el editor: las entradas `godot` nuestras (las que corren el shim) cuyo ejecutable ya no
+## existe (se actualizó o borró esa versión de Godot) pasan a este editor, también la por proyecto de
+## Claude Code (configs de antes de m13-37). Una que apunta a otro Godot instalado queda: si no, abrir
+## proyectos con versiones distintas la cambiaría cada vez. Devuelve los archivos que reescribió.
+static func repair_agents(expected_entry: Dictionary, project_path: String, home_dir: String = "", env: Dictionary = {}) -> PackedStringArray:
+	var repaired: PackedStringArray = []
+	var command := str(expected_entry.get("command", ""))
+	if command.is_empty():
+		return repaired
+	for target: Dictionary in agent_targets(home_dir, env):
+		var fmt := str(target.get("format", ""))
+		var path := str(target.path)
+		if fmt == "toml_codex" or not FileAccess.file_exists(path):
+			continue
+		var parsed: Variant = _parse_json(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			continue
+		var root := parsed as Dictionary
+		var changed := false
+		var section: Variant = root.get(str(target.root_key))
+		if section is Dictionary and _is_broken_shim(fmt, (section as Dictionary).get(McpServer.SERVER_NAME)):
+			(section as Dictionary)[McpServer.SERVER_NAME] = _entry_for_format(fmt, expected_entry)
+			changed = true
+		var projects: Variant = root.get("projects") if target.id == "claude" else null
+		var project: Variant = (projects as Dictionary).get(project_path.trim_suffix("/")) if projects is Dictionary else null
+		var legacy: Variant = (project as Dictionary).get("mcpServers") if project is Dictionary else null
+		if legacy is Dictionary and _is_broken_shim(fmt, (legacy as Dictionary).get(McpServer.SERVER_NAME)):
+			(legacy as Dictionary)[McpServer.SERVER_NAME]["command"] = command
+			changed = true
+		if changed and _write_atomic(path, JSON.stringify(root, "  ") + "\n") == OK:
+			repaired.append(path)
+	return repaired
+
+
+static func _is_broken_shim(fmt: String, entry: Variant) -> bool:
+	if not entry is Dictionary:
+		return false
+	var command: Variant = (entry as Dictionary).get("command")
+	var args: Variant = (entry as Dictionary).get("args", [])
+	if fmt == "json_opencode" and command is Array and not (command as Array).is_empty():
+		args = (command as Array).slice(1)
+		command = (command as Array)[0]
+	return command is String and args is Array and "res://mcp_stdio_shim.gd" in args \
+		and str(command).is_absolute_path() and not FileAccess.file_exists(str(command))
+
+
 ## Diagnóstico de la cadena completa de AnvilMcp (Doctor).
 static func diagnose(state: Dictionary, expected_entry: Dictionary, home_dir: String = "", env: Dictionary = {}) -> Array[Dictionary]:
 	var checks: Array[Dictionary] = []

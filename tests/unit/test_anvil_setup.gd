@@ -61,6 +61,49 @@ func test_install_and_inspect_json_and_opencode_preserves_siblings() -> void:
 	_rm_tree(home)
 
 
+## Al abrir el editor, las entradas del shim con un Godot que ya no existe pasan a este; las demás quedan.
+func test_repair_agents_fixes_only_broken_shim_entries() -> void:
+	var home := _make_tmp_home("repair")
+	var env := {"HOME": home, "XDG_CONFIG_HOME": home.path_join(".config")}
+	var gone := home.path_join("godot-4.8-rc3")
+	var other := home.path_join("godot-4.7")
+	FileAccess.open(other, FileAccess.WRITE).close()
+	var shim_args: Array = SAMPLE_ENTRY.args
+	var by_id := {}
+	for t: Dictionary in AnvilSetup.agent_targets(home, env):
+		by_id[t.id] = t
+	var claude_path := str(by_id["claude"].path)
+	var f := FileAccess.open(claude_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({
+		"mcpServers": {"godot": {"command": gone, "args": shim_args}},
+		"projects": {
+			"/p/game": {"mcpServers": {"godot": {"command": gone, "args": shim_args, "env": {"K": "v"}}}},
+			"/p/other": {"mcpServers": {"godot": {"command": gone, "args": shim_args}}},
+		},
+	}))
+	f.close()
+	var cursor_path := str(by_id["cursor"].path)
+	DirAccess.make_dir_recursive_absolute(cursor_path.get_base_dir())
+	f = FileAccess.open(cursor_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"mcpServers": {"godot": {"command": other, "args": shim_args}}}))
+	f.close()
+	var agy_path := str(by_id["agy"].path)
+	DirAccess.make_dir_recursive_absolute(agy_path.get_base_dir())
+	f = FileAccess.open(agy_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"mcpServers": {"godot": {"command": gone, "args": ["mine.gd"]}}}))
+	f.close()
+
+	var repaired := AnvilSetup.repair_agents(SAMPLE_ENTRY, "/p/game/", home, env)
+	assert_eq(Array(repaired), [claude_path], "solo reescribe la config con entradas rotas del shim")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(claude_path))
+	assert_eq(str(saved.mcpServers.godot.command), "/usr/bin/godot", "la global pasa a este editor")
+	assert_eq(str(saved.projects["/p/game"].mcpServers.godot.command), "/usr/bin/godot", "la vieja por proyecto también")
+	assert_eq(str(saved.projects["/p/game"].mcpServers.godot.env.K), "v", "conserva su env")
+	assert_eq(str(saved.projects["/p/other"].mcpServers.godot.command), gone, "la de otro proyecto queda para cuando se abra")
+	assert_eq(AnvilSetup.repair_agents(SAMPLE_ENTRY, "/p/game", home, env).size(), 0, "la segunda vez no hay nada que reparar")
+	_rm_tree(home)
+
+
 func test_install_and_update_codex_toml() -> void:
 	var home := _make_tmp_home("codex")
 	var targets := AnvilSetup.agent_targets(home, {"HOME": home, "CODEX_HOME": home.path_join(".codex")})

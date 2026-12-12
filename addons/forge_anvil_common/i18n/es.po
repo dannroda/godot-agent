@@ -7359,3 +7359,6 @@ msgstr "Desactualizado"
 
 msgid "Invalid config"
 msgstr "Config inválida"
+
+msgid "AnvilMcp: the `godot` entry in %s pointed to a Godot that no longer exists; it now uses %s. Restart the agent to reconnect."
+msgstr "AnvilMcp: la entrada `godot` de %s apuntaba a un Godot que ya no existe; ahora usa %s. Reiniciá el agente para que se vuelva a conectar."

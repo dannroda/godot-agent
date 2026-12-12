@@ -4,7 +4,7 @@ extends Node
 ## Vive como hijo del EditorPlugin de plugin.gd, que no referencia nada por tipo para que habilitar
 ## el plugin no recompile todo esto (m16-15).
 
-const AgentExportPlugin := preload("export/agent_export_plugin.gd")
+const AgentExportPlugin := preload("editor/agent_export_plugin.gd")
 const PlaytestState := preload("session/playtest_state.gd")
 const EditorSurfaces := preload("ui/editor_surfaces.gd")
 const AgentIcon := preload("ui/agent_icon.gd")

@@ -1,6 +1,6 @@
 extends "test_case.gd"
 
-const Patcher := preload("res://addons/forge_agent/export/export_presets_patcher.gd")
+const Patcher := preload("res://addons/forge_agent/editor/export_presets_patcher.gd")
 
 const PRESETS := """[preset.0]
 
