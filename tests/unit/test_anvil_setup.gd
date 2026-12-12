@@ -68,6 +68,9 @@ func test_repair_agents_fixes_only_broken_shim_entries() -> void:
 	var gone := home.path_join("godot-4.8-rc3")
 	var other := home.path_join("godot-4.7")
 	FileAccess.open(other, FileAccess.WRITE).close()
+	var current := home.path_join("godot-4.8")
+	FileAccess.open(current, FileAccess.WRITE).close()
+	var entry := {"command": current, "args": SAMPLE_ENTRY.args}
 	var shim_args: Array = SAMPLE_ENTRY.args
 	var by_id := {}
 	for t: Dictionary in AnvilSetup.agent_targets(home, env):
@@ -93,14 +96,14 @@ func test_repair_agents_fixes_only_broken_shim_entries() -> void:
 	f.store_string(JSON.stringify({"mcpServers": {"godot": {"command": gone, "args": ["mine.gd"]}}}))
 	f.close()
 
-	var repaired := AnvilSetup.repair_agents(SAMPLE_ENTRY, "/p/game/", home, env)
+	var repaired := AnvilSetup.repair_agents(entry, "/p/game/", home, env)
 	assert_eq(Array(repaired), [claude_path], "solo reescribe la config con entradas rotas del shim")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(claude_path))
-	assert_eq(str(saved.mcpServers.godot.command), "/usr/bin/godot", "la global pasa a este editor")
-	assert_eq(str(saved.projects["/p/game"].mcpServers.godot.command), "/usr/bin/godot", "la vieja por proyecto también")
+	assert_eq(str(saved.mcpServers.godot.command), current, "la global pasa a este editor")
+	assert_eq(str(saved.projects["/p/game"].mcpServers.godot.command), current, "la vieja por proyecto también")
 	assert_eq(str(saved.projects["/p/game"].mcpServers.godot.env.K), "v", "conserva su env")
 	assert_eq(str(saved.projects["/p/other"].mcpServers.godot.command), gone, "la de otro proyecto queda para cuando se abra")
-	assert_eq(AnvilSetup.repair_agents(SAMPLE_ENTRY, "/p/game", home, env).size(), 0, "la segunda vez no hay nada que reparar")
+	assert_eq(AnvilSetup.repair_agents(entry, "/p/game", home, env).size(), 0, "la segunda vez no hay nada que reparar")
 	_rm_tree(home)
 
 
