@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-12
+
 ### Changed
 
 - **One quota ring instead of two.** The ring next to the mode shows the fuller window, the 5-hour or the weekly one, and the popup marks which one it is. The ring and the popup bars now fill up as you use the quota; the texts still say how much is left («93 % left»).
