@@ -95,6 +95,9 @@ func apply(data: Dictionary) -> void:
 		tool_name = meta.claudeCode.toolName
 	if meta is Dictionary and meta.get("mcp") is Dictionary and not str(meta.mcp.get("server", "")).is_empty() and not str(meta.mcp.get("tool", "")).is_empty():
 		mcp_display = "%s.%s" % [meta.mcp.server, meta.mcp.tool]
+	# `agy acp` 1.5: name call_mcp_tool y el server y la tool en rawInput.
+	if data.get("name") == "call_mcp_tool" and raw_input is Dictionary and not str(raw_input.get("ServerName", "")).is_empty() and not str(raw_input.get("ToolName", "")).is_empty():
+		mcp_display = "%s.%s" % [raw_input.ServerName, raw_input.ToolName]
 
 
 func is_subagent() -> bool:

@@ -91,6 +91,14 @@ func test_kind_mapping() -> void:
 	assert_true(PermissionPolicy.is_godot_mcp_tool({"title": "Run mcp_godot_validate_scripts", "kind": "other"}), "agy acp: por el título si no trae name")
 	assert_false(PermissionPolicy.is_godot_mcp_tool({"name": "mcp_godot_docs_search", "title": "Run mcp_godot_docs_search", "kind": "other"}), "agy acp: un server de terceros godot_docs no")
 	var agy_blender := {"title": "blender_get_scene", "kind": "other", "_meta": {"mcp": {"tool": "get_scene", "server": "blender"}}}
+	# `agy acp` 1.5: name call_mcp_tool, kind execute y el server en rawInput.ServerName.
+	var agy_call := func(server: String, tool: String) -> Dictionary:
+		return {"name": "call_mcp_tool", "kind": "execute", "title": "MCP Tool " + tool, "rawInput": {"ServerName": server, "ToolName": tool, "Arguments": {}}}
+	assert_true(PermissionPolicy.is_godot_mcp_tool(agy_call.call("godot", "run_scene")), "agy 1.5: tool del addon")
+	assert_eq(PermissionPolicy.group_for_tool_call(agy_call.call("scompass", "list_docs")), PermissionPolicy.GROUP_READ, "agy 1.5: leer el tablero")
+	assert_eq(PermissionPolicy.group_for_tool_call(agy_call.call("scompass", "add_task")), PermissionPolicy.mcp_group("scompass"), "agy 1.5: escribir el tablero")
+	assert_eq(PermissionPolicy.group_for_tool_call(agy_call.call("blender", "list_docs")), PermissionPolicy.mcp_group("blender"), "agy 1.5: el mismo nombre en otro server no es del tablero")
+	assert_false(PermissionPolicy.is_godot_mcp_tool({"name": "run_command", "kind": "execute", "title": "MCP Tool x", "rawInput": {"ServerName": "godot"}}), "solo call_mcp_tool")
 	assert_false(PermissionPolicy.is_godot_mcp_tool(agy_blender), "Antigravity: una de terceros no es del addon")
 	assert_eq(PermissionPolicy.group_for_tool_call(agy_blender), PermissionPolicy.mcp_group("blender"), "va al grupo de su server")
 	assert_false(PermissionPolicy.is_godot_mcp_tool({"title": "godot_thing", "kind": "other"}), "sin _meta no se adivina por el título")
@@ -129,3 +137,6 @@ func test_antigravity_tool_display_name() -> void:
 	var plain := ToolCall.new()
 	plain.apply({"toolCallId": "t2", "title": "mcp__blender__get_scene"})
 	assert_eq(plain.display_name(), "blender.get_scene", "Claude Code sigue igual")
+	var agy := ToolCall.new()
+	agy.apply({"toolCallId": "t3", "name": "call_mcp_tool", "kind": "execute", "title": "MCP Tool list_docs", "rawInput": {"ServerName": "scompass", "ToolName": "list_docs", "Arguments": {}}})
+	assert_eq(agy.display_name(), "scompass.list_docs", "agy acp 1.5: server y tool de rawInput")

@@ -181,6 +181,10 @@ func set_matrix_value(group: String, mode: SessionModel.HarnessMode, value: Stri
 
 ## Grupo de un tool call de ACP según su kind (las tools `godot.*` las decide el server MCP).
 ## Las tools de un MCP server de terceros van al grupo de ese server.
+## Nombre de la tool con la que `agy acp` 1.5 llama a cualquier tool MCP (kind execute).
+const AGY_MCP_CALL := "call_mcp_tool"
+
+
 static func group_for_tool_call(tool_call: Dictionary) -> String:
 	var meta: Variant = tool_call.get("_meta")
 	if meta is Dictionary and meta.get("claudeCode") is Dictionary and str(meta.claudeCode.get("toolName", "")) in ToolCall.SUBAGENT_TOOLS:
@@ -227,15 +231,24 @@ static func mcp_tool_of(tool_call: Dictionary) -> String:
 			return short.substr(short.find(".") + 1)
 	if meta is Dictionary and meta.get("mcp") is Dictionary:
 		return str(meta.mcp.get("tool", ""))
-	return ""
+	return str(_agy_mcp_call(tool_call).get("ToolName", ""))
 
 
-## El server de `_meta.mcp.server` (Antigravity), o "".
+## El server de `_meta.mcp.server` (Antigravity), o "". `agy acp` 1.5 manda en cambio
+## `name: call_mcp_tool` con `rawInput.ServerName`: es el server en el que corre la llamada.
 static func _meta_mcp_server(tool_call: Dictionary) -> String:
 	var meta: Variant = tool_call.get("_meta")
 	if meta is Dictionary and meta.get("mcp") is Dictionary:
 		return str(meta.mcp.get("server", ""))
-	return ""
+	return str(_agy_mcp_call(tool_call).get("ServerName", ""))
+
+
+## `rawInput` de una llamada MCP de `agy acp` 1.5 ({ServerName, ToolName, Arguments}), o {}.
+static func _agy_mcp_call(tool_call: Dictionary) -> Dictionary:
+	var raw: Variant = tool_call.get("rawInput")
+	if tool_call.get("name") == AGY_MCP_CALL and raw is Dictionary and raw.get("ServerName") is String:
+		return raw
+	return {}
 
 
 static func mcp_group(server: String) -> String:
