@@ -513,6 +513,46 @@ static func parse_antigravity_usage(text: String) -> Dictionary:
 	return groups
 
 
+## `claude -p /usage` (Claude Code, local y sin tokens): las líneas de cada ventana, con la hora de
+## reinicio en la zona del sistema, como Claude Code las escribe:
+##   Current session: 42% used · 59m of 5h · resets Dec 12, 7:10am (America/Argentina/Buenos_Aires)
+##   Current week (all models): 30% used · day 3 of 7 · resets Dec 17, 2am (…)
+## Una semana de un solo modelo se lee por el nombre entre paréntesis («Current week (Fable)»).
+## Devuelve {five_hour|seven_day|<ventana de MODEL_WINDOWS>: {utilization 0–1, resets_at}}; {} si no
+## entiende el texto (otro formato, sin login o con API key).
+static func parse_claude_usage(text: String, now: int) -> Dictionary:
+	var windows: Dictionary = {}
+	var line_re := RegEx.create_from_string("(?im)^\\s*Current (session|week)(?:\\s*\\(([^)]+)\\))?:\\s*(\\d+(?:\\.\\d+)?)\\s*% used(.*)$")
+	var date_re := RegEx.create_from_string("(?i)resets\\s+([a-z]{3})[a-z]*\\s+(\\d{1,2})(?:,\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm))?")
+	for found: RegExMatch in line_re.search_all(text):
+		var window := WINDOW_CURRENT
+		if found.get_string(1).to_lower() == "week":
+			var scope := found.get_string(2).to_lower()
+			window = WINDOW_WEEKLY if scope.is_empty() or "all" in scope else ""
+			for model_window: String in MODEL_WINDOWS:
+				if window.is_empty() and str(MODEL_WINDOWS[model_window]).to_lower() in scope:
+					window = model_window
+		if window.is_empty():
+			continue
+		var rest := found.get_string(4)
+		var reset := 0
+		var date := date_re.search(rest)
+		var month := MONTHS.find(date.get_string(1).to_lower()) + 1 if date else 0
+		if month > 0:
+			var hour := int(date.get_string(3)) % 12 + (12 if date.get_string(5).to_lower() == "pm" else 0)
+			var offset := _utc_offset_s()
+			var year := int(Time.get_datetime_dict_from_unix_time(now + offset).year)
+			var at := {"year": year, "month": month, "day": int(date.get_string(2)), "hour": hour, "minute": int(date.get_string(4)), "second": 0}
+			reset = Time.get_unix_time_from_datetime_dict(at) - offset
+			if reset < now - 86400:  # «Jan 2» visto en diciembre: el año que viene
+				at.year = year + 1
+				reset = Time.get_unix_time_from_datetime_dict(at) - offset
+		else:
+			reset = parse_reset_time(rest, now)  # «resets 7:10am»: hoy o mañana
+		windows[window] = {"utilization": clampf(float(found.get_string(3)) / 100.0, 0.0, 1.0), "resets_at": reset}
+	return windows
+
+
 ## Las ventanas del grupo del modelo en uso: Argon tiene su semana aparte y comparte las 5 h con el
 ## grupo de Gemini; Claude y GPT van juntos; el resto es el grupo de Gemini.
 ## `agy usage --json`: `command.data.groups[]` con `buckets[]` ({window "5h"|"weekly",

@@ -1,14 +1,17 @@
 @tool
 extends "agent_adapter.gd"
-## Claude Code (claude-agent-acp): la cuota llega sola en `usage_update._meta["_claude/rateLimit"]`,
-## la cuenta se pregunta al CLI `claude` y la sesión lleva las skills apagadas y el pedido de permiso
-## para cada subagente.
+## Claude Code (claude-agent-acp): la cuota llega sola en `usage_update._meta["_claude/rateLimit"]`
+## con cada turno; antes del primero se le pide al CLI (`claude -p /usage`, local y sin tokens). La
+## cuenta también se pregunta al CLI `claude`, y la sesión lleva las skills apagadas y el pedido de
+## permiso para cada subagente.
 
 const SkillCatalog := preload("../../extensions/skill_catalog.gd")
 const PermissionPolicy := preload("../permission_policy.gd")
 const AgentProfile := preload("../../core/agent_profile.gd")
 const ProjectMemory := preload("../../core/project_memory.gd")
 const OutsideInput := preload("../outside_input.gd")
+const ClaudeCli := preload("../../extensions/claude_cli.gd")
+const QuotaMonitor := preload("../../core/quota_monitor.gd")
 
 
 func _init() -> void:
@@ -19,6 +22,22 @@ func _init() -> void:
 ## cuenta hasta que el próximo usage_update lo confirme.
 func model_changed(quota: RefCounted, model_name: String) -> void:
 	quota.call(&"select_model", model_name)
+
+
+## `/usage` del CLI en un proceso aparte: no entra en el contexto de la sesión (en la sesión sí entraba,
+## m12-55), no deja una sesión guardada y no levanta los MCP servers. `until_data`: solo hace falta
+## hasta que lleguen los usage_update de los turnos.
+## shortcut: se lee el texto que Claude Code escribe para personas; si cambia, el anillo queda gris
+## como antes y el canal de cuota del log lo dice.
+func quota_process(_command: String) -> Dictionary:
+	var claude := ClaudeCli.find()
+	if claude.is_empty():
+		return {}
+	return {"program": claude, "args": ["-p", "/usage", "--output-format", "text", "--no-session-persistence", "--strict-mcp-config"], "until_data": true}
+
+
+func read_quota(text: String, quota: RefCounted, _model: RefCounted, _model_name: String) -> void:
+	quota.call(&"observe_windows", QuotaMonitor.parse_claude_usage(text, int(quota.get(&"now_provider").call())), text)
 
 
 func reads_account_from_cli() -> bool:

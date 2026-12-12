@@ -73,6 +73,17 @@ func _ready() -> void:
 		_diagnostic_button.text = "Report"
 	_diagnostic_button.pressed.connect(open_diagnostic_dialog)
 	_copy_button.add_sibling(_diagnostic_button)
+	# Guardar a mano (el log a disco está apagado por defecto): todas las entradas, con el raw si se ve.
+	var save := Button.new()
+	save.name = "SaveButton"
+	save.flat = true
+	save.tooltip_text = I18n.t("Save the log to a file…") + "\n" + I18n.t("Every entry in memory, with the full JSON-RPC messages if they are shown. Secrets are masked; the messages can carry conversation text and paths.")
+	if Engine.is_editor_hint():
+		save.icon = EditorInterface.get_editor_theme().get_icon(&"Save", &"EditorIcons")
+	else:
+		save.text = "Save"
+	save.pressed.connect(_on_save_pressed)
+	_copy_button.add_sibling(save)
 	_clear_button.pressed.connect(_on_clear_pressed)
 	if _log:
 		_log.entry_added.connect(_on_entry_added)
@@ -162,6 +173,26 @@ func _update_count() -> void:
 func _on_clear_pressed() -> void:
 	if _log:
 		_log.clear()
+
+
+func _on_save_pressed() -> void:
+	if _log == null:
+		return
+	var dialog := AgentTheme.file_dialog()
+	dialog.set(&"file_mode", FileDialog.FILE_MODE_SAVE_FILE)
+	dialog.set(&"access", FileDialog.ACCESS_FILESYSTEM)
+	dialog.set(&"current_file", "agent-log-%s.txt" % Time.get_datetime_string_from_system().replace(":", "-"))
+	dialog.set(&"filters", PackedStringArray(["*.txt, *.log ; " + I18n.t("Text")]))
+	dialog.title = I18n.t("Save the Agent Log")
+	add_child(dialog)
+	dialog.connect(&"file_selected", func(path: String) -> void:
+		var error := _log.save_as(path, _raw_toggle.button_pressed)
+		if error != OK:
+			push_warning("Agent Log: could not save %s (%s)" % [path, error_string(error)]))
+	dialog.visibility_changed.connect(func() -> void:
+		if not dialog.visible:
+			dialog.queue_free())
+	dialog.popup_file_dialog()
 
 
 func _on_copy_pressed() -> void:

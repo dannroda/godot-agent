@@ -309,7 +309,7 @@ func test_plan_import_gltf_copies_its_files() -> void:
 func test_permission_group() -> void:
 	var tool: Variant = ModelTools.new().tools()[0]
 	assert_eq(tool.group_of({"from": "res://a.glb", "to": "res://m"}), PermissionPolicy.GROUP_EDIT_FILES, "dentro del proyecto")
-	assert_eq(tool.group_of({"from": "/home/u/a.glb", "to": "res://m"}), PermissionPolicy.GROUP_SHELL, "desde afuera")
+	assert_eq(tool.group_of({"from": "/home/u/a.glb", "to": "res://m"}), PermissionPolicy.GROUP_EDIT_FILES, "desde afuera: solo entra un modelo válido, no pregunta como la shell")
 	assert_eq(tool.group_of({"from": "res://a.glb", "to": "res://m/a.glb", "replace": true}), PermissionPolicy.GROUP_SHELL, "reemplazar")
 
 

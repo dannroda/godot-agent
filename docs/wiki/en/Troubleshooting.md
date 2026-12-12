@@ -2,7 +2,7 @@
 
 [Home](Home.md) · [Español](../es/Problemas-frecuentes.md)
 
-Look at the **Agent Log** first: the `proc` channel shows the command that started the agent and its errors, and `acp` shows the protocol messages.
+Look at the **Agent Log** first: the `proc` channel shows the command that started the agent and its errors, and `acp` shows the protocol messages. The log lives in memory and is cleared when the editor closes: its **Save** button writes it to a file, and **Settings → Advanced → Also save the Agent Log to disk** keeps writing it to `user://godot_agent/logs/` (off by default).
 
 ## The agent doesn't start
 
@@ -36,9 +36,9 @@ Godot reads every gamepad connected to the computer, even when another window ha
 
 Open scenes without unsaved changes reload by themselves. A scene with unsaved changes is never overwritten: you get a notice with **Reload scene** instead.
 
-## The quota rings are grey
+## The quota ring is grey
 
-Claude Code reports the plan quota with the first message of each session, so a new session shows grey rings until you send something. Sessions driven from Remote Control don't report it to the dock: their turns don't go through ACP. Other agents may never report it. The harness never estimates it, so without that information One-shot won't pause for quota.
+When a session opens, the harness asks Claude Code's CLI for the plan quota (`claude -p /usage`, no tokens). If that CLI isn't found or its answer changes format, the ring stays grey until the first message, which brings the quota too; the `quota` channel of the **Agent Log** says why. Sessions driven from Remote Control don't report it to the dock: their turns don't go through ACP. Other agents may never report it. The harness never estimates it, so without that information One-shot won't pause for quota.
 
 ## A `skills/system/` folder appeared in the project
 

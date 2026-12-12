@@ -17,6 +17,8 @@ signal model_selected(value: String)
 signal mode_selected(mode: int)
 signal screenshot_requested
 signal context_chip_removed(chip_id: String)
+## Click en el chip (no en su ✕): llevar a lo que nombra, o ver la imagen.
+signal context_chip_pressed(chip_id: String)
 signal image_pasted(image: Image)
 ## Rutas absolutas o res:// pegadas o arrastradas.
 signal files_attached(paths: PackedStringArray)
@@ -808,18 +810,34 @@ static func model_label(item: Dictionary, options: Array) -> String:
 	return name
 
 
-## Chips de contexto: `[{id, label, tooltip}]`.
+## Chips de contexto: `[{id, label, tooltip, icon?}]`. El chip lleva a lo que nombra; su ✕ lo saca.
 func set_chips(chips: Array[Dictionary], add_callback: Callable = Callable()) -> void:
 	for child: Node in _chips.get_children():
 		child.queue_free()
 	for chip: Dictionary in chips:
+		var box := PanelContainer.new()
+		box.add_theme_stylebox_override(&"panel", AgentTheme.panel(Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.12), 10, 0))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 0)
+		box.add_child(row)
 		var button := Button.new()
-		button.text = "%s  ✕" % chip.label
-		button.tooltip_text = str(chip.get("tooltip", I18n.t("Remove from the context")))
-		button.add_theme_stylebox_override(&"normal", AgentTheme.panel(Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.12), 10, 3))
+		button.name = "Open"
+		button.flat = true
+		button.text = chip.label
+		button.icon = chip.get("icon")
+		button.tooltip_text = str(chip.get("tooltip", ""))
 		button.add_theme_font_size_override(&"font_size", AgentTheme.px(12))
-		button.pressed.connect(func() -> void: context_chip_removed.emit(str(chip.id)))
-		_chips.add_child(button)
+		button.pressed.connect(func() -> void: context_chip_pressed.emit(str(chip.id)))
+		row.add_child(button)
+		var remove := Button.new()
+		remove.name = "Remove"
+		remove.flat = true
+		remove.text = "✕"
+		remove.tooltip_text = I18n.t("Remove from the context")
+		remove.add_theme_font_size_override(&"font_size", AgentTheme.px(12))
+		remove.pressed.connect(func() -> void: context_chip_removed.emit(str(chip.id)))
+		row.add_child(remove)
+		_chips.add_child(box)
 	if add_callback.is_valid():
 		var add := Button.new()
 		add.text = I18n.t("+ context")

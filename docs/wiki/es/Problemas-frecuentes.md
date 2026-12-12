@@ -2,7 +2,7 @@
 
 [Inicio](Inicio.md) · [English](../en/Troubleshooting.md)
 
-Lo primero es mirar el **Agent Log**: el canal `proc` muestra el comando con el que arrancó el agente y sus errores, y `acp` muestra los mensajes del protocolo.
+Lo primero es mirar el **Agent Log**: el canal `proc` muestra el comando con el que arrancó el agente y sus errores, y `acp` muestra los mensajes del protocolo. El log vive en memoria y se borra al cerrar el editor: su botón **Guardar** lo escribe en un archivo, y **Ajustes → Avanzado → Guardar también el Agent Log en disco** lo va escribiendo en `user://godot_agent/logs/` (apagado por defecto).
 
 ## El agente no arranca
 
@@ -36,9 +36,9 @@ Godot lee todos los gamepads conectados a la computadora, aunque otra ventana te
 
 Las escenas abiertas sin cambios sin guardar se recargan solas. Una escena con cambios sin guardar nunca se pisa: en su lugar aparece un aviso con **Recargar escena**.
 
-## Los anillos de cuota están grises
+## El anillo de cuota está gris
 
-Claude Code informa la cuota del plan con el primer mensaje de cada sesión, así que una sesión nueva muestra los anillos grises hasta que mandás algo. Lo que se manda desde Remote Control no la informa al dock: esos turnos no pasan por ACP. Otros agentes pueden no informarla nunca. El harness nunca la estima, así que sin ese dato el One-shot no pausa por cuota.
+Al abrir una sesión, el harness le pide la cuota del plan al CLI de Claude Code (`claude -p /usage`, sin tokens). Si no encuentra ese CLI o su respuesta cambió de formato, el anillo queda gris hasta el primer mensaje, que también la trae; el canal `quota` del **Agent Log** dice por qué. Lo que se manda desde Remote Control no la informa al dock: esos turnos no pasan por ACP. Otros agentes pueden no informarla nunca. El harness nunca la estima, así que sin ese dato el One-shot no pausa por cuota.
 
 ## Apareció una carpeta `skills/system/` en el proyecto
 

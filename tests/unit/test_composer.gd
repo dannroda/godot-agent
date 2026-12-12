@@ -435,3 +435,22 @@ func test_height_follows_text_and_grip() -> void:
 	assert_eq(input.custom_minimum_size.y, resting, "doble clic vuelve a seguir al texto")
 	assert_true(grip != null, "hay manija")
 	holder.free()
+
+
+## El chip lleva a lo que nombra; solo su ✕ lo saca del contexto.
+func test_chip_open_and_remove() -> void:
+	var composer: Control = preload("res://addons/forge_agent/ui/dock/composer.gd").new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(composer)
+	var seen := {"pressed": "", "removed": ""}
+	composer.context_chip_pressed.connect(func(id: String) -> void: seen.pressed = id)
+	composer.context_chip_removed.connect(func(id: String) -> void: seen.removed = id)
+	var thumb := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGB8))
+	var chips: Array[Dictionary] = [{"id": "image:1", "label": "Paste", "tooltip": "Paste, 8x8", "icon": thumb}]
+	composer.set_chips(chips)
+	var open: Button = composer.find_child("Open", true, false)
+	assert_eq(open.icon, thumb, "la imagen se ve en el chip")
+	open.pressed.emit()
+	assert_eq(seen, {"pressed": "image:1", "removed": ""}, "click en el chip: abre, no saca")
+	(composer.find_child("Remove", true, false) as Button).pressed.emit()
+	assert_eq(seen.removed, "image:1", "el ✕ lo saca")
+	composer.free()

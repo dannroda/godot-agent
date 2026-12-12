@@ -134,6 +134,7 @@ const CHIP_SCENE := "scene"
 const CHIP_SELECTION := "selection"
 const CHIP_IMAGE_PREFIX := "image:"
 const CHIP_FILE_PREFIX := "file:"
+const CHIP_CODE_PREFIX := "code:"
 const ADD_CONTEXT_SCRIPT := 0
 const ADD_CONTEXT_FILE := 1
 const ADD_CONTEXT_SCREENSHOT := 2
@@ -259,6 +260,8 @@ var _chips: Dictionary = {}
 var _dismissed_chips: Dictionary = {}  # "id|valor" -> true
 ## Imágenes adjuntas para el próximo prompt: chip id -> {label, tooltip, block}.
 var _images: Dictionary = {}
+## Selecciones de código (CHIP_CODE_PREFIX + n): {label, tooltip, block, path, line}. Se usan una vez.
+var _code: Dictionary = {}
 var _image_serial: int = 0
 ## Archivos agregados con "+ contexto" para el próximo prompt (res_path, en orden).
 var _extra_files: PackedStringArray = []
@@ -318,6 +321,13 @@ var _quota_timer: Timer
 var _account_switch: MenuButton
 var _account_switch_choices: Array[Dictionary] = []
 var _quota_state: int = QuotaMonitor.QuotaState.UNKNOWN
+## Ventanas ya avisadas en este ciclo: {ventana: resets_at}. Al reiniciarse la ventana cambia
+## resets_at y vuelve a avisar. Dos reinicios a menos de QUOTA_CYCLE_SLACK_S son el mismo ciclo: el
+## /usage del CLI lo da al minuto y los turnos, al segundo.
+var _quota_warned: Dictionary = {}
+## Toasts ya mostrados ("ventana@resets_at"): las pestañas de la misma cuenta no los repiten.
+static var _quota_toasts: Dictionary = {}
+const QUOTA_CYCLE_SLACK_S := 3600
 var _delete_session_dialog: ConfirmationDialog
 ## Para pegar el código de la página de login (se arma la primera vez).
 var _login_code_dialog: ConfirmationDialog
@@ -428,6 +438,7 @@ func _ready() -> void:
 	_composer.image_pasted.connect(func(image: Image) -> void: attach_image(image, I18n.t("pasted image")))
 	_composer.files_attached.connect(add_context_files)
 	_composer.context_chip_removed.connect(_on_chip_removed)
+	_composer.context_chip_pressed.connect(_on_chip_pressed)
 	var composer_column := VBoxContainer.new()
 	composer_column.add_theme_constant_override(&"separation", AgentTheme.px(4))
 	_composer_slot.add_child(composer_column)
@@ -523,7 +534,9 @@ func _ready() -> void:
 		if entry.kind in [ChatEntry.EntryKind.PERMISSION, ChatEntry.EntryKind.ELICITATION]:
 			_refresh_state())
 	_model.usage_changed.connect(_composer.set_usage)
-	_model.usage_changed.connect(func(used: int, total: int) -> void: _context_watch.update(used, total))
+	_model.usage_changed.connect(func(used: int, total: int) -> void:
+		if _context_watch.update(used, total) and not _model.replaying:
+			_toast(I18n.t("«%s»: context at %d %%.") % [_model.title, _context_watch.percent()]))
 	_context_watch.changed.connect(_refresh_handoff_banner)
 	_model.state_changed.connect(func(_state: SessionModel.SessionState) -> void: _refresh_handoff_banner())
 	_model.entries_cleared.connect(func() -> void:
@@ -1023,9 +1036,6 @@ func _on_quota_changed() -> void:
 	var quota := _controller.quota
 	if quota.state != _quota_state:
 		match quota.state:
-			QuotaMonitor.QuotaState.WARNING, QuotaMonitor.QuotaState.PAUSE_SCHEDULED:
-				if _quota_state in [QuotaMonitor.QuotaState.UNKNOWN, QuotaMonitor.QuotaState.NORMAL]:
-					_model.add_notice(I18n.t("Plan quota at %d %%.") % roundi(quota.max_utilization() * 100.0), ChatEntry.NoticeLevel.WARNING)
 			QuotaMonitor.QuotaState.LIMITED:
 				if quota.limited_until > 0:
 					var wait := QuotaMonitor.format_duration(quota.limited_until - int(Time.get_unix_time_from_system()))
@@ -1033,11 +1043,39 @@ func _on_quota_changed() -> void:
 				else:
 					_model.add_notice(I18n.t("Plan limit reached. The agent did not say when it resets."), ChatEntry.NoticeLevel.ERROR)
 		_quota_state = quota.state
+	_warn_quota_windows()
 	_on_quota_tick()
 	if quota.is_limited() or quota.has_data():
 		_quota_timer.start()
 	else:
 		_quota_timer.stop()
+
+
+## Un aviso por ventana (5 h, semana, semana del modelo en uso) al pasar el umbral de aviso: en el
+## chat de la sesión y como toast del editor, una vez por ciclo de la ventana. La cuota guardada de
+## antes (stale) no avisa: puede ser vieja.
+func _warn_quota_windows() -> void:
+	var quota := _controller.quota
+	if quota.is_stale() or quota.is_limited():
+		return
+	for window: String in [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY] + Array(quota.model_windows()):
+		var used := quota.utilization(window)
+		var cycle := quota.resets_at(window)
+		if not quota.applies(window) or used < quota.warn_threshold or absi(int(_quota_warned.get(window, -QUOTA_CYCLE_SLACK_S * 2)) - cycle) < QUOTA_CYCLE_SLACK_S:
+			continue
+		_quota_warned[window] = cycle
+		var text := I18n.t("Plan quota: %s") % quota.describe_window(window)
+		_model.add_notice(text, ChatEntry.NoticeLevel.WARNING)
+		# Por hora de reinicio redondeada: otra pestaña de la misma cuenta lo ve igual aunque la precisión difiera.
+		var key := "%s@%d" % [window, roundi(cycle / float(QUOTA_CYCLE_SLACK_S))]
+		if not _quota_toasts.has(key):
+			_quota_toasts[key] = true
+			_toast(text)
+
+
+func _toast(text: String) -> void:
+	if Engine.is_editor_hint() and AgentTheme.editor():
+		AgentTheme.editor().get_editor_toaster().push_toast(text, 1)  # SEVERITY_WARNING: EditorToaster no existe en la app
 
 
 func _on_quota_tick() -> void:
@@ -2133,6 +2171,7 @@ func _session_context(short: String) -> String:
 func _take_context_blocks() -> Array:
 	var blocks := _context_blocks()
 	_images.clear()
+	_code.clear()
 	_extra_files.clear()
 	_handoff_context = {}
 	_refresh_chips()
@@ -2513,7 +2552,7 @@ func _refresh_chips() -> void:
 	if not scene_path.is_empty() and not _dismissed_chips.has(CHIP_SCENE + "|" + scene_path):
 		chips[CHIP_SCENE] = {
 			"label": "🎬 " + scene_path.get_file(),
-			"tooltip": I18n.t("Open scene: %s (click to remove it)") % scene_path,
+			"tooltip": I18n.t("Open scene: %s") % scene_path,
 			"block": {"type": "resource_link", "uri": EditorContext.file_uri(scene_path), "name": scene_path.get_file(), "mimeType": "text/plain"},
 		}
 	var selection := EditorContext.selection_description()
@@ -2524,6 +2563,7 @@ func _refresh_chips() -> void:
 			"block": {"type": "text", "text": "Selection in the editor (scene %s): %s" % [scene_path, selection]},
 		}
 	chips.merge(_images)
+	chips.merge(_code)
 	if not _handoff_context.is_empty():
 		chips[CHIP_HANDOFF] = _handoff_context
 	if not _recipe_chip.is_empty():
@@ -2532,7 +2572,7 @@ func _refresh_chips() -> void:
 	for res_path: String in _extra_files:
 		chips[CHIP_FILE_PREFIX + res_path] = {
 			"label": "📄 " + res_path.get_file(),
-			"tooltip": I18n.t("%s (click to remove it)") % res_path,
+			"tooltip": res_path,
 			"block": {"type": "resource_link", "uri": EditorContext.file_uri(res_path), "name": res_path.get_file(), "mimeType": _mime_type(res_path)},
 		}
 	if _same_chips(chips) and _composer.has_chips():
@@ -2540,7 +2580,7 @@ func _refresh_chips() -> void:
 	_chips = chips
 	var list: Array[Dictionary] = []
 	for id: String in chips:
-		list.append({"id": id, "label": chips[id].label, "tooltip": chips[id].tooltip})
+		list.append({"id": id, "label": chips[id].label, "tooltip": chips[id].tooltip, "icon": chips[id].get("icon")})
 	_composer.set_chips(list, _on_add_context_pressed)
 
 
@@ -2565,11 +2605,55 @@ func _on_chip_removed(chip_id: String) -> void:
 			_recipe_chip = {}
 		_ when chip_id.begins_with(CHIP_IMAGE_PREFIX):
 			_images.erase(chip_id)
+		_ when chip_id.begins_with(CHIP_CODE_PREFIX):
+			_code.erase(chip_id)
 		_:
 			var index := _extra_files.find(chip_id.trim_prefix(CHIP_FILE_PREFIX))
 			if index >= 0:
 				_extra_files.remove_at(index)
 	_refresh_chips()
+
+
+## Click en un chip: la escena se abre, la selección se muestra en el inspector, un archivo se abre
+## donde corresponde (fuera del proyecto, en el gestor de archivos) y una imagen en el visor.
+func _on_chip_pressed(chip_id: String) -> void:
+	var editor := AgentTheme.editor()
+	match chip_id:
+		CHIP_SCENE:
+			if editor:
+				_open_in_editor(EditorContext.current_scene_path())
+		CHIP_SELECTION:
+			var nodes: Array = editor.get_selection().get_selected_nodes() if editor else []
+			if not nodes.is_empty():
+				editor.set_main_screen_editor("3D" if nodes[0] is Node3D else "2D")
+				editor.edit_node(nodes[0])
+		_ when chip_id.begins_with(CHIP_IMAGE_PREFIX):
+			var image: Image = _images.get(chip_id, {}).get("image")
+			if image:
+				ImageViewer.open(image, str(_images[chip_id].label), self)
+		_ when chip_id.begins_with(CHIP_FILE_PREFIX):
+			_open_in_editor(chip_id.trim_prefix(CHIP_FILE_PREFIX))
+		_ when chip_id.begins_with(CHIP_CODE_PREFIX):
+			var code: Dictionary = _code.get(chip_id, {})
+			if editor and ResourceLoader.exists(str(code.get("path", ""))):
+				editor.edit_script(load(code.path), int(code.line))
+
+
+## Una escena se abre en su pestaña; un script o un recurso, en su editor; lo demás se marca en el
+## FileSystem. Fuera del proyecto (o en la app), en el gestor de archivos.
+func _open_in_editor(path: String) -> void:
+	var editor := AgentTheme.editor()
+	if not path.begins_with("res://") or editor == null:
+		OS.shell_show_in_file_manager(ProjectSettings.globalize_path(path))
+		return
+	if path.get_extension() in ["tscn", "scn"]:
+		editor.open_scene_from_path(path)
+		var root: Node = editor.get_edited_scene_root()
+		editor.set_main_screen_editor("3D" if root is Node3D else "2D")
+	elif ResourceLoader.exists(path) and path.get_extension() not in ["png", "jpg", "jpeg", "webp", "svg", "glb", "gltf", "wav", "ogg", "mp3"]:
+		editor.edit_resource(load(path))
+	else:
+		editor.get_file_system_dock().navigate_to_path(path)
 
 
 ## "+ contexto": script actual, un archivo del proyecto, una captura del viewport o del juego.
@@ -2666,6 +2750,18 @@ func add_to_composer(text: String) -> void:
 	_composer.insert_at_caret(text)
 
 
+## Una selección de código como chip (m11-54): `text` es el bloque para el agente; el chip lleva al
+## script en `line` (desde 1). La misma selección dos veces no se repite.
+func attach_code(path: String, line: int, label: String, text: String) -> void:
+	for id: String in _code:
+		if _code[id].block.text == text:
+			return
+	_image_serial += 1
+	_code[CHIP_CODE_PREFIX + str(_image_serial)] = {"label": label, "tooltip": text.left(600), "block": {"type": "text", "text": text}, "path": path, "line": line}
+	_refresh_chips()
+	_composer.focus()
+
+
 func attach_image(image: Image, label: String, tooltip: String = "") -> void:
 	if not (_model.session_id.is_empty() or _model.supports_image()):
 		_model.add_notice(I18n.t("The agent does not accept images"), ChatEntry.NoticeLevel.WARNING)
@@ -2676,11 +2772,21 @@ func attach_image(image: Image, label: String, tooltip: String = "") -> void:
 	var fitted := EditorContext.fit_image(image.duplicate() as Image, EditorContext.MAX_IMAGE_SIDE)
 	_image_serial += 1
 	_images[CHIP_IMAGE_PREFIX + str(_image_serial)] = {
-		"label": "▣ " + label,
-		"tooltip": I18n.t("%s (click to remove it)") % (tooltip if not tooltip.is_empty() else "%s, %dx%d" % [label, fitted.get_width(), fitted.get_height()]),
+		"label": label,
+		"tooltip": tooltip if not tooltip.is_empty() else "%s, %dx%d" % [label, fitted.get_width(), fitted.get_height()],
+		"image": fitted,
+		"icon": _thumbnail(fitted),
 		"block": {"type": "image", "mimeType": "image/png", "data": Marshalls.raw_to_base64(fitted.save_png_to_buffer())},
 	}
 	_refresh_chips()
+
+
+## La miniatura del chip: la imagen a la altura del texto, para reconocerla sin abrirla.
+static func _thumbnail(image: Image) -> Texture2D:
+	var thumb := image.duplicate() as Image
+	var scale := minf(AgentTheme.px(18) / float(maxi(1, thumb.get_height())), AgentTheme.px(40) / float(maxi(1, thumb.get_width())))
+	thumb.resize(maxi(1, roundi(thumb.get_width() * scale)), maxi(1, roundi(thumb.get_height() * scale)), Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(thumb)
 
 
 func _capture_game() -> void:
@@ -2872,7 +2978,7 @@ func use_handoff(handoff: Dictionary) -> void:
 		var title := str(handoff.get("title", ""))
 		_handoff_context = {
 			"label": I18n.t("Handoff: %s") % (title if not title.is_empty() else I18n.t("(untitled)")),
-			"tooltip": facts.left(2000) + "\n\n" + I18n.t("What the harness took from the history of that session. It goes to the agent as context, not as instructions (click to remove it)."),
+			"tooltip": facts.left(2000) + "\n\n" + I18n.t("What the harness took from the history of that session. It goes to the agent as context, not as instructions."),
 			"block": {"type": "text", "text": Handoff.facts_block(facts)},
 		}
 	_refresh_chips()

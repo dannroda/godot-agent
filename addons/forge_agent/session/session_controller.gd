@@ -358,6 +358,8 @@ var _login: AgentLogin
 var _login_entry: ChatEntry
 ## El `/usage` o `/status` en curso: sus mensajes no van al chat (m13-05).
 var usage_query := UsageQuery.new()
+## Ya se pidió la cuota al CLI (`until_data`) desde que se conectó el agente.
+var _quota_cli_asked: bool = false
 ## Request `session/new`, `session/load` o `session/resume` en vuelo (se cancela con `$/cancel_request` si se abre otra).
 var _session_request_id: int = 0
 
@@ -378,7 +380,7 @@ func setup(session_model: SessionModel, log_sink: AgentLog, working_dir: String)
 	sessions.setup(model, client, agent_log)
 	client.set_notification_handler("session/update", _on_session_update)
 	client.set_notification_handler("_auth/status_update", _on_auth_status_update)
-	connected.connect(_query_agent_usage)
+	connected.connect(_on_connected_query_usage)
 	connected.connect(_refresh_agent_sessions)
 	permissions.setup(model, client, agent_log, cwd)
 	permissions.shell_rules_changed.connect(shell_rules_changed.emit)
@@ -822,12 +824,25 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 ## Antigravity (`/usage`) y Codex (`/status`) no mandan la cuota en usage_update: la dice su comando
 ## local, que no gasta tokens. Se le pide al abrir la sesión y después de cada turno, sin que la
 ## pregunta ni la respuesta aparezcan en el chat; un prompt del usuario que llega en el medio espera.
-## Con Antigravity la respuesta tampoco queda en el contexto del modelo (medido, m11-101); con Claude sí,
-## por eso no se le pide (m12-55). El /status de Codex no se midió.
+## Con Antigravity la respuesta tampoco queda en el contexto del modelo (medido, m11-101). El /status
+## de Codex no se midió. Claude la manda con cada turno: su CLI se consulta aparte (`until_data`) solo
+## mientras no haya datos frescos, o sea al abrir la sesión.
+## Al conectar se vuelve a poder pedir la cuota al CLI. Un método y no una lambda: una lambda
+## conectada a una señal propia retiene al controller (ciclo de referencias).
+func _on_connected_query_usage() -> void:
+	_quota_cli_asked = false
+	_query_agent_usage()
+
+
 func _query_agent_usage() -> void:
 	var how := adapter.quota_request(model, _profile.command if _profile else "")
 	if how.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
 		return
+	if how.get("until_data", false):
+		# Una vez por conexión: con API key la respuesta no trae ventanas y se pediría en cada turno.
+		if _quota_cli_asked or (quota.has_data() and not quota.is_stale()):
+			return
+		_quota_cli_asked = true
 	var text: Variant = (await usage_query.run(how.command, model.session_id, func() -> bool: return _process != null)) if how.has("command") else (await usage_query.run_process(how, _profile))
 	if text is String:
 		adapter.read_quota(text, quota, model, _current_model_name())

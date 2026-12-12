@@ -102,6 +102,8 @@ func _ready() -> void:
 	# carpeta y no de res://: config, modos, recetas; el historial y las cuotas, de su user://.
 	ProjectDirs.root = root if root != ProjectSettings.globalize_path("res://").trim_suffix("/") else ""
 	_user_dir = ProjectDirs.user_dir_of(root) if not ProjectDirs.root.is_empty() else ""
+	if _settings.save_agent_log():
+		_log.write_to((_user_dir if not _user_dir.is_empty() else ProjectSettings.globalize_path("user://")).path_join(AgentLog.LOG_DIR.trim_prefix("user://")))
 	_config = ProjectConfig.load_or_default()
 	_coordinator = SessionCoordinator.new()
 	_coordinator.is_game_running = func() -> bool: return false

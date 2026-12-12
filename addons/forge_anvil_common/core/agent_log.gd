@@ -21,11 +21,15 @@ const DEFAULT_CAPACITY := 2000
 ## Tope de caracteres del JSON crudo guardado por entrada.
 const RAW_LIMIT := 20000
 const REDACTED := "«secret»"
+## Dónde van los archivos del log si el usuario prende la opción.
+const LOG_DIR := "user://godot_agent/logs"
 
 var capacity: int = DEFAULT_CAPACITY
 var _entries: Array[Dictionary] = []
 var _next_seq: int = 1
 var _secrets: PackedStringArray = []
+## El archivo donde también se escribe cada entrada (write_to), o null.
+var _file: FileAccess
 
 
 ## Agrega una entrada. `raw` es el mensaje JSON-RPC completo (se muestra en modo raw).
@@ -117,8 +121,41 @@ func add(channel: StringName, message: String, raw: String = "") -> Dictionary:
 	_entries.append(entry)
 	if _entries.size() > capacity:
 		_entries = _entries.slice(_entries.size() - capacity)
+	if _file:
+		# Sin el raw: los mensajes del protocolo traen el texto de la conversación.
+		_file.store_line(format_entry(entry))
+		_file.flush()
 	entry_added.emit(entry)
 	return entry
+
+
+## Escribe también cada entrada nueva en `dir`/agent-<fecha y hora>-<pid>.log (sin el raw), para
+## leerla con el editor cerrado o mandarla en un reporte. Deja los `keep` archivos más nuevos. Apagado
+## por defecto (Ajustes → Avanzado); el pid separa dos editores que arrancan en el mismo segundo.
+func write_to(dir: String, keep: int = 5) -> void:
+	if _file or DirAccess.make_dir_recursive_absolute(dir) != OK:
+		return
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
+	_file = FileAccess.open(dir.path_join("agent-%s-%d.log" % [stamp, OS.get_process_id()]), FileAccess.WRITE)
+	var old: Array = Array(DirAccess.get_files_at(dir)).filter(func(name: String) -> bool: return name.begins_with("agent-") and name.ends_with(".log"))
+	old.sort()  # la fecha ISO ordena por tiempo
+	for name: String in old.slice(0, maxi(0, old.size() - keep)):
+		DirAccess.remove_absolute(dir.path_join(name))
+
+
+## Deja de escribir a disco (se apagó la opción).
+func stop_writing() -> void:
+	_file = null
+
+
+## Las entradas como texto plano (con el raw si `include_raw`), para guardarlas a mano.
+func save_as(path: String, include_raw: bool = false) -> Error:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	for entry: Dictionary in _entries:
+		file.store_line(format_entry(entry, include_raw))
+	return OK
 
 
 ## El `seq` de la última entrada (0 = ninguna): un aviso de error lo guarda para saltar a su línea.

@@ -4,6 +4,16 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Changed
+
+- **One quota ring instead of two.** The ring next to the mode shows the fuller window, the 5-hour or the weekly one, and the popup marks which one it is. The ring and the popup bars now fill up as you use the quota; the texts still say how much is left («93 % left»).
+- **Quota from the first moment.** With Claude Code the ring fills when the session opens, without sending a message: the harness asks `claude -p /usage`, which spends no tokens and leaves no session behind.
+- **A notice per window.** When the 5-hour window, the week or the context passes the warning threshold, a notice shows in the chat and as an editor notification, once per window until it resets. It replaces the single «Plan quota at N %» notice.
+- **Context chips take you there.** Clicking a chip above the input no longer removes it: the scene opens, the selection shows in the Inspector, a file opens in its editor (or in the file manager if it's outside the project) and an image opens in the viewer. Pasted and captured images show a thumbnail in their chip. The chip's **✕** takes it out of the context.
+- **Code selections as chips.** Right-click → **Ask the agent** on selected code in the Script Editor adds a chip («player.gd:12-20») instead of pasting the code into the message; clicking it opens the script at that line.
+- **Importing a 3D model from outside the project no longer asks like a shell command.** `godot.import_model` from an absolute path (for example a generated model in `/tmp`) counts as **Edit files**, so Build and Auto don't ask: only a valid glTF/GLB gets in. Replacing a model that's already in the project still asks.
+- **Save the Agent Log.** A **Save** button in the Agent Log writes it to a file, and **Settings → Advanced → Also save the Agent Log to disk** (off by default) keeps writing it to `user://godot_agent/logs/` (one file per editor start, the 5 newest kept, without the raw protocol messages and with secrets masked), so it can be read after the editor closes. Each permission card also logs the group and tool the harness saw.
+
 ## [0.6.4] - 2026-12-12
 
 ### Fixed

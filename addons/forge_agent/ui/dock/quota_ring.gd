@@ -1,14 +1,15 @@
 @tool
 extends Control
-## Cuota del plan en la fila del composer (spec §9.1, §10.1): dos anillos con _draw, la ventana
-## actual afuera y la semanal adentro, del color del umbral. El detalle va en un panel que se abre al
+## Cuota del plan en la fila del composer (spec §9.1, §10.1): un anillo con _draw, el de la ventana
+## que más limita (la actual o la semanal), del color del umbral. Se llena con lo gastado; los textos
+## dicen lo que queda. El detalle va en un panel que se abre al
 ## pasar el mouse. Sin datos del agente queda gris y el panel dice por qué (Claude Code la informa
-## con el primer mensaje de cada sesión, D22).
+## al abrir la sesión, por su CLI, y con cada turno, D22).
 ##
 ## No es el tooltip de Godot (m17-14): el anillo está abajo de todo y el detalle es alto, así que
 ## Godot lo corría hacia arriba para que entre en la pantalla, quedaba debajo del mouse y se cerraba
 ## solo. El panel se abre siempre arriba del anillo y no toma el mouse. Cada porcentaje es una barra
-## del color del anillo (m17-23); hint_text guarda lo mismo en texto.
+## del color del anillo (m17-23), que se llena como él; hint_text guarda lo mismo en texto.
 
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
 const AgentTheme := preload("../agent_theme.gd")
@@ -126,7 +127,7 @@ func _hint_text_label(text: String, wrap: bool) -> Label:
 	return label
 
 
-## «Ventana · anillo de afuera        36 % · en 1 h» y abajo la barra, del color del anillo.
+## «Ventana · anillo        64 % left · en 1 h» y abajo la barra, del color del anillo.
 func _hint_bar(row: Dictionary) -> Control:
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -219,10 +220,16 @@ func refresh() -> void:
 ## Lo que define el dibujo: si no cambia, no se redibuja.
 func _draw_state() -> Array:
 	var state: Array = [_quota.is_limited(), _quota.has_data()]
-	for window: String in [QuotaMonitor.WINDOW_CURRENT, _quota.weekly_window()]:
-		var used := _quota.utilization(window)
-		state.append_array([snappedf(used, 0.001), color_for(used)])
+	var used := _quota.utilization(ring_window())
+	state.append_array([snappedf(used, 0.001), color_for(used)])
 	return state
+
+
+## La ventana del anillo: la más llena entre la actual y la semanal que limita al modelo (m12-55);
+## si empatan, la actual.
+func ring_window() -> String:
+	var weekly := _quota.weekly_window()
+	return weekly if _quota.utilization(weekly) > _quota.utilization(QuotaMonitor.WINDOW_CURRENT) else QuotaMonitor.WINDOW_CURRENT
 
 
 ## Lo que muestra el panel, en orden: {kind: "title"|"text", text} o {kind: "bar", label, value 0–1,
@@ -241,21 +248,18 @@ func hint_rows() -> Array[Dictionary]:
 		rows.append({"kind": "text", "text": (I18n.t("Plan limit reached · you can send again in %s") % QuotaMonitor.format_duration(wait)) if wait > 0 else I18n.t("Plan limit reached · you can retry now")})
 	if not _quota.has_data():
 		if not _quota.is_limited():
-			rows.append({"kind": "text", "text": I18n.t("No data yet: Claude Code reports it with the first message of each session. Other agents may not report it.")})
+			rows.append({"kind": "text", "text": I18n.t("No data yet: Claude Code and Google Antigravity report it when the session opens, through their CLI. Other agents may not report it.")})
 		return rows
 	if _quota.is_stale():
 		rows.append({"kind": "text", "text": stale_text(_quota)})
-	# Afuera la actual; adentro la semanal más llena que limita al modelo en uso (m12-55). Las
-	# semanas de otros modelos van en gris: se ven, pero no pausan.
-	var inner := _quota.weekly_window()
+	# Las semanas de otros modelos van en gris: se ven, pero no pausan.
+	var shown := ring_window()
 	for window: String in [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY] + Array(_quota.model_windows()):
 		if _quota.utilization(window) < 0.0:
 			continue
 		var label := QuotaMonitor.window_label(window)
-		if window == QuotaMonitor.WINDOW_CURRENT:
-			label = I18n.t("%s · outer ring") % label
-		elif window == inner:
-			label = I18n.t("%s · inner ring") % label
+		if window == shown:
+			label = I18n.t("%s · ring") % label
 		if not _quota.applies(window):
 			label = I18n.t("%s (another model)") % label
 		var row := _window_row(label, _quota.windows[window])
@@ -285,8 +289,8 @@ func _window_row(label: String, data: Dictionary) -> Dictionary:
 	var reset := _quota.reset_in(data)
 	if not reset.is_empty():
 		detail = I18n.t("%s · resets in %s") % [detail, reset]
-	# La barra es lo que queda: se vacía al gastarse; el color sigue lo gastado.
-	return {"kind": "bar", "label": label, "value": 1.0 - used, "detail": detail, "color": color_for(used)}
+	# La barra se llena al gastarse, como el anillo; el texto dice lo que queda.
+	return {"kind": "bar", "label": label, "value": used, "detail": detail, "color": color_for(used)}
 
 
 ## Texto del tooltip: cada ventana con su porcentaje y reinicio, el límite si lo hay, o por qué no
@@ -302,17 +306,15 @@ func describe() -> String:
 		lines.append((I18n.t("Plan limit reached · you can send again in %s") % QuotaMonitor.format_duration(wait)) if wait > 0 else I18n.t("Plan limit reached · you can retry now"))
 	if not _quota.has_data():
 		if not _quota.is_limited():
-			lines.append(I18n.t("No data yet: Claude Code reports it with the first message of each session. Other agents may not report it."))
+			lines.append(I18n.t("No data yet: Claude Code and Google Antigravity report it when the session opens, through their CLI. Other agents may not report it."))
 		return "\n".join(lines)
 	if _quota.is_stale():
 		lines.append(stale_text(_quota))
-	if _quota.utilization(QuotaMonitor.WINDOW_CURRENT) >= 0.0:
-		lines.append(I18n.t("Outer ring: %s") % _quota.describe_window(QuotaMonitor.WINDOW_CURRENT))
-	var inner := _quota.weekly_window()
-	if _quota.utilization(inner) >= 0.0:
-		lines.append(I18n.t("Inner ring: %s") % _quota.describe_window(inner))
-	for window: String in [QuotaMonitor.WINDOW_WEEKLY] + Array(_quota.model_windows()):
-		if window != inner and _quota.utilization(window) >= 0.0:
+	var shown := ring_window()
+	if _quota.utilization(shown) >= 0.0:
+		lines.append(I18n.t("Ring: %s") % _quota.describe_window(shown))
+	for window: String in [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY] + Array(_quota.model_windows()):
+		if window != shown and _quota.utilization(window) >= 0.0:
 			lines.append(_quota.describe_window(window) if _quota.applies(window) else I18n.t("%s (another model)") % _quota.describe_window(window))
 	var group_lines := _quota.describe_groups()
 	if not group_lines.is_empty():
@@ -326,22 +328,14 @@ func _draw() -> void:
 		return
 	var center := size / 2.0
 	var width := AgentTheme.px(RING_WIDTH_PX)
-	var outer := minf(size.x, size.y) / 2.0 - width / 2.0
-	var inner := outer - width * 1.6
-	_ring(center, outer, width, QuotaMonitor.WINDOW_CURRENT)
-	_ring(center, inner, width, _quota.weekly_window())
-
-
-func _ring(center: Vector2, radius: float, width: float, window: String) -> void:
+	var radius := minf(size.x, size.y) / 2.0 - width / 2.0
 	draw_arc(center, radius, 0.0, TAU, 32, TRACK_COLOR, width, true)
-	var used := _quota.utilization(window)
+	var used := _quota.utilization(ring_window())
 	if _quota.is_limited() and used < 0.0:
 		used = 1.0
-	if used < 0.0:
-		return
-	# Lo que queda, desde arriba en sentido horario; sin nada libre, el anillo entero en rojo.
-	var left := 1.0 - clampf(used, 0.0, 1.0)
-	draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * (left if left > 0.0 else 1.0), 32, color_for(used), width, true)
+	if used > 0.0:
+		# Lo gastado, desde arriba en sentido horario; lleno, el anillo entero en rojo.
+		draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * minf(used, 1.0), 32, color_for(used), width, true)
 
 
 ## El contexto no depende de la cuota: acento, amarillo desde el 80 % y rojo desde el 95 %.

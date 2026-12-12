@@ -278,6 +278,9 @@ func on_request_permission(params: Dictionary) -> Variant:
 		request.persist_label = ""
 	else:
 		_offer_session_allow(request)
+	# Qué vio el harness al decidir preguntar: el grupo y el nombre real de la tool (o su falta).
+	_log_perm("asks in %s mode, group %s: %s (tool %s, title «%s», known call %s)" % [_mode_label(), request.group, request.title,
+		PermissionPolicy._meta_tool_name(tool_call) if not PermissionPolicy._meta_tool_name(tool_call).is_empty() else "?", str(tool_call.get("title", "")), "yes" if known else "no"])
 	var outcome := await _ask_user(request, 0)
 	_emit_feedback(request)
 	if not request.rule_to_add.is_empty():

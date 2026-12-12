@@ -225,7 +225,7 @@ func test_model_weekly_windows() -> void:
 	assert_eq(monitor.pause_resets_at(), NOW + 2 * 86400, "la pausa espera el reinicio de la semana de Fable")
 	assert_eq(monitor.describe_window("seven_day_overage_included"), "Week · Fable 5 % left · resets in 2 days", "con su nombre")
 	var labels: Array = _ring_rows(monitor).map(func(row: Dictionary) -> String: return row.label)
-	assert_eq(labels.slice(0, 3), ["Window · outer ring", "Week", "Week · Fable · inner ring"], "panel: la semana de Fable es el anillo de adentro · %s" % [labels])
+	assert_eq(labels.slice(0, 3), ["Window", "Week", "Week · Fable · ring"], "panel: la semana de Fable es el anillo · %s" % [labels])
 	# Con Opus, la semana de Fable no limita: se ve en gris y no cuenta para el aviso ni la pausa.
 	monitor.observe_update(_fable_update(0.95, "claude-opus-5-5"))
 	assert_eq(monitor.state, QuotaMonitor.QuotaState.NORMAL, "con Opus cuenta la semana general (53 %)")
@@ -234,7 +234,7 @@ func test_model_weekly_windows() -> void:
 	var rows := _ring_rows(monitor)
 	assert_eq(rows[2].label, "Week · Fable (another model)", "la de Fable sigue en el panel")
 	assert_eq(rows[2].color, preload("res://addons/forge_agent/ui/agent_theme.gd").MUTED, "en gris")
-	assert_eq(rows[1].label, "Week · inner ring", "la general es la de adentro")
+	assert_eq(rows[1].label, "Week · ring", "la general (53 %) es el anillo: le gana a la ventana (25 %)")
 	assert_true(str(rows[-1].label).contains("Week · Fable 5 % left · resets in 2 days (another model)"), "y en el texto: " + str(rows[-1].label))
 	# El selector cambia cuál cuenta antes del próximo turno.
 	monitor.select_model("Fable 5.1")
@@ -373,3 +373,22 @@ func test_restore_saved_quota() -> void:
 	assert_eq(live.utilization("seven_day"), 0.3, "con datos de esta sesión no se restaura nada")
 	_clock[0] = NOW
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(book.path))
+
+
+## `claude -p /usage` (Claude Code 2.1.346): la cuota antes del primer mensaje, sin tokens.
+func test_claude_usage_text() -> void:
+	var offset := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var local := func(month: int, day: int, hour: int, minute: int, year: int = 2026) -> int:
+		return Time.get_unix_time_from_datetime_dict({"year": year, "month": month, "day": day, "hour": hour, "minute": minute, "second": 0}) - offset
+	var text := "You are currently using your subscription to power your Claude Code usage\n\nCurrent session: 42% used · 59m of 5h · resets Oct 21, 7:10pm (America/Argentina/Buenos_Aires)\nCurrent week (all models): 30% used · day 3 of 7 · resets Jan 2, 2am (America/Argentina/Buenos_Aires)\nCurrent week (Fable): 12.5% used · resets Oct 24, 12am (UTC)\n\nLast 24h · 607 requests · 10 sessions\n  62%  Start fresh when you switch tasks"
+	var windows := QuotaMonitor.parse_claude_usage(text, NOW)
+	assert_eq(windows.keys(), [QuotaMonitor.WINDOW_CURRENT, QuotaMonitor.WINDOW_WEEKLY, "seven_day_overage_included"], "las tres semanas: %s" % [windows])
+	assert_true(absf(windows.five_hour.utilization - 0.42) < 0.001, "sesión 42 %")
+	assert_eq(windows.five_hour.resets_at, local.call(10, 21, 19, 10), "7:10pm en la zona del sistema")
+	assert_eq(windows.seven_day.resets_at, local.call(1, 2, 2, 0, 2027), "enero visto en octubre: el año que viene")
+	assert_eq(windows.seven_day_overage_included.resets_at, local.call(10, 24, 0, 0), "12am es medianoche")
+	assert_true(absf(windows.seven_day_overage_included.utilization - 0.125) < 0.001, "con decimales")
+	assert_eq(QuotaMonitor.parse_claude_usage("Estimated cost: $0.0000\nUsage: 0 input, 0 output", NOW), {}, "con API key no hay ventanas")
+	var monitor := _monitor()
+	monitor.observe_windows(QuotaMonitor.parse_claude_usage(text, NOW), text)
+	assert_true(monitor.has_data() and not monitor.is_stale(), "cuenta como datos frescos")

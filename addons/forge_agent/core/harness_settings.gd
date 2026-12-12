@@ -65,6 +65,8 @@ const KEY_UPDATE_CHECK := "update/check_on_start"
 const KEY_RUN_ERROR_FIX := "runs/offer_fix_on_error"
 ## Con la ventana del editor sin foco, avisar fuera del editor cuando el agente termina o espera (m11-40).
 const KEY_NOTIFY_UNFOCUSED := "ui/notify_when_unfocused"
+## El Agent Log también a disco (user://godot_agent/logs/). Apagado: solo en memoria.
+const KEY_SAVE_LOG := "advanced/save_agent_log"
 const KEY_UPDATE_LAST_CHECK := "update/last_check"
 const KEY_UPDATE_DISMISSED := "update/dismissed_version"
 ## Completado predictivo (spec §16.10): on/off global, debounce local y umbral/margen del ranker.
@@ -138,6 +140,7 @@ func _init(editor_settings: Object = null, file_path: String = "") -> void:
 		_declare(KEY_UPDATE_CHECK, true, TYPE_BOOL)
 		_declare(KEY_RUN_ERROR_FIX, true, TYPE_BOOL)
 		_declare(KEY_NOTIFY_UNFOCUSED, true, TYPE_BOOL)
+		_declare(KEY_SAVE_LOG, false, TYPE_BOOL)
 		_declare(KEY_UPDATE_LAST_CHECK, 0, TYPE_INT)
 		_declare(KEY_UPDATE_DISMISSED, "", TYPE_STRING)
 		_declare(KEY_DOCK_SLOT, 0, TYPE_INT, PROPERTY_HINT_ENUM, "Right top,Right bottom,Left top,Left bottom")
@@ -380,6 +383,10 @@ func language() -> String:
 
 func update_check_on_start() -> bool:
 	return bool(get_value(KEY_UPDATE_CHECK, true))
+
+
+func save_agent_log() -> bool:
+	return bool(get_value(KEY_SAVE_LOG, false))
 
 
 func offer_fix_on_run_error() -> bool:

@@ -80,3 +80,14 @@ func test_antigravity_skills_notice_once() -> void:
 	assert_eq(notices.size(), 1, "una sola vez por proyecto")
 	assert_eq((notices[0] as ChatEntry).level, ChatEntry.NoticeLevel.WARNING, "como advertencia")
 	OS.execute("rm", ["-rf", dir.path_join("skills")])
+
+
+## Claude: la cuota antes del primer turno sale de `claude -p /usage` aparte, solo hasta tener datos.
+func test_claude_quota_from_cli() -> void:
+	var adapter := AgentAdapters.for_profile("npx", PackedStringArray(["-y", "@agentclientprotocol/claude-agent-acp"]))
+	var how := adapter.quota_request(SessionModel.new(), "npx")
+	if preload("res://addons/forge_agent/extensions/claude_cli.gd").find().is_empty():
+		assert_eq(how, {}, "sin el CLI de Claude: nada")
+		return
+	assert_true(how.args.has("/usage") and how.args.has("--no-session-persistence"), "su CLI, sin dejar sesión: %s" % [how])
+	assert_true(how.get("until_data", false), "solo hasta que lleguen los usage_update")

@@ -43,11 +43,11 @@ func tools() -> Array:
 			"replace": {"type": "boolean", "description": "Overwrite the model at `to` (default false)"},
 		},
 		["from", "to"], _import_model) as McpTool
-	# Leer un archivo de afuera del proyecto, o pisar un modelo que usan otras escenas: pregunta (en
-	# Construir, One-shot y Auto también), como copy_file desde afuera.
+	# Pisar un modelo que usan otras escenas pregunta (en Construir, One-shot y Auto también). Traerlo
+	# de afuera del proyecto no, a diferencia de copy_file: solo entra un glTF/GLB que pasa el
+	# validador, así que no puede meter cualquier archivo de la máquina.
 	tool.group_resolver = func(args: Dictionary) -> String:
-		var from := str(args.get("from", "")).strip_edges()
-		return ToolGroups.GROUP_EDIT_FILES if from.begins_with("res://") and not bool(args.get("replace", false)) else ToolGroups.GROUP_SHELL
+		return ToolGroups.GROUP_SHELL if bool(args.get("replace", false)) else ToolGroups.GROUP_EDIT_FILES
 	tool.describer = _describe
 	var preview := McpTool.create("preview_model", ToolGroups.GROUP_READ,
 		"Renders a 3D model of the project (an imported .glb/.gltf/.blend/.obj, a scene without scripts, or a Mesh resource) on its own, off screen, with neutral light and background, from 1-8 angles orbiting its bounding box (30° up), and returns the views as images. Use it after import_model to check the model before placing it. Nothing in the open scene changes.",

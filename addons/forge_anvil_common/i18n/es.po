@@ -993,8 +993,8 @@ msgstr "Abrir en Script"
 msgid "Open link"
 msgstr "Abrir enlace"
 
-msgid "Open scene: %s (click to remove it)"
-msgstr "Escena abierta: %s (tocá para quitarla)"
+msgid "Open scene: %s"
+msgstr "Escena abierta: %s"
 
 msgid "OpenAI-compatible (/v1/completions)"
 msgstr "Compatible con OpenAI (/v1/completions)"
@@ -1107,11 +1107,11 @@ msgstr "Límite del plan alcanzado: se puede volver a enviar cuando se reinicie 
 msgid "Plan quota at %d %% · %s"
 msgstr "Cuota del plan al %d %% · %s"
 
-msgid "Plan quota at %d %%."
-msgstr "Cuota del plan al %d %%."
-
 msgid "Plan quota: %s"
 msgstr "Cuota del plan: %s"
+
+msgid "«%s»: context at %d %%."
+msgstr "«%s»: contexto al %d %%."
 
 msgid "Playability"
 msgstr "Jugabilidad"
@@ -2157,14 +2157,11 @@ msgstr "Pregunta."
 msgid "Plan quota"
 msgstr "Cuota del plan"
 
-msgid "Outer ring: %s"
-msgstr "Anillo de afuera: %s"
+msgid "Ring: %s"
+msgstr "Anillo: %s"
 
-msgid "Inner ring: %s"
-msgstr "Anillo de adentro: %s"
-
-msgid "No data yet: Claude Code reports it with the first message of each session. Other agents may not report it."
-msgstr "Todavía no hay datos: Claude Code la informa con el primer mensaje de cada sesión. Otros agentes pueden no informarla."
+msgid "No data yet: Claude Code and Google Antigravity report it when the session opens, through their CLI. Other agents may not report it."
+msgstr "Todavía no hay datos: Claude Code y Google Antigravity la informan al abrir la sesión, por su CLI. Otros agentes pueden no informarla."
 
 msgid "%s (default)"
 msgstr "%s (por defecto)"
@@ -4038,11 +4035,8 @@ msgstr "Arrastrá para cambiar el alto del cuadro; doble clic para que se ajuste
 msgid "Context"
 msgstr "Contexto"
 
-msgid "%s · outer ring"
-msgstr "%s · anillo de afuera"
-
-msgid "%s · inner ring"
-msgstr "%s · anillo de adentro"
+msgid "%s · ring"
+msgstr "%s · anillo"
 
 msgid "%s · resets in %s"
 msgstr "%s · reinicia en %s"
@@ -5145,8 +5139,8 @@ msgstr "El agente no escribió el resumen: la sesión nueva recibe lo que el har
 msgid "Handoff: %s"
 msgstr "Traspaso: %s"
 
-msgid "What the harness took from the history of that session. It goes to the agent as context, not as instructions (click to remove it)."
-msgstr "Lo que el harness sacó del historial de esa sesión. Le llega al agente como contexto, no como instrucciones (clic para quitarlo)."
+msgid "What the harness took from the history of that session. It goes to the agent as context, not as instructions."
+msgstr "Lo que el harness sacó del historial de esa sesión. Le llega al agente como contexto, no como instrucciones."
 
 msgid "Near the limit the agent compacts the conversation and loses details. A new session starts with a fresh context and a summary of this one."
 msgstr "Cerca del límite el agente compacta la conversación y pierde detalles. Una sesión nueva arranca con el contexto limpio y un resumen de esta."
@@ -7362,3 +7356,24 @@ msgstr "Config inválida"
 
 msgid "AnvilMcp: the `godot` entry in %s pointed to a Godot that no longer exists; it now uses %s. Restart the agent to reconnect."
 msgstr "AnvilMcp: la entrada `godot` de %s apuntaba a un Godot que ya no existe; ahora usa %s. Reiniciá el agente para que se vuelva a conectar."
+
+msgid "Agent Log"
+msgstr "Agent Log"
+
+msgid "Also save the Agent Log to disk"
+msgstr "Guardar también el Agent Log en disco"
+
+msgid "Each entry goes to user://godot_agent/logs/ as well, one file per editor start (the 5 newest are kept), without the raw protocol messages and with secrets masked. Useful to read it after the editor closes. Off: it stays in memory only; you can still save it by hand from the Agent Log."
+msgstr "Cada entrada va también a user://godot_agent/logs/, un archivo por cada arranque del editor (quedan los 5 más nuevos), sin los mensajes crudos del protocolo y con los secretos enmascarados. Sirve para leerlo después de cerrar el editor. Apagado: queda solo en memoria; igual podés guardarlo a mano desde el Agent Log."
+
+msgid "Save the log to a file…"
+msgstr "Guardar el log en un archivo…"
+
+msgid "Every entry in memory, with the full JSON-RPC messages if they are shown. Secrets are masked; the messages can carry conversation text and paths."
+msgstr "Todas las entradas en memoria, con los mensajes JSON-RPC completos si están a la vista. Los secretos van enmascarados; los mensajes pueden traer texto de la conversación y rutas."
+
+msgid "Save the Agent Log"
+msgstr "Guardar el Agent Log"
+
+msgid "Text"
+msgstr "Texto"

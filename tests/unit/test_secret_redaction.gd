@@ -369,3 +369,30 @@ func test_inherited_api_key_is_registered_on_start() -> void:
 	OS.set_environment("ANTHROPIC_API_KEY", "abc")
 	assert_eq(AgentProfile.inherited_secret_values(PackedStringArray(["ANTHROPIC_API_KEY"])), PackedStringArray(), "un valor corto no cuenta")
 	OS.unset_environment("ANTHROPIC_API_KEY")
+
+
+## El log también va a disco (sin el raw y con los secretos tapados), y quedan solo los más nuevos.
+func test_log_file() -> void:
+	var dir := ProjectSettings.globalize_path("user://test_agent_logs")
+	for name: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(name))
+	DirAccess.make_dir_recursive_absolute(dir)
+	for i in 3:
+		FileAccess.open(dir.path_join("agent-2020-01-0%dT00-00-00.log" % (i + 1)), FileAccess.WRITE).store_line("old")
+	var log := AgentLog.new()
+	log.add_secret(TOKEN)
+	log.write_to(dir, 2)
+	log.add(AgentLog.CH_PERM, "allowed by Auto mode: godot: project_info " + TOKEN, "{\"raw\": \"conversation text\"}")
+	var files := Array(DirAccess.get_files_at(dir))
+	assert_eq(files.size(), 2, "quedan los 2 más nuevos: %s" % [files])
+	files.sort()
+	var text := FileAccess.get_file_as_string(dir.path_join(files[-1]))
+	assert_true(text.contains("perm") and text.contains("project_info") and text.contains(AgentLog.REDACTED), "la entrada, redactada: " + text)
+	assert_false(text.contains(TOKEN) or text.contains("conversation text"), "ni el secreto ni el raw")
+	log.stop_writing()
+	log.add(AgentLog.CH_PERM, "after stop")
+	assert_false(FileAccess.get_file_as_string(dir.path_join(files[-1])).contains("after stop"), "apagado, no escribe más")
+	var saved := dir.path_join("manual.txt")
+	assert_eq(log.save_as(saved, true), OK, "guardado a mano")
+	var manual := FileAccess.get_file_as_string(saved)
+	assert_true(manual.contains("after stop") and manual.contains("conversation text") and not manual.contains(TOKEN), "a mano, con el raw pedido y sin el secreto: " + manual)

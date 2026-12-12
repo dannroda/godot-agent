@@ -248,6 +248,7 @@ func _enter_tree() -> void:
 	_settings = HarnessSettings.new(EditorInterface.get_editor_settings())
 	I18n.setup(_settings.language(), _editor_language())
 	_log = AgentLog.new()
+	_apply_log_file()
 	for removed: String in _settings.retire_old_presets():
 		_log.add(AgentLog.CH_ACP, "removed the old %s agent preset: it was never set up" % removed)
 	_model = SessionModel.new()
@@ -474,6 +475,7 @@ func _enter_tree() -> void:
 	for slot in [EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, EditorContextMenuPlugin.CONTEXT_SLOT_SCENE_TREE, EditorContextMenuPlugin.CONTEXT_SLOT_SCRIPT_EDITOR_CODE]:
 		var menu := AskAgentMenu.new(slot)
 		menu.ask = _ask_agent
+		menu.ask_code = _ask_agent_code
 		_plugin.add_context_menu_plugin(slot, menu)
 		_ask_menus.append(menu)
 
@@ -1619,6 +1621,14 @@ func _regenerate_mcp_token() -> void:
 		_model.add_notice(I18n.t("MCP token regenerated: the godot.* tools reach new sessions."), ChatEntry.NoticeLevel.INFO)
 
 
+## El Agent Log a disco solo si el usuario lo pidió (Ajustes → Avanzado).
+func _apply_log_file() -> void:
+	if _settings.save_agent_log():
+		_log.write_to(ProjectSettings.globalize_path(AgentLog.LOG_DIR))
+	else:
+		_log.stop_writing()
+
+
 ## Umbrales de cuota del usuario (spec §10.1, EditorSettings godot_agent/quota/*).
 func _apply_quota_settings() -> void:
 	for controller: SessionController in _controllers():
@@ -1626,6 +1636,8 @@ func _apply_quota_settings() -> void:
 
 
 func _on_editor_settings_changed() -> void:
+	if EditorInterface.get_editor_settings().check_changed_settings_in_group(HarnessSettings.PREFIX + "advanced"):
+		_apply_log_file()
 	if _completion and EditorInterface.get_editor_settings().check_changed_settings_in_group(HarnessSettings.PREFIX + "completion"):
 		_completion.apply_settings()
 	if _controller and EditorInterface.get_editor_settings().check_changed_settings_in_group(HarnessSettings.PREFIX + "quota"):
@@ -2035,6 +2047,15 @@ func _ask_agent(text: String) -> void:
 		return
 	_surfaces.make_visible(EditorSurfaces.EditorSurface.SIDE)
 	dock.add_to_composer(text)
+
+
+## La selección de código va como chip a la pestaña activa: el click lleva al script en esa línea.
+func _ask_agent_code(path: String, line: int, label: String, text: String) -> void:
+	var dock := _tabs.dock(_active_session_id()) as AgentDock if _tabs else null
+	if dock == null:
+		return
+	_surfaces.make_visible(EditorSurfaces.EditorSurface.SIDE)
+	dock.attach_code(path, line, label, text)
 
 
 # --- varias sesiones (m7-44) ----------------------------------------------------------------------

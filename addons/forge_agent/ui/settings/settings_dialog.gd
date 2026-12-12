@@ -120,6 +120,7 @@ var _max_output_spin: SpinBox
 var _max_image_spin: SpinBox
 var _manual_runs_check: CheckButton
 var _run_error_check: CheckButton
+var _save_log_check: CheckButton
 var _notify_check: CheckButton
 var _verify_check: CheckButton
 var _path_rules_check: CheckButton
@@ -717,6 +718,11 @@ func _build_advanced(page: VBoxContainer) -> void:
 	_manual_runs_check = CheckButton.new()
 	_manual_runs_check.text = I18n.t("Use the playtest autoload also when running the game manually")
 	page.add_child(_manual_runs_check)
+	page.add_child(_scoped_title(I18n.t("Agent Log"), SettingsScope.USER))
+	_save_log_check = CheckButton.new()
+	_save_log_check.text = I18n.t("Also save the Agent Log to disk")
+	_save_log_check.tooltip_text = I18n.t("Each entry goes to user://godot_agent/logs/ as well, one file per editor start (the 5 newest are kept), without the raw protocol messages and with secrets masked. Useful to read it after the editor closes. Off: it stays in memory only; you can still save it by hand from the Agent Log.")
+	page.add_child(_save_log_check)
 	_build_export(page)
 
 
@@ -927,6 +933,7 @@ func _load() -> void:
 	_max_image_spin.value = _config.max_image_side
 	_manual_runs_check.button_pressed = _config.playtest_on_manual_runs
 	_run_error_check.button_pressed = _settings.offer_fix_on_run_error()
+	_save_log_check.button_pressed = _settings.save_agent_log()
 	_notify_check.button_pressed = _settings.notify_when_unfocused()
 	_compact_tools_check.button_pressed = _config.compact_tools
 	_verify_check.button_pressed = _config.verify_after_turn
@@ -1017,6 +1024,7 @@ func _on_save() -> void:
 	_settings.set_value(HarnessSettings.KEY_LANGUAGE, I18n.LANGUAGES[_language_option.selected].code)
 	_settings.set_value(HarnessSettings.KEY_UPDATE_CHECK, _update_check.button_pressed)
 	_settings.set_value(HarnessSettings.KEY_RUN_ERROR_FIX, _run_error_check.button_pressed)
+	_settings.set_value(HarnessSettings.KEY_SAVE_LOG, _save_log_check.button_pressed)
 	_settings.set_value(HarnessSettings.KEY_NOTIFY_UNFOCUSED, _notify_check.button_pressed)
 	_settings.set_value(HarnessSettings.KEY_ON_OPEN, _on_open_option.get_selected_id())
 	_completion_page.save_to(_settings, _config)

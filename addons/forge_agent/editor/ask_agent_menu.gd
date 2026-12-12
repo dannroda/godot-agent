@@ -1,8 +1,9 @@
 @tool
 extends EditorContextMenuPlugin
 ## «Preguntar al agente» en los menús contextuales del editor (m11-54): FileSystem, árbol de escena y
-## Script Editor con texto seleccionado. Deja lo elegido en el composer de la pestaña activa (archivos y
-## nodos como @mención, la selección de código como bloque con su ruta y sus líneas) sin mandarlo.
+## Script Editor con texto seleccionado. Deja lo elegido en la pestaña activa sin mandarlo: archivos y
+## nodos como @mención en el composer; la selección de código como chip de contexto (su bloque con la
+## ruta y las líneas), que al hacerle clic lleva al script en esa línea.
 ## Una instancia por slot: el editor la registra en uno solo.
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
@@ -15,6 +16,8 @@ const SELECTION_MAX_CHARS := 4000
 var slot: int
 ## Callable(text: String): lo pone en el composer y muestra el dock.
 var ask: Callable
+## Callable(path: String, line: int, label: String, text: String): la selección de código como chip.
+var ask_code: Callable
 
 
 func _init(menu_slot: int = CONTEXT_SLOT_FILESYSTEM) -> void:
@@ -43,8 +46,13 @@ func _popup_menu(paths: PackedStringArray) -> void:
 			if path.is_empty() or not path.begins_with("res://"):
 				return
 			add_context_menu_item(label, func(code_edit: Variant) -> void:
-				if code_edit is CodeEdit:
-					_ask(selection_text(path, code_edit as CodeEdit)), icon)
+				if not code_edit is CodeEdit:
+					return
+				var text := selection_text(path, code_edit as CodeEdit)
+				if ask_code.is_valid() and not text.is_empty():
+					ask_code.call(path, (code_edit as CodeEdit).get_selection_from_line() + 1, selection_label(path, code_edit as CodeEdit), text)
+				else:
+					_ask(text), icon)
 
 
 func _ask(text: String) -> void:
@@ -67,6 +75,15 @@ static func nodes_text(root: Node, nodes: Array) -> String:
 		if root and node is Node and (node == root or root.is_ancestor_of(node)):
 			mentions.append("@" + ("." if node == root else String(root.get_path_to(node))))
 	return " ".join(mentions) + " " if not mentions.is_empty() else ""
+
+
+## «player.gd:12-20» para el chip de la selección.
+static func selection_label(path: String, code: CodeEdit) -> String:
+	var from := code.get_selection_from_line() + 1
+	var to := code.get_selection_to_line() + 1
+	if code.get_selection_to_column() == 0 and to > from:
+		to -= 1
+	return "%s:%s" % [path.get_file(), ("%d" % from) if from == to else ("%d-%d" % [from, to])]
 
 
 ## La selección del CodeEdit como bloque de código con la @mención del archivo y las líneas (desde 1).
