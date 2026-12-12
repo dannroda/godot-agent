@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-12
+
 ### Fixed
 
 - **Agent MCP configs follow Godot upgrades.** When the editor opens, AnvilMcp rewrites any `godot` stdio entry that runs its shim with a Godot binary that no longer exists (for example after replacing 4.8-rc3 with 4.8-stable) so it uses the open editor, including the older per-project entries in `~/.claude.json`. Entries that point to another installed Godot are left alone, so editors of different versions can stay open side by side.
