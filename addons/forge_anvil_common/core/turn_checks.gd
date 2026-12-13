@@ -214,13 +214,18 @@ static func run(check: Dictionary, godot_path: String, project_dir: String) -> D
 ## Corre `how` (`{program, args}`) hasta `timeout_s` y devuelve `{launched, code, output, lines, timed_out}`;
 ## la salida es la cola (tail) de stdout y stderr juntos. También lo usan los hooks (m11-24), que
 ## reciben el proceso en `on_started` para pararlo si el plugin se cierra antes de que termine.
-static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {}, on_started: Callable = Callable()) -> Dictionary:
-	var result := {"launched": false, "code": -1, "output": "", "lines": PackedStringArray(), "timed_out": false}
+static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {}, on_started: Callable = Callable(), raw: bool = false) -> Dictionary:
+	var result := {"launched": false, "code": -1, "output": "", "lines": PackedStringArray(), "raw": "", "timed_out": false}
 	var process := AgentProcess.new()
+	process.raw_mode = raw
 	var lines: PackedStringArray = []
+	var chunks: Array[PackedByteArray] = []
 	var state := {"exited": false, "code": 0}
-	process.line_received.connect(func(line: String) -> void: lines.append(line))
-	process.stderr_received.connect(func(line: String) -> void: lines.append(line))
+	if raw:
+		process.output_received.connect(func(data: PackedByteArray) -> void: chunks.append(data))
+	else:
+		process.line_received.connect(func(line: String) -> void: lines.append(line))
+		process.stderr_received.connect(func(line: String) -> void: lines.append(line))
 	process.exited.connect(func(code: int) -> void:
 		state.exited = true
 		state.code = code)
@@ -245,6 +250,11 @@ static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {},
 	process.stop()
 	result.code = int(state.code)
 	result.lines = lines
+	if raw:
+		var joined := PackedByteArray()
+		for chunk: PackedByteArray in chunks:
+			joined.append_array(chunk)
+		result.raw = joined.get_string_from_utf8()
 	result.output = tail(lines)
 	return result
 
