@@ -278,6 +278,8 @@ func test_plan_import() -> void:
 	assert_true(str(tools.plan_import({"from": source, "to": TARGETS, "replace": true}).error).contains("import script res://hack.gd"), "import_script del destino")
 	_write(source + ".import", "[params]\n\nimport_script/path=\"res://hack.gd\"\n".to_utf8_buffer())
 	assert_true(str(tools.plan_import({"from": source, "to": TARGETS + "/other.glb"}).error).contains("import script"), "import_script del origen")
+	_write(source + ".import", "[params]\n\nevil=Object(GDScript,\"script/source\":\"@tool\\nextends Node\")\nimport_script/path=\"res://hack.gd\"\n".to_utf8_buffer())
+	assert_true(str(tools.plan_import({"from": source, "to": TARGETS + "/other.glb"}).error).contains("import script"), "lee .import como texto sin instanciar Object")
 	DirAccess.remove_absolute(source + ".import")
 	# Un modelo inválido no llega a copiarse.
 	var broken := triangle()

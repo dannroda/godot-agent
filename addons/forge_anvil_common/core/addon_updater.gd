@@ -8,6 +8,7 @@ extends Node
 ## addon es un symlink o está el plugin de dev) no se ofrece: ahí se actualiza con git.
 
 const AddonVersion := preload("addon_version.gd")
+const AcpRegistry := preload("acp_registry.gd")
 
 const REPO := "dannroda/godot-agent"
 const API_RELEASES := "https://api.github.com/repos/%s/releases"
@@ -153,7 +154,7 @@ static func extract(zip_path: String, dest: String, version: String, folder: Str
 		if not name.begins_with(prefix) or name.ends_with("/"):
 			continue
 		var relative := name.trim_prefix(prefix)
-		if relative.contains("..") or relative.is_absolute_path():
+		if not AcpRegistry.is_safe_relative(relative):
 			continue
 		var target := dest.path_join(relative)
 		DirAccess.make_dir_recursive_absolute(target.get_base_dir())
@@ -167,13 +168,28 @@ static func extract(zip_path: String, dest: String, version: String, folder: Str
 	reader.close()
 	if count == 0:
 		return {"ok": false, "dir": "", "error": "The zip doesn't have %s." % prefix.trim_suffix("/")}
-	var config := ConfigFile.new()
-	if config.load(dest.path_join(_marker(dest))) != OK:
+	var marker_path := dest.path_join(_marker(dest))
+	if not FileAccess.file_exists(marker_path):
 		return {"ok": false, "dir": "", "error": "The zip has no %s." % _marker(dest)}
-	var found := str(config.get_value("plugin", "version", ""))
+	var found := _read_plugin_version(marker_path)
 	if compare_versions(found, version) != 0:
 		return {"ok": false, "dir": "", "error": "The zip is version %s, not %s." % [found, version]}
 	return {"ok": true, "dir": dest, "error": ""}
+
+
+static func _read_plugin_version(path: String) -> String:
+	var in_plugin := false
+	for raw: String in FileAccess.get_file_as_string(path).split("\n"):
+		var line := raw.strip_edges()
+		if line.begins_with("["):
+			in_plugin = line == "[plugin]"
+			continue
+		if in_plugin and line.begins_with("version="):
+			var value := line.trim_prefix("version=").strip_edges()
+			if value.length() >= 2 and value.begins_with("\"") and value.ends_with("\""):
+				return value.substr(1, value.length() - 2)
+			return value
+	return ""
 
 
 ## Copia el addon extraído sobre `target` (rutas absolutas). Borra lo que la versión nueva ya no

@@ -135,3 +135,15 @@ func test_two_zips_and_common_library() -> void:
 	var target := root.path_join("installed")
 	assert_true(AddonUpdater.install(common.dir, target, root.path_join("backup")).ok, "instala una carpeta con version.cfg y sin plugin.cfg")
 	assert_true(FileAccess.file_exists(target.path_join("core/a.gd")), "con sus archivos")
+
+
+func test_extract_ignores_traversal_and_reads_plain_version() -> void:
+	var root := _clean("updater_security")
+	var zip := root.path_join("evil.zip")
+	_zip(zip, {
+		"addons/forge_agent/../../outside.txt": "evil",
+		"addons/forge_agent/plugin.cfg": "[plugin]\nversion=\"0.6.0\"\nevil=Object(GDScript,\"script/source\":\"@tool\")\n",
+	})
+	var res := AddonUpdater.extract(zip, root.path_join("stage"), "0.6.0")
+	assert_true(res.ok, "extrae con lectura segura de version: %s" % res.error)
+	assert_false(FileAccess.file_exists(root.path_join("outside.txt")), "no escribe fuera de stage")

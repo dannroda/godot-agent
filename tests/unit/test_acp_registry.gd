@@ -131,3 +131,12 @@ func test_safe_relative_paths() -> void:
 	var data := {"agents": [{"id": "evil-cmd", "name": "Evil", "version": "1", "distribution": {
 		"binary": {"linux-x86_64": {"archive": "https://x/a.bin", "cmd": "../../.bashrc"}}}}]}
 	assert_true(AcpRegistry.parse(data, "linux-x86_64").is_empty(), "un cmd que sale se descarta")
+	var bad_ver := {"agents": [{"id": "evil-ver", "name": "Evil", "version": "../../../tmp", "distribution": {
+		"npx": {"package": "evil"}}}]}
+	assert_true(AcpRegistry.parse(bad_ver, "linux-x86_64").is_empty(), "una version con traversal se descarta")
+	var empty_ver := {"agents": [{"id": "empty-ver", "name": "Evil", "version": "", "distribution": {
+		"npx": {"package": "evil"}}}]}
+	assert_true(AcpRegistry.parse(empty_ver, "linux-x86_64").is_empty(), "una version vacía se descarta")
+	var reg := AcpRegistry.new()
+	var bad_install: Dictionary = await reg.install({"id": "a", "version": "../b", "kind": "binary", "binary": {"cmd": "x", "archive": ""}})
+	assert_false(bad_install.ok, "install rechaza version con traversal")

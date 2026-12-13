@@ -50,8 +50,12 @@ func fetch() -> Dictionary:
 func install(agent: Dictionary, reinstall := false) -> Dictionary:
 	if agent.kind != KIND_BINARY:
 		return {"ok": true, "profile": profile_for(agent, ""), "error": ""}
+	var agent_id := str(agent.get("id", ""))
+	var version := str(agent.get("version", ""))
+	if not _is_safe_segment(agent_id) or not _is_safe_segment(version):
+		return {"ok": false, "profile": {}, "error": "Invalid agent id or version."}
 	var binary: Dictionary = agent.binary
-	var dest := install_root.path_join(agent.id).path_join(agent.version)
+	var dest := install_root.path_join(agent_id).path_join(version)
 	if reinstall and DirAccess.dir_exists_absolute(dest):
 		remove_recursive(dest)
 	# Ya instalada esa versión (otro proyecto, o un «Agregar» que se cortó después del unzip): no se baja de nuevo.
@@ -76,6 +80,10 @@ func install(agent: Dictionary, reinstall := false) -> Dictionary:
 
 
 # --- estático (testeable sin red) ----------------------------------------------------------------
+
+static func _is_safe_segment(value: String) -> bool:
+	return not value.is_empty() and not value in [".", ".."] and value.is_valid_filename()
+
 
 ## Ruta relativa que no sale de su carpeta: sin `..`, sin raíz ni unidad (con `/` o `\`).
 static func is_safe_relative(path: String) -> bool:
@@ -119,11 +127,15 @@ static func platform_key() -> String:
 static func parse(data: Dictionary, platform: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item: Variant in data.get("agents", []):
-		if not item is Dictionary or not item.get("distribution") is Dictionary or not str(item.get("id", "")).is_valid_filename():
+		if not item is Dictionary or not item.get("distribution") is Dictionary:
+			continue
+		var agent_id := str(item.get("id", ""))
+		var version := str(item.get("version", ""))
+		if not _is_safe_segment(agent_id) or not _is_safe_segment(version):
 			continue
 		var distribution: Dictionary = item.distribution
 		var agent := {
-			"id": str(item.id), "name": str(item.get("name", item.id)), "version": str(item.get("version", "")),
+			"id": agent_id, "name": str(item.get("name", agent_id)), "version": version,
 			"description": str(item.get("description", "")), "authors": _strings(item.get("authors", [])),
 			"website": str(item.get("website", "")), "kind": "", "package": "", "args": PackedStringArray(), "env": {}, "binary": {},
 		}
@@ -209,10 +221,14 @@ static func extract(archive: String, url: String, dest: String, cmd: String) -> 
 		reader.close()
 		# ZIPReader no trae los permisos: el programa puede lanzar otros del zip (Antigravity lanza localharness_external).
 		if OS.get_name() != "Windows" and not written.is_empty():
-			OS.execute("chmod", PackedStringArray(["+x"]) + written)
+			OS.execute("chmod", PackedStringArray(["+x", "--"]) + written)
 	elif ".tar." in name or name.ends_with(".tgz"):
+		var archive_global := ProjectSettings.globalize_path(archive)
+		var tar_error := _validate_tar(archive_global)
+		if not tar_error.is_empty():
+			return tar_error
 		var output := []
-		if OS.execute("tar", ["-xf", ProjectSettings.globalize_path(archive), "-C", ProjectSettings.globalize_path(dest)], output, true) != 0:
+		if OS.execute("tar", ["-xf", archive_global, "-C", ProjectSettings.globalize_path(dest)], output, true) != 0:
 			return "Could not extract the archive with tar: %s" % "".join(output).strip_edges()
 	elif DirAccess.copy_absolute(archive, dest.path_join(cmd.trim_prefix("./"))) != OK:
 		return "Could not save the downloaded program."
@@ -220,7 +236,27 @@ static func extract(archive: String, url: String, dest: String, cmd: String) -> 
 	if not FileAccess.file_exists(program):
 		return "The archive doesn't have %s." % cmd
 	if OS.get_name() != "Windows":
-		OS.execute("chmod", ["+x", ProjectSettings.globalize_path(program)])
+		OS.execute("chmod", ["+x", "--", ProjectSettings.globalize_path(program)])
+	return ""
+
+
+static func _validate_tar(archive_global: String) -> String:
+	var verbose_out := []
+	if OS.execute("tar", ["-tvf", archive_global], verbose_out, true) != 0:
+		return "Could not inspect the tar archive: %s" % "".join(verbose_out).strip_edges()
+	for raw: String in "".join(verbose_out).split("\n", false):
+		var line := raw.strip_edges()
+		if line.begins_with("l") or line.begins_with("h"):
+			return "Archive contains a symbolic or hard link, which is not allowed."
+	var list_out := []
+	if OS.execute("tar", ["-tf", archive_global], list_out, true) != 0:
+		return "Could not list the tar archive."
+	for raw_path: String in "".join(list_out).split("\n", false):
+		var member := raw_path.strip_edges()
+		if member.is_empty() or member == "." or member == "./":
+			continue
+		if not is_safe_relative(member):
+			return "Archive contains an unsafe path: %s" % member
 	return ""
 
 

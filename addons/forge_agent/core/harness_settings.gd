@@ -101,7 +101,6 @@ const DEFAULT_ACCENT := Color("#f0a85a")
 ## Listas guardadas como Array de Dictionary (editables en Editor Settings); hasta 0.1.15 eran texto
 ## JSON y se convierten al cargar.
 const LIST_KEYS: PackedStringArray = [KEY_PROFILES, KEY_MCP_SERVERS, KEY_COMPLETION_LLM_PROFILES]
-const FILE_SECTION := "godot_agent"
 const DICTIONARY_LIST_HINT := "27:"  # TYPE_DICTIONARY: cada elemento, un Dictionary
 
 var _editor_settings: Object  # EditorSettings (m20-07)
@@ -183,26 +182,40 @@ func set_value(key: String, value: Variant) -> void:
 
 
 func _load_file() -> void:
-	var config := ConfigFile.new()
 	if not FileAccess.file_exists(_file):
 		return
-	var error := config.load(_file)
-	if error != OK:
+	var text := FileAccess.get_file_as_string(_file)
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
 		# Roto: se aparta para que el primer cambio no lo pise, y se arranca de cero.
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(_file), ProjectSettings.globalize_path(_file) + ".broken")
-		push_error("Godot Agent: the settings in %s could not be read (%s); moved to .broken" % [_file, error_string(error)])
+		push_error("Godot Agent: the settings in %s could not be read; moved to .broken" % _file)
 		return
-	for key: String in config.get_section_keys(FILE_SECTION) if config.has_section(FILE_SECTION) else PackedStringArray():
-		_memory[key] = config.get_value(FILE_SECTION, key)
+	var loaded: Dictionary = json.data
+	for key: Variant in loaded:
+		_memory[str(key)] = _decode_value(loaded[key])
 
 
 func _save_file() -> void:
-	var config := ConfigFile.new()
-	for key: String in _memory:
-		config.set_value(FILE_SECTION, key, _memory[key])
-	var error := AtomicFile.write_text(_file, config.encode_to_text())
+	var payload := {}
+	for key: Variant in _memory:
+		payload[str(key)] = _encode_value(_memory[key])
+	var error := AtomicFile.write_text(_file, JSON.stringify(payload, "\t"))
 	if error != OK:
 		push_error("Godot Agent: could not save the settings to %s (%s)" % [_file, error_string(error)])
+
+
+static func _encode_value(value: Variant) -> Variant:
+	if value is Color:
+		return {"__godot_color__": (value as Color).to_html(true)}
+	return value
+
+
+static func _decode_value(value: Variant) -> Variant:
+	if value is Dictionary and value.size() == 1 and value.has("__godot_color__"):
+		var hex := str(value["__godot_color__"])
+		return Color.html(hex) if Color.html_is_valid(hex) else DEFAULT_ACCENT
+	return value
 
 
 func accent_color() -> Color:

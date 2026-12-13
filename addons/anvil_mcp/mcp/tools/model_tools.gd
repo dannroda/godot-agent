@@ -237,11 +237,21 @@ static func extension_warnings() -> PackedStringArray:
 
 ## [archivo, script] si el .import de `absolute` tiene un import_script, o [].
 static func _import_script(absolute: String) -> PackedStringArray:
-	var config := ConfigFile.new()
-	if config.load(absolute + ".import") != OK:
+	var path := absolute + ".import"
+	if not FileAccess.file_exists(path):
 		return PackedStringArray()
-	var script := str(config.get_value("params", "import_script/path", ""))
-	return PackedStringArray([absolute, script]) if not script.is_empty() else PackedStringArray()
+	var in_params := false
+	for raw: String in FileAccess.get_file_as_string(path).split("\n"):
+		var line := raw.strip_edges()
+		if line.begins_with("["):
+			in_params = line == "[params]"
+			continue
+		if in_params and line.begins_with("import_script/path="):
+			var script := line.trim_prefix("import_script/path=").strip_edges()
+			if script.length() >= 2 and script.begins_with("\"") and script.ends_with("\""):
+				script = script.substr(1, script.length() - 2)
+			return PackedStringArray([absolute, script]) if not script.is_empty() else PackedStringArray()
+	return PackedStringArray()
 
 
 ## "" si se puede escribir en `path` (al reemplazar, existe y se pisa; si no, no tiene que existir).
