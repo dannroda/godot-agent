@@ -218,3 +218,17 @@ func test_settings_editor_approval() -> void:
 func _frames(n: int = 2) -> void:
 	for i: int in n:
 		await Engine.get_main_loop().process_frame
+
+
+func test_run_process_returns_immediately_on_stop() -> void:
+	var started_ms := Time.get_ticks_msec()
+	var ran: Dictionary = await TurnChecks.run_process(
+		{"program": "sh", "args": PackedStringArray(["-c", "sleep 30"])},
+		30.0,
+		{},
+		func(proc: Variant) -> void: proc.stop()
+	)
+	var elapsed_ms := Time.get_ticks_msec() - started_ms
+	assert_true(ran.launched, "arrancó")
+	assert_false(ran.timed_out, "parado a mano no cuenta como timeout")
+	assert_true(elapsed_ms < 2000, "sale sin esperar 30s: %d ms" % elapsed_ms)

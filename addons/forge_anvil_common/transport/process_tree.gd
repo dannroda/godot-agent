@@ -27,10 +27,15 @@ static func has_proc_children() -> bool:
 
 
 ## Descendientes en orden de profundidad (hojas primero).
-static func descendants(pid: int) -> PackedInt32Array:
+static func descendants(pid: int, seen: Dictionary = {}) -> PackedInt32Array:
 	var result: PackedInt32Array = []
+	if pid <= 0 or seen.has(pid):
+		return result
+	seen[pid] = true
 	for child: int in children(pid):
-		result.append_array(descendants(child))
+		if seen.has(child):
+			continue
+		result.append_array(descendants(child, seen))
 		result.append(child)
 	return result
 
@@ -38,13 +43,18 @@ static func descendants(pid: int) -> PackedInt32Array:
 ## Hijos directos: de /proc en Linux, si no con `pgrep -P`.
 static func children(pid: int) -> PackedInt32Array:
 	var result: PackedInt32Array = []
+	if pid <= 0:
+		return result
 	if has_proc_children():
 		for task: String in DirAccess.get_directories_at("/proc/%d/task" % pid):
 			var file := FileAccess.open("/proc/%d/task/%s/children" % [pid, task], FileAccess.READ)
-			if file:
-				# Los archivos de /proc reportan largo 0: se leen por línea, no con get_as_text.
-				for item: String in file.get_line().split(" ", false):
-					result.append(item.to_int())
+			if file == null:
+				continue
+			# Los archivos de /proc reportan largo 0: se leen por línea, no con get_as_text.
+			for item: String in file.get_line().split(" ", false):
+				var child := item.to_int()
+				if child > 0:
+					result.append(child)
 		return result
 	var output: Array = []
 	if OS.execute("pgrep", ["-P", str(pid)], output) != 0:

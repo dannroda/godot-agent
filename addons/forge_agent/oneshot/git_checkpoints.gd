@@ -9,6 +9,9 @@ extends RefCounted
 ## excluye `.godot/`, aunque el repo no lo ignore (D24).
 
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+
+const GIT_TIMEOUT_S := 60.0
 
 const BRANCH_PREFIX := "agent/"
 ## Mensajes de commit (en inglés, como todo lo que queda en el repo).
@@ -50,24 +53,14 @@ func run(args: PackedStringArray, strip: bool = true) -> Dictionary:
 	return await execute(git_path, full, strip)
 
 
-## OS.execute en un Thread, esperando frames hasta que termine: {code, output}. Es estática para que la
-## espera no dependa de quien la pidió: si se libera antes (deshabilitar el plugin con un git en curso),
-## la espera sigue y cierra el Thread con wait_to_finish (m16-17). En una función de instancia, Godot
-## descartaba la espera con el Thread adentro («destroyed without its completion having been realized»).
+## Corre `program` con `args` en el hilo principal sin bloquear (AgentProcess + TurnChecks): {code, output}.
+## Es estática para que la espera no dependa de quien la pidió (m16-17).
 static func execute(program: String, args: PackedStringArray, strip: bool = true) -> Dictionary:
 	_pending += 1
-	var thread := Thread.new()
-	thread.start(func() -> Dictionary:
-		var output: Array = []
-		var code := OS.execute(program, args, output, true)
-		var text := "".join(output)
-		return {"code": code, "output": text.strip_edges() if strip else text})
-	var tree := Engine.get_main_loop() as SceneTree
-	while thread.is_alive():
-		await tree.process_frame
-	var result: Dictionary = thread.wait_to_finish()
+	var ran: Dictionary = await TurnChecks.run_process({"program": program, "args": args}, GIT_TIMEOUT_S)
 	_pending -= 1
-	return result
+	var text := "\n".join(ran.lines as PackedStringArray) if ran.launched else str(ran.output)
+	return {"code": int(ran.code), "output": text.strip_edges() if strip else text}
 
 
 ## Cuántos execute() siguen corriendo (sus Threads todavía no se cerraron).

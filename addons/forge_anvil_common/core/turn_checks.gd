@@ -211,11 +211,11 @@ static func run(check: Dictionary, godot_path: String, project_dir: String) -> D
 	return result
 
 
-## Corre `how` (`{program, args}`) hasta `timeout_s` y devuelve `{launched, code, output, timed_out}`;
+## Corre `how` (`{program, args}`) hasta `timeout_s` y devuelve `{launched, code, output, lines, timed_out}`;
 ## la salida es la cola (tail) de stdout y stderr juntos. También lo usan los hooks (m11-24), que
 ## reciben el proceso en `on_started` para pararlo si el plugin se cierra antes de que termine.
-static func run_process(how: Dictionary, timeout_s: int, env: Dictionary = {}, on_started: Callable = Callable()) -> Dictionary:
-	var result := {"launched": false, "code": -1, "output": "", "timed_out": false}
+static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {}, on_started: Callable = Callable()) -> Dictionary:
+	var result := {"launched": false, "code": -1, "output": "", "lines": PackedStringArray(), "timed_out": false}
 	var process := AgentProcess.new()
 	var lines: PackedStringArray = []
 	var state := {"exited": false, "code": 0}
@@ -231,17 +231,20 @@ static func run_process(how: Dictionary, timeout_s: int, env: Dictionary = {}, o
 	if on_started.is_valid():
 		on_started.call(process)
 	var tree := Engine.get_main_loop() as SceneTree
-	var deadline := Time.get_ticks_msec() + timeout_s * 1000
-	while not state.exited and Time.get_ticks_msec() < deadline:
+	var deadline := Time.get_ticks_msec() + int(timeout_s * 1000.0)
+	while not state.exited and process.pid() > 0 and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
 	if not state.exited:
+		var was_stopped := process.pid() <= 0
 		process.stop()
-		result.timed_out = true
-		result.output = tail(lines) + "\n(stopped after %d s)" % timeout_s
+		result.timed_out = not was_stopped
+		result.lines = lines
+		result.output = tail(lines) + ("" if was_stopped else "\n(stopped after %d s)" % int(timeout_s))
 		return result
 	await tree.create_timer(OUTPUT_GRACE_S).timeout
 	process.stop()
 	result.code = int(state.code)
+	result.lines = lines
 	result.output = tail(lines)
 	return result
 

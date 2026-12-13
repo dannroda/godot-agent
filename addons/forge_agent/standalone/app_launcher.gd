@@ -6,6 +6,7 @@ extends RefCounted
 ## carpeta del juego le llega por --project (ProjectDirs.root lee de ahí lo del usuario).
 
 const AcpRegistry := preload("res://addons/forge_anvil_common/core/acp_registry.gd")
+const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
 const AgentTheme := preload("../ui/agent_theme.gd")
 
 const DIR := "godot_agent/app"
@@ -98,14 +99,14 @@ static func remove_tree(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 
-## Prepara el proyecto de la app y la abre sobre `project` (la carpeta del juego). Bloquea mientras
-## copia e importa (la primera vez, unos segundos): llamarlo desde un hilo. OK o el error.
+## Prepara el proyecto de la app y la abre sobre `project` (la carpeta del juego) sin bloquear
+## el editor. OK o el error.
 static func launch(project: String, godot: String = OS.get_executable_path()) -> Error:
 	var target := app_dir()
 	var prepared := prepare(target)
 	if prepared.error != OK:
 		return prepared.error
 	if prepared.changed:
-		OS.execute(godot, PackedStringArray(["--headless", "--path", target, "--import"]))
+		await TurnChecks.run_process({"program": godot, "args": PackedStringArray(["--headless", "--path", target, "--import"])}, 120.0)
 	var pid := OS.create_process(godot, PackedStringArray(["--path", target, "--", "--project=" + project]))
 	return OK if pid > 0 else ERR_CANT_FORK

@@ -5,14 +5,13 @@ extends RefCounted
 ## native/extension_tests.gd sobre el proyecto de prueba y devuelve los tests que fallaron, los
 ## errores de carga y, si crasheó, el backtrace con las líneas de la extensión resueltas.
 
-const AgentProcess := preload("../transport/agent_process.gd")
 const CommandResolver := preload("../transport/command_resolver.gd")
+const TurnChecks := preload("turn_checks.gd")
 
 const RUNNER := "res://addons/forge_anvil_common/native/extension_tests.gd"
 const DEFAULT_TIMEOUT_S := 120
 const MAX_TIMEOUT_S := 600
 const IMPORT_TIMEOUT_S := 300.0
-const OUTPUT_GRACE_S := 0.3
 const CRASH_MARKER := "handle_crash:"
 const LOAD_ERROR_HINTS: PackedStringArray = [
 	"GDExtension", "Can't open dynamic library", "cannot open shared object file", "entry point",
@@ -241,26 +240,12 @@ static func summarize(report: Dictionary, test_dir: String, extension_dirs: Pack
 
 
 static func _run_process(executable: String, args: PackedStringArray, timeout_s: float) -> Dictionary:
-	var process := AgentProcess.new()
-	var lines: PackedStringArray = []
-	var state := {"exited": false, "code": 0}
-	process.line_received.connect(func(line: String) -> void: lines.append(line))
-	process.stderr_received.connect(func(line: String) -> void: lines.append(line))
-	process.exited.connect(func(code: int) -> void:
-		state.exited = true
-		state.code = code)
-	if not process.start(executable, args):
-		return {"error": "Could not launch Godot: %s" % process.last_error(), "lines": lines, "code": -1, "timed_out": false}
-	var tree := Engine.get_main_loop() as SceneTree
-	var deadline := Time.get_ticks_msec() + int(timeout_s * 1000.0)
-	while not state.exited and Time.get_ticks_msec() < deadline:
-		await tree.process_frame
-	if not state.exited:
-		process.stop()
-		return {"error": "Did not finish within %d s." % int(timeout_s), "lines": lines, "code": -1, "timed_out": true}
-	await tree.create_timer(OUTPUT_GRACE_S).timeout
-	process.stop()
-	return {"error": "", "lines": lines, "code": int(state.code), "timed_out": false}
+	var ran: Dictionary = await TurnChecks.run_process({"program": executable, "args": args}, timeout_s)
+	if not ran.launched:
+		return {"error": str(ran.output), "lines": PackedStringArray(), "code": -1, "timed_out": false}
+	if ran.timed_out:
+		return {"error": "Did not finish within %d s." % int(timeout_s), "lines": ran.lines, "code": -1, "timed_out": true}
+	return {"error": "", "lines": ran.lines, "code": int(ran.code), "timed_out": false}
 
 
 static func _strip_slash(path: String) -> String:

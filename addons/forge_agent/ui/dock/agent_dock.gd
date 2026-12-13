@@ -900,15 +900,13 @@ func open_session_changes() -> void:
 
 
 ## La app aparte sobre este proyecto (m20-13), con su propio proyecto para que no corran los autoloads
-## del juego. Copiar el addon e importarlo la primera vez tarda: va en un hilo.
+## del juego.
 func open_separate_window() -> void:
 	_model.add_notice(I18n.t("Opening the separate window… The first time it copies the harness and imports it, which takes a few seconds."))
 	var project := EditorContext.project_path()
-	var thread := Thread.new()
-	thread.start(func() -> Error: return AppLauncher.launch(project))
-	while thread.is_alive():
-		await get_tree().process_frame
-	var error: Error = thread.wait_to_finish()
+	var error: Error = await AppLauncher.launch(project)
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	if error != OK:
 		_model.add_notice(I18n.t("Could not open the separate window (%s).") % error_string(error), ChatEntry.NoticeLevel.ERROR)
 

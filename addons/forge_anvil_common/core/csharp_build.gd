@@ -3,12 +3,10 @@ extends RefCounted
 ## Compilar el C# del proyecto con `dotnet build` (m14-07): lo que para GDScript hace el checker de
 ## scripts. Los errores salen como `ruta(línea,col): error CS0103: mensaje [proyecto.csproj]`.
 
-const AgentProcess := preload("../transport/agent_process.gd")
 const CommandResolver := preload("../transport/command_resolver.gd")
+const TurnChecks := preload("turn_checks.gd")
 
 const BUILD_TIMEOUT_S := 180.0
-## Margen para que lleguen las últimas líneas después del exit.
-const OUTPUT_GRACE_S := 0.3
 
 
 ## El `.csproj` de la raíz del proyecto (el que crea «Crear solución de C#»), o "".
@@ -25,29 +23,16 @@ static func build(csproj: String) -> Dictionary:
 	var dotnet := CommandResolver.resolve("dotnet")
 	if dotnet.is_empty():
 		return {"error": "The .NET SDK (dotnet) is not installed or not on the PATH: C# scripts can't be checked.", "results": {}}
-	var process := AgentProcess.new()
-	var lines: PackedStringArray = []
-	var state := {"exited": false, "code": 0}
-	process.line_received.connect(func(line: String) -> void: lines.append(line))
-	process.stderr_received.connect(func(line: String) -> void: lines.append(line))
-	process.exited.connect(func(code: int) -> void:
-		state.exited = true
-		state.code = code)
 	# En inglés: el agente lee los mensajes del compilador.
 	var env := {"DOTNET_CLI_UI_LANGUAGE": "en", "DOTNET_NOLOGO": "1", "DOTNET_CLI_TELEMETRY_OPTOUT": "1"}
-	if not process.start(dotnet, PackedStringArray(["build", csproj, "-nologo", "-v", "q", "-clp:NoSummary"]), env):
-		return {"error": "Could not run dotnet: %s" % process.last_error(), "results": {}}
-	var tree := Engine.get_main_loop() as SceneTree
-	var deadline := Time.get_ticks_msec() + int(BUILD_TIMEOUT_S * 1000.0)
-	while not state.exited and Time.get_ticks_msec() < deadline:
-		await tree.process_frame
-	if not state.exited:
-		process.stop()
+	var ran: Dictionary = await TurnChecks.run_process({"program": dotnet, "args": PackedStringArray(["build", csproj, "-nologo", "-v", "q", "-clp:NoSummary"])}, BUILD_TIMEOUT_S, env)
+	if not ran.launched:
+		return {"error": str(ran.output), "results": {}}
+	if ran.timed_out:
 		return {"error": "dotnet build did not finish within %d s." % int(BUILD_TIMEOUT_S), "results": {}}
-	await tree.create_timer(OUTPUT_GRACE_S).timeout
-	process.stop()
+	var lines: PackedStringArray = ran.lines
 	var results := parse_build_output(lines)
-	if int(state.code) != 0 and results.is_empty():
+	if int(ran.code) != 0 and results.is_empty():
 		return {"error": "dotnet build failed without file errors:\n%s" % "\n".join(lines.slice(-10)), "results": {}}
 	return {"error": "", "results": results}
 

@@ -12,6 +12,8 @@ const CLI := "res://addons/forge_anvil_common/playtest/regression_cli.gd"
 const RESULT_FILE := "res://.godot_agent/playtests/mutation.json"
 const RegressionChecks := preload("../runtime/regression_checks.gd")
 const SceneSabotage := preload("scene_sabotage.gd")
+const AgentProcess := preload("../../transport/agent_process.gd")
+const ProcessTree := preload("../../transport/process_tree.gd")
 const KILLED_BY_SCRIPT := "script"
 const KILLED_BY_INVARIANT := "invariant"
 const KILLED_BY_BUDGET := "budget"
@@ -46,8 +48,10 @@ var _pid: int = 0
 
 func cancel() -> void:
 	_cancelled = true
-	if _pid > 0 and OS.is_process_running(_pid):
-		OS.kill(_pid)
+	if _pid > 0:
+		ProcessTree.kill_tree(_pid)
+		AgentProcess.untrack_pid(_pid)
+		_pid = 0
 
 
 ## Los scripts del proyecto que usa una escena (sus nodos y lo que precargan), sin addons/ ni autoloads.
@@ -208,15 +212,19 @@ func _process(files: PackedStringArray, mutant: Dictionary, timeout_s: float) ->
 	_pid = OS.create_process(executable, args)
 	if _pid <= 0:
 		return {"code": -1, "timed_out": false, "report": {}}
+	AgentProcess.track_pid(_pid)
 	var tree := Engine.get_main_loop() as SceneTree
 	var deadline := Time.get_ticks_msec() + int(timeout_s * 1000.0)
-	while OS.is_process_running(_pid):
+	while _pid > 0 and OS.is_process_running(_pid):
 		if Time.get_ticks_msec() > deadline or _cancelled:
-			OS.kill(_pid)
+			ProcessTree.kill_tree(_pid)
+			AgentProcess.untrack_pid(_pid)
 			_pid = 0
 			return {"code": -1, "timed_out": not _cancelled, "report": {}}
 		await tree.create_timer(POLL_S).timeout
-	var code := OS.get_process_exit_code(_pid)
+	var code := OS.get_process_exit_code(_pid) if _pid > 0 else -1
+	if _pid > 0:
+		AgentProcess.untrack_pid(_pid)
 	_pid = 0
 	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(result_path)) if FileAccess.file_exists(result_path) else null
 	return {"code": code, "timed_out": false, "report": report if report is Dictionary else {}}

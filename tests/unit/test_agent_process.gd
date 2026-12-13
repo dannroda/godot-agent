@@ -102,3 +102,9 @@ func test_reload_while_running() -> void:
 	process.stop()
 	script.source_code = source
 	script.reload(true)
+
+
+func test_process_tree_ignores_invalid_pids() -> void:
+	assert_eq(ProcessTree.children(0), PackedInt32Array(), "children(0) vacío")
+	assert_eq(ProcessTree.descendants(0), PackedInt32Array(), "descendants(0) vacío")
+	assert_eq(ProcessTree.descendants(-5), PackedInt32Array(), "descendants negativos vacíos")

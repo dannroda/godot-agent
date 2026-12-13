@@ -4,8 +4,8 @@ extends RefCounted
 ## CMake (godot-cpp) o Cargo (gdext). Los errores salen por archivo y línea para que el agente se
 ## entere en la misma tool. Nunca carga la build: eso lo hace un Godot aparte (m19-02).
 
-const AgentProcess := preload("../transport/agent_process.gd")
 const CommandResolver := preload("../transport/command_resolver.gd")
+const TurnChecks := preload("turn_checks.gd")
 
 const KIND_SCONS := "scons"
 const KIND_CMAKE := "cmake"
@@ -16,7 +16,6 @@ const TARGETS: PackedStringArray = ["template_debug", "template_release", "edito
 ## La primera build de godot-cpp genera y compila ~1100 archivos: 51 s con 32 hilos, varios minutos
 ## en una máquina chica. Las siguientes, segundos.
 const BUILD_TIMEOUT_S := 1200.0
-const OUTPUT_GRACE_S := 0.3
 const TAIL_LINES := 20
 const CMAKE_BUILD_DIR := "build"
 
@@ -117,28 +116,14 @@ static func missing_tool_message(tool: String) -> String:
 
 
 static func _run(executable: String, args: PackedStringArray) -> Dictionary:
-	var process := AgentProcess.new()
-	var lines: PackedStringArray = []
-	var state := {"exited": false, "code": 0}
-	process.line_received.connect(func(line: String) -> void: lines.append(line))
-	process.stderr_received.connect(func(line: String) -> void: lines.append(line))
-	process.exited.connect(func(code: int) -> void:
-		state.exited = true
-		state.code = code)
 	# Mensajes del compilador en inglés y sin colores: el agente los lee y parse_output los busca.
 	var env := {"LC_MESSAGES": "C", "LANGUAGE": "en", "CARGO_TERM_COLOR": "never", "CLICOLOR": "0"}
-	if not process.start(executable, args, env):
-		return {"error": "Could not run %s: %s" % [executable.get_file(), process.last_error()], "lines": lines, "code": -1}
-	var tree := Engine.get_main_loop() as SceneTree
-	var deadline := Time.get_ticks_msec() + int(BUILD_TIMEOUT_S * 1000.0)
-	while not state.exited and Time.get_ticks_msec() < deadline:
-		await tree.process_frame
-	if not state.exited:
-		process.stop()
-		return {"error": "%s did not finish within %d s." % [executable.get_file(), int(BUILD_TIMEOUT_S)], "lines": lines, "code": -1}
-	await tree.create_timer(OUTPUT_GRACE_S).timeout
-	process.stop()
-	return {"error": "", "lines": lines, "code": int(state.code)}
+	var ran: Dictionary = await TurnChecks.run_process({"program": executable, "args": args}, BUILD_TIMEOUT_S, env)
+	if not ran.launched:
+		return {"error": str(ran.output), "lines": PackedStringArray(), "code": -1}
+	if ran.timed_out:
+		return {"error": "%s did not finish within %d s." % [executable.get_file(), int(BUILD_TIMEOUT_S)], "lines": ran.lines, "code": -1}
+	return {"error": "", "lines": ran.lines, "code": int(ran.code)}
 
 
 ## Las líneas de error del compilador → `{ruta: {ok: false, errors: ["line N: [código ]mensaje"]}}`.
