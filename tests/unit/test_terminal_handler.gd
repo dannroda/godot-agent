@@ -173,3 +173,21 @@ func test_controller_has_no_reference_cycles() -> void:
 	handler = null
 	assert_eq(controller_ref.get_ref(), null, "el controller se libera")
 	assert_eq(model_ref.get_ref(), null, "el modelo se libera")
+
+
+func test_wait_for_exit_respects_deadline() -> void:
+	if OS.get_name() == "Windows":
+		return
+	var root := ProjectSettings.globalize_path(temp_dir("term_timeout")).simplify_path().trim_suffix("/")
+	var handler := TerminalHandler.new()
+	handler.setup(root, AgentLog.new())
+	var created: Variant = await handler.create_terminal({
+		"sessionId": "s1",
+		"command": "sleep",
+		"args": ["30"],
+		"cwd": root,
+	})
+	var tid := str((created as Dictionary).get("terminalId", ""))
+	var res: Variant = await handler.wait_for_exit({"sessionId": "s1", "terminalId": tid}, 60)
+	assert_true(res is AcpClient.AcpResponse and not res.ok, "vence con error al pasar el deadline")
+	handler.release_terminal({"sessionId": "s1", "terminalId": tid})

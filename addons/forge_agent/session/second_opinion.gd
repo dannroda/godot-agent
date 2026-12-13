@@ -131,9 +131,15 @@ func ask(question: String, context: Dictionary, agent_profile: AgentProfile, req
 	if controller == null:
 		return {"ok": false, "error": "No session for the second opinion."}
 	_queue_waiters += 1
-	while _busy:
-		await changed
+	var tree := Engine.get_main_loop() as SceneTree
+	var wait_deadline := Time.get_ticks_msec() + int((TIMEOUT_SEC + 5.0) * 1000.0)
+	while _busy and Time.get_ticks_msec() < wait_deadline:
+		if tree == null:
+			break
+		await tree.process_frame
 	_queue_waiters -= 1
+	if _busy:
+		return {"ok": false, "error": I18n.t("Timed out waiting for the previous second opinion.")}
 	_busy = true
 	_started_msec = Time.get_ticks_msec()
 	requested_by = requester
@@ -155,12 +161,12 @@ func _ask(question: String, context: Dictionary, agent_profile: AgentProfile, ge
 	controller.policy.restrictions = restrictions()
 	controller.mode_rules_override = MODE_RULES
 	model.set_harness_mode(SessionModel.HarnessMode.ASK)
+	_watch_timeout(generation)
 	if not controller.is_connected_to_agent() or model.session_id.is_empty():
 		if not await controller.start(agent_profile):
 			return {"ok": false, "error": I18n.t("Could not start %s for the second opinion: %s") % [agent_profile.label(), model.failure_message]}
 	if generation != _generation:
 		return {"ok": false, "error": "Cancelled."}
-	_watch_timeout(generation)
 	var first := model.entry_mark()
 	var stop_reason: String = await controller.send_prompt(build_prompt(question, context), [], false)
 	if generation != _generation or stop_reason == "cancelled":
@@ -179,6 +185,8 @@ func _watch_timeout(generation: int) -> void:
 	if generation == _generation and _busy:
 		controller.agent_log.add(AgentLog.CH_ACP, "Second opinion: no answer in %d s, cancelled" % int(TIMEOUT_SEC))
 		cancel()
+		if controller.is_connected_to_agent():
+			controller.stop()
 
 
 ## Suelta la sesión (para abrirla en una pestaña): corta la pregunta en curso, para el proceso y

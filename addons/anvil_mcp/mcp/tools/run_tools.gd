@@ -193,7 +193,6 @@ var register_autoload: Callable
 var _film_dir: String = ""
 var _film_frames: Array[Dictionary] = []
 
-
 func setup(collector: ErrorCollector, playtest_debugger: PlaytestDebugger) -> void:
 	errors = collector
 	debugger = playtest_debugger
@@ -215,7 +214,6 @@ func setup(collector: ErrorCollector, playtest_debugger: PlaytestDebugger) -> vo
 	if collector:
 		collector.instance_of = debugger.instance_of
 
-
 ## El único lugar que cambia run_state. LAUNCHING empieza un run nuevo: borra lo que mandó el anterior.
 func _set_run_state(value: GameRunState) -> void:
 	if value == run_state and value != GameRunState.LAUNCHING:
@@ -235,11 +233,9 @@ func _set_run_state(value: GameRunState) -> void:
 	_run_state_since_ms = Time.get_ticks_msec()
 	_reached_states |= 1 << value
 
-
 ## El run actual pasó por `state` (aunque ya esté en otro).
 func reached(state: GameRunState) -> bool:
 	return _reached_states & (1 << state) != 0
-
 
 ## Segundos desde el último cambio de estado del juego.
 func run_state_age_seconds() -> int:
@@ -733,8 +729,13 @@ func _with_instance(args: Dictionary, handler: Callable) -> Dictionary:
 	if instance >= 2 and not debugger.has_probe(instance):
 		return McpTool.error("Instance %d is not running with the playtest probe (game_instance list shows the running ones)." % instance)
 	var tree := Engine.get_main_loop() as SceneTree
-	while _target_calls > 0 and debugger.target_instance != instance:
+	var deadline := Time.get_ticks_msec() + 30000
+	while _target_calls > 0 and debugger.target_instance != instance and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
+	if _target_calls > 0 and debugger.target_instance != instance:
+		return McpTool.error("Timed out waiting for instance %d." % instance)
+	if instance >= 2 and not debugger.has_probe(instance):
+		return McpTool.error("Instance %d is no longer running with the playtest probe." % instance)
 	debugger.target_instance = instance
 	_target_calls += 1
 	var result: Dictionary = await handler.call(args)

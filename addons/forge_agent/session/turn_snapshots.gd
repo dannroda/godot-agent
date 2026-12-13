@@ -48,11 +48,15 @@ func setup() -> bool:
 
 
 ## Espera su turno para usar git (ver _busy). Siempre con _unlock() después.
-func _lock() -> void:
+func _lock() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
-	while _busy:
+	var deadline := Time.get_ticks_msec() + 65000
+	while _busy and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
+	if _busy:
+		return false
 	_busy = true
+	return true
 
 
 func _unlock() -> void:
@@ -63,7 +67,8 @@ func _unlock() -> void:
 func take(session: String) -> String:
 	if not available:
 		return ""
-	await _lock()
+	if not await _lock():
+		return ""
 	var sha := await _take(session)
 	_unlock()
 	if not sha.is_empty():
@@ -125,7 +130,8 @@ func text_at(sha: String, path: String) -> String:
 func restore(session: String, sha: String, paths: PackedStringArray = []) -> Dictionary:
 	if not available:
 		return {}
-	await _lock()
+	if not await _lock():
+		return {}
 	var result := await _restore(session, sha, paths)
 	_unlock()
 	return result
@@ -158,7 +164,8 @@ func _restore(session: String, sha: String, paths: PackedStringArray) -> Diction
 func peek(session: String, from: String) -> Dictionary:
 	if not available or from.is_empty():
 		return {}
-	await _lock()
+	if not await _lock():
+		return {}
 	var index := _git_dir.path_join("godot-agent-peek-%s" % _key(session))
 	var tree := ""
 	if FileAccess.file_exists(index) or (await _run_with_index(index, PackedStringArray(["read-tree", "HEAD"]))).code == 0:
@@ -236,7 +243,8 @@ static func changed_lines(hunk: Dictionary) -> Dictionary:
 ## true si el trozo se puede rechazar ahora (deshacerlo sobre el archivo actual) sin pisar nada: con
 ## `undo`, si se puede volver a aplicar.
 func can_apply(hunk: Dictionary, undo: bool = false) -> bool:
-	await _lock()
+	if not await _lock():
+		return false
 	var ok: bool = (await _apply(hunk, not undo, true)).code == 0
 	_unlock()
 	return ok
@@ -245,7 +253,8 @@ func can_apply(hunk: Dictionary, undo: bool = false) -> bool:
 ## Rechaza un trozo (lo deshace en el archivo actual) o, con `undo`, lo vuelve a aplicar. Si esas
 ## líneas cambiaron después, no escribe nada. Devuelve {ok, error}.
 func apply_hunk(hunk: Dictionary, undo: bool = false) -> Dictionary:
-	await _lock()
+	if not await _lock():
+		return {"ok": false, "error": "Timed out waiting for git lock."}
 	var checked := await _apply(hunk, not undo, true)
 	var result := {"ok": false, "error": checked.output}
 	if checked.code == 0:

@@ -37,6 +37,8 @@ const MONITORS_MAX_S := 30.0
 ## Tope de los monitores de un run_scene (dura hasta 120 s): pasado esto dejan de muestrear solos.
 const RUN_MONITORS_MAX_S := 150.0
 const STEP_MAX_FRAMES := 60 * 60
+const STEP_MAX_WALL_MS := 60_000
+const DEVICE_SETTLE_MAX_FRAMES := 120
 const FINDING_FRAME_SIDE := 640
 ## Entre dos capturas automáticas de un hallazgo (m15-08).
 const FINDING_FRAME_GAP_MS := 5000
@@ -245,7 +247,9 @@ func _answer(id: int, op: String, params: Dictionary) -> void:
 		"opening":
 			result = {"text": _opening()}
 		"device":
-			while not _device_settled:
+			var device_frames := 0
+			while not _device_settled and device_frames < DEVICE_SETTLE_MAX_FRAMES:
+				device_frames += 1
 				await get_tree().process_frame
 			result = {"text": DeviceSim.report(get_window(), _device)}
 		"views":
@@ -368,14 +372,16 @@ func _step(params: Dictionary) -> Dictionary:
 	var steps: Array = params.get("steps") if params.get("steps") is Array else []
 	var frames := clampi(int(params.get("frames", 1)), 0, STEP_MAX_FRAMES)
 	for step: Variant in steps:
-		frames = maxi(frames, int(step.get("frame", 0)) + 1)
+		if step is Dictionary:
+			frames = maxi(frames, clampi(int(step.get("frame", 0)), 0, STEP_MAX_FRAMES) + 1)
 	var start := Engine.get_physics_frames()
 	get_tree().paused = false
 	var played: int = 0
 	if not steps.is_empty():
 		played = await _play_inputs(steps)
+	var deadline := Time.get_ticks_msec() + STEP_MAX_WALL_MS
 	# La señal sale antes de procesar los nodos: pausar en la siguiente deja justo `frames` procesados.
-	while Engine.get_physics_frames() - start <= frames:
+	while Engine.get_physics_frames() - start <= frames and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 	get_tree().paused = true
 	return {"text": "Advanced %d physics frames with %d input events; paused again." % [Engine.get_physics_frames() - start - 1, played]}
@@ -412,7 +418,8 @@ func _monitors(params: Dictionary) -> Dictionary:
 	var steps: Variant = params.get("steps")
 	if steps is Array and not (steps as Array).is_empty():
 		_play_inputs(steps)
-	while monitors.seconds() < seconds:
+	var deadline := Time.get_ticks_msec() + maxi(int(seconds * 2000.0) + 10000, 15000)
+	while monitors.seconds() < seconds and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		monitors.tick()
 	_window_monitors.erase(monitors)
@@ -619,11 +626,13 @@ func _play_inputs(steps: Array, settle_frames: int = 0) -> int:
 	var key := "frame" if by_frame else "t"
 	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get(key, 0.0)) < float(b.get(key, 0.0)))
 	var start_frame := Engine.get_physics_frames()
+	var deadline := Time.get_ticks_msec() + STEP_MAX_WALL_MS
 	var elapsed := 0.0
 	var played := 0
 	for step: Dictionary in ordered:
 		if by_frame:
-			while Engine.get_physics_frames() - start_frame < int(step.get("frame", 0)):
+			var target_frame := clampi(int(step.get("frame", 0)), 0, STEP_MAX_FRAMES)
+			while Engine.get_physics_frames() - start_frame < target_frame and Time.get_ticks_msec() < deadline:
 				await get_tree().physics_frame
 		else:
 			var wait := float(step.get("t", 0.0)) - elapsed

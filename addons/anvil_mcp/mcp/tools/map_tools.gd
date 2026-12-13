@@ -51,19 +51,25 @@ func _project_map(args: Dictionary) -> Dictionary:
 	if from_editor and editor_focus.is_valid():
 		focus = editor_focus.call()
 	var tree := Engine.get_main_loop() as SceneTree
+	var wait_deadline := Time.get_ticks_msec() + 30000
 	# Una llamada que llega durante un build espera a que termine y arma la suya sobre ese índice.
-	while _building:
+	while _building and Time.get_ticks_msec() < wait_deadline:
 		await tree.process_frame
-	if _cancel[0]:
-		return McpTool.error(CANCELLED)
+	if _building or _cancel[0]:
+		return McpTool.error(CANCELLED if _cancel[0] else "Timed out waiting for the previous project map build.")
 	var job := {"root": root, "previous": _index, "focus": focus, "from_editor": from_editor, "cancel": _cancel,
 		"autoloads": read_autoloads(root),
 		"max_tokens": McpTool.int_arg(args, "max_tokens", ProjectMap.DEFAULT_TOKENS), "result": {}}
 	_building = true
 	var task := WorkerThreadPool.add_task(_work.bind(job), false, "godot.project_map")
 	_task = task
-	while _task == task and not WorkerThreadPool.is_task_completed(task):
+	var task_deadline := Time.get_ticks_msec() + 30000
+	while _task == task and not WorkerThreadPool.is_task_completed(task) and Time.get_ticks_msec() < task_deadline:
 		await tree.process_frame
+	if _task == task and not WorkerThreadPool.is_task_completed(task):
+		_cancel[0] = true
+		_building = false
+		return McpTool.error("Timed out building the project map.")
 	# `wait()` ya la esperó (el plugin se deshabilita): esperarla otra vez es un error de Godot.
 	if _task == task:
 		WorkerThreadPool.wait_for_task_completion(task)

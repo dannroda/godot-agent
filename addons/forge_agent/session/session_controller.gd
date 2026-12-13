@@ -346,6 +346,8 @@ var _connect_generation: int = 0
 var _prompt_request_id: int = -1
 var _cancel_generation: int = 0
 var _mode_syncs_running: int = 0
+var _mode_sync_ids: Array[int] = []
+const MODE_SYNC_TIMEOUT_MS := 15_000
 ## approve_plan pasa el harness a Construir sin session/set_mode: el adapter cambia solo de modo al
 ## aprobar, y un set_mode con ExitPlanMode pendiente no hace falta (m11-22).
 var _skip_mode_sync: bool = false
@@ -362,7 +364,6 @@ var usage_query := UsageQuery.new()
 var _quota_cli_asked: bool = false
 ## Request `session/new`, `session/load` o `session/resume` en vuelo (se cancela con `$/cancel_request` si se abre otra).
 var _session_request_id: int = 0
-
 
 func setup(session_model: SessionModel, log_sink: AgentLog, working_dir: String) -> void:
 	model = session_model
@@ -395,7 +396,6 @@ func setup(session_model: SessionModel, log_sink: AgentLog, working_dir: String)
 	model.project_mode_changed.connect(_on_project_mode_changed)
 	model.config_options_changed.connect(_on_config_options_changed)
 
-
 ## fs/read_text_file y fs/write_text_file. Las escrituras pasan por la política (edit_files).
 func set_fs_handler(handler: FsHandler) -> void:
 	fs = handler
@@ -403,13 +403,11 @@ func set_fs_handler(handler: FsHandler) -> void:
 	fs.written.connect(_on_fs_written)
 	fs.register(client)
 
-
 ## Un archivo que el agente escribió por fs/*: su edición queda marcada como aplicada (m18-04).
 func _on_fs_written(path: String) -> void:
 	var call := model.mark_write_applied(path)
 	if call:
 		agent_log.add(AgentLog.CH_ACP, "write applied for tool call %s (%s)" % [call.id, path.get_file()])
-
 
 ## terminal/* (m11-15). Los comandos pasan por las guardas del proyecto y la política (shell).
 func set_terminal_handler(handler: TerminalHandler) -> void:
@@ -424,12 +422,10 @@ func set_terminal_handler(handler: TerminalHandler) -> void:
 func profile() -> AgentProfile:
 	return _profile
 
-
 ## Anota la cuota medida para la cuenta con la que corre el agente (m6-22).
 func _record_account_quota() -> void:
 	if account_quota and _profile:
 		account_quota.record(_profile.id, _profile.account_dir, quota)
-
 
 ## Sin cuota medida todavía, la que se vio de la cuenta la vez anterior, marcada como vieja (m11-100).
 func _restore_account_quota() -> void:
@@ -437,10 +433,8 @@ func _restore_account_quota() -> void:
 		var saved := account_quota.lookup(_profile.id, _profile.account_dir)
 		quota.restore_saved(saved.get("windows", {}), int(saved.get("at", 0)))
 
-
 func is_connected_to_agent() -> bool:
 	return _process != null and _process.is_running() and not model.session_id.is_empty()
-
 
 ## Lanza el agente del perfil y abre una sesión. Devuelve true si quedó lista.
 ## Con `resume` (un registro de SessionHistory) muestra esa conversación y la reanuda con session/load.
@@ -508,7 +502,6 @@ func start(agent_profile: AgentProfile, resume: Dictionary = {}) -> bool:
 		return await _load_session(resume, generation)
 	return await open_session(generation)
 
-
 ## Reabre una sesión perdida: con session/load si está en el historial y el agente lo soporta;
 ## si no, abre una nueva.
 func reopen(agent_profile: AgentProfile, lost_id: String) -> bool:
@@ -521,16 +514,13 @@ func reopen(agent_profile: AgentProfile, lost_id: String) -> bool:
 			return false
 	return await start(agent_profile)
 
-
 ## session/new sobre el proceso ya inicializado (también sirve para "Nueva sesión").
 func open_session(generation: int = _connect_generation) -> bool:
 	return await _open_session(generation, true)
 
-
 ## Nueva sesión sin cerrar la anterior en el agente (el One-shot vuelve a ella con session/load).
 func open_session_keeping_previous() -> bool:
 	return await _open_session(_connect_generation, false)
-
 
 func _open_session(generation: int, close_previous: bool) -> bool:
 	if _process == null or not _process.is_running():
@@ -596,7 +586,6 @@ func _open_session(generation: int, close_previous: bool) -> bool:
 	connected.emit()
 	return true
 
-
 ## Lo que el agente dejó en el proyecto al abrir la sesión (m18-03), una vez por proyecto.
 func _notice_after_session() -> void:
 	var text := adapter.notice_after_session(cwd)
@@ -608,13 +597,11 @@ func _notice_after_session() -> void:
 	if not seen:
 		model.add_notice(text, ChatEntry.NoticeLevel.WARNING)
 
-
 ## Si `text` puede entrar en el turno que corre (m11-75): el agente lo soporta, hay un turno de un
 ## prompt en curso y no es un comando con / (esos van solos, al principio de un prompt).
 func can_steer(text: String) -> bool:
 	return model.steering_supported and model.state == SessionModel.SessionState.PROMPTING \
 		and not model.session_id.is_empty() and not is_slash_command(text)
-
 
 ## Mete `text` en el turno que corre con `_session/steering`, sin cortarlo, como Claude Code con un
 ## mensaje escrito mientras trabaja. Devuelve "injected" (el mensaje ya está en el chat),
@@ -658,7 +645,6 @@ func steer(text: String, extra_blocks: Array = []) -> String:
 		history.record_prompt(text, harness_label)
 	agent_log.add(AgentLog.CH_ACP, "Message sent into the running turn")
 	return "injected"
-
 
 ## Manda un turno. `extra_blocks` son ContentBlocks de contexto (escena, selección, imagen…).
 ## En modo Revisar, un bloque `findings` en la respuesta reemplaza la revisión, salvo que
@@ -723,13 +709,10 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	# aprueben un plan (m16-03). Lo que no puede hacer lo sigue frenando la matriz de permisos de Revisar.
 	var playtest_turn: bool = model.harness_mode == SessionModel.HarnessMode.REVIEW and ReviewStore.is_playtest_prompt(text.strip_edges())
 	if playtest_turn:
-		# Primero lo que esté en camino: el modo actual todavía no dice a qué modo está pasando.
-		while _mode_syncs_running > 0:
-			await agent_mode_synced
+		await _await_mode_syncs()
 		_sync_agent_mode(AGENT_MODE_FOR[SessionModel.HarnessMode.BUILD])
 	# Si se acaba de cambiar de modo, el turno espera a que el agente esté en el modo que corresponde.
-	while _mode_syncs_running > 0:
-		await agent_mode_synced
+	await _await_mode_syncs()
 	if model.state != SessionModel.SessionState.PROMPTING:  # cancelado mientras esperaba
 		_system_prompt_sent = _system_prompt_sent and not includes_system_prompt
 		if model.state == SessionModel.SessionState.CANCELLING:
@@ -820,7 +803,6 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 	_query_agent_usage()
 	return stop_reason
 
-
 ## Antigravity (`/usage`) y Codex (`/status`) no mandan la cuota en usage_update: la dice su comando
 ## local, que no gasta tokens. Se le pide al abrir la sesión y después de cada turno, sin que la
 ## pregunta ni la respuesta aparezcan en el chat; un prompt del usuario que llega en el medio espera.
@@ -832,7 +814,6 @@ func send_prompt(text: String, extra_blocks: Array = [], collect_findings: bool 
 func _on_connected_query_usage() -> void:
 	_quota_cli_asked = false
 	_query_agent_usage()
-
 
 func _query_agent_usage() -> void:
 	var how := adapter.quota_request(model, _profile.command if _profile else "")
@@ -846,7 +827,6 @@ func _query_agent_usage() -> void:
 	var text: Variant = (await usage_query.run(how.command, model.session_id, func() -> bool: return _process != null)) if how.has("command") else (await usage_query.run_process(how, _profile))
 	if text is String:
 		adapter.read_quota(text, quota, model, _current_model_name())
-
 
 ## Cancela con `$/cancel_request` un `/usage`, `/status` o apertura de sesión que ya no se espera (m11-18).
 func _cancel_abandoned_requests() -> void:
@@ -862,7 +842,6 @@ func _current_model_name() -> String:
 		if item is Dictionary and str(item.get("value", "")) == value:
 			return str(item.get("name", value))
 	return value
-
 
 ## Cierra la sesión de la cuenta en el agente (ACP `logout`) y lo detiene: la próxima sesión pide
 ## login. Las credenciales las borra el agente; el addon no las ve.
@@ -881,7 +860,6 @@ func logout() -> bool:
 	stop()
 	model.add_notice(I18n.t("Signed out of %s. Start a session to sign in with another account.") % name)
 	return true
-
 
 ## Al terminar un turno de Construir o Auto, un aviso con lo que dejó: los archivos que cambió (si
 ## hay snapshot) con las acciones para verlos y volver atrás (m11-02), y «Guardar reporte» con eso y
@@ -1856,6 +1834,7 @@ func cancel() -> void:
 		return
 	model.set_state(SessionModel.SessionState.CANCELLING)
 	client.notify("session/cancel", {"sessionId": model.session_id})
+	_cancel_mode_syncs()
 	model.cancel_pending_permissions()
 	_cancel_generation += 1
 	_watch_cancel(_cancel_generation, _connect_generation)
@@ -1968,7 +1947,10 @@ func _sync_mode_model() -> void:
 func set_config_option(id: String, value: String) -> bool:
 	if model.session_id.is_empty():
 		return false
+	var req_id := client.next_request_id()
+	_mode_sync_ids.append(req_id)
 	var result := await client.request("session/set_config_option", {"sessionId": model.session_id, "configId": id, "value": value})
+	_mode_sync_ids.erase(req_id)
 	if not result.ok:
 		model.add_notice(I18n.t("Could not change '%s': %s") % [id, result.error_message()], ChatEntry.NoticeLevel.WARNING)
 		return false
@@ -2745,7 +2727,10 @@ func _sync_agent_mode(candidates: Variant = null) -> void:
 	for candidate: String in (candidates if candidates != null else AGENT_MODE_FOR[model.harness_mode]):
 		if candidate in available and candidate != model.current_agent_mode:
 			_mode_syncs_running += 1
+			var req_id := client.next_request_id()
+			_mode_sync_ids.append(req_id)
 			var result := await client.request("session/set_mode", {"sessionId": model.session_id, "modeId": candidate})
+			_mode_sync_ids.erase(req_id)
 			_mode_syncs_running -= 1
 			if result.ok:
 				model.apply_update({"sessionUpdate": "current_mode_update", "currentModeId": candidate})
@@ -2753,6 +2738,22 @@ func _sync_agent_mode(candidates: Variant = null) -> void:
 				agent_log.add(AgentLog.CH_ACP, "Could not switch the agent to mode %s: %s" % [candidate, result.error_message()])
 			agent_mode_synced.emit()  # después de anotarlo: quien espera mira el modo actual
 			return
+
+
+func _await_mode_syncs() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var deadline := Time.get_ticks_msec() + MODE_SYNC_TIMEOUT_MS
+	while _mode_syncs_running > 0 and model.state == SessionModel.SessionState.PROMPTING and Time.get_ticks_msec() < deadline:
+		if tree == null:
+			break
+		await tree.process_frame
+	if _mode_syncs_running > 0:
+		_cancel_mode_syncs()
+
+
+func _cancel_mode_syncs() -> void:
+	for req_id: int in _mode_sync_ids.duplicate():
+		client.cancel_request(req_id)
 
 
 ## La categoría de la última falla para el informe de diagnóstico (m11-80): de DiagnosticReport.FAILURE_KINDS,

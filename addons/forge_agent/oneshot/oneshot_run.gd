@@ -333,14 +333,12 @@ var _generator_session_id: String = ""
 ## Por qué terminaba el agente cuando se pidió la evaluación (si el evaluador no llega a decidir).
 var _done_reason: String = ""
 
-
 func setup(session_controller: SessionController, project_root: String) -> void:
 	controller = session_controller
 	model = controller.model
 	quota = controller.quota
 	git = GitCheckpoints.new(project_root)
 	files.project_root = project_root
-
 
 func _ready() -> void:
 	_timer = Timer.new()
@@ -349,7 +347,6 @@ func _ready() -> void:
 	add_child(_timer)
 	_connect_model(true)
 	changed.connect(func() -> void: _dirty = true)
-
 
 ## Pasa el run a otra sesión (la pestaña del run, m17-19). Con un turno en curso no se cambia.
 func bind(session_controller: SessionController) -> void:
@@ -365,7 +362,6 @@ func bind(session_controller: SessionController) -> void:
 	controller_changed.emit()
 	changed.emit()
 
-
 func _connect_model(on: bool) -> void:
 	var pairs := [[model.plan_changed, _on_plan_changed], [model.tool_call_changed, _on_tool_call_changed], [model.permission_requested, _on_permission_requested], [model.project_mode_denied, _on_project_mode_denied]]
 	for pair: Array in pairs:
@@ -375,15 +371,12 @@ func _connect_model(on: bool) -> void:
 		elif not on and sig.is_connected(pair[1]):
 			sig.disconnect(pair[1])
 
-
 func is_active() -> bool:
 	return not phase in [RunPhase.IDLE, RunPhase.FINISHED]
-
 
 ## Hay una operación git en curso (un checkpoint se crea en segundo plano).
 func is_git_busy() -> bool:
 	return _git_pending > 0
-
 
 func phase_label() -> String:
 	if phase == RunPhase.EVALUATING:
@@ -953,8 +946,12 @@ func restore(checkpoint_entry: Dictionary) -> String:
 		resume_task = str(checkpoint_entry.get("label", ""))
 		_set_phase(RunPhase.PAUSED)
 		controller.cancel()
-		while _turn_running:
+		var cancel_deadline := Time.get_ticks_msec() + 5000
+		while _turn_running and Time.get_ticks_msec() < cancel_deadline:
 			await get_tree().process_frame
+		if _turn_running:
+			controller.stop()
+			_turn_running = false
 	var changed_paths: Variant = await _git(func() -> Variant: return await git.restore(checkpoint_entry))
 	if changed_paths == null:
 		return git.last_error
@@ -2089,8 +2086,12 @@ func _checkpoint(label: String, suffix: String = "") -> void:
 ## Las operaciones git van de a una, en orden.
 func _git(operation: Callable) -> Variant:
 	_git_pending += 1
-	while _git_busy:
+	var deadline := Time.get_ticks_msec() + 65000
+	while _git_busy and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
+	if _git_busy:
+		_git_pending -= 1
+		return null
 	_git_busy = true
 	var result: Variant = await operation.call()
 	_git_busy = false

@@ -123,19 +123,23 @@ func terminal_output(params: Dictionary) -> Variant:
 	return response
 
 
-func wait_for_exit(params: Dictionary) -> Variant:
+func wait_for_exit(params: Dictionary, timeout_ms: int = 300000) -> Variant:
 	var acp_id: Variant = _client.handling_id if _client else null
 	var terminal_id := str(params.get("terminalId", ""))
 	if not _terminals.has(terminal_id):
 		return AcpClient.AcpResponse.failure(AcpClient.ERR_INVALID_PARAMS, "Unknown terminalId: %s" % terminal_id)
 	var entry: Dictionary = _terminals[terminal_id]
 	var tree := Engine.get_main_loop() as SceneTree
-	while not bool(entry.exited) and _terminals.has(terminal_id):
+	var deadline := Time.get_ticks_msec() + timeout_ms
+	while not bool(entry.exited) and _terminals.has(terminal_id) and Time.get_ticks_msec() < deadline:
 		if _client and acp_id != null and _client.is_incoming_cancelled(acp_id):
 			return AcpClient.AcpResponse.failure(AcpClient.ERR_REQUEST_CANCELLED, "Request cancelled")
 		if tree == null:
 			break
 		await tree.process_frame
+	if not bool(entry.exited) and _terminals.has(terminal_id):
+		_terminate_entry(entry)
+		return AcpClient.AcpResponse.failure(AcpClient.ERR_INTERNAL, "Terminal wait timed out")
 	if _client and acp_id != null and _client.is_incoming_cancelled(acp_id):
 		return AcpClient.AcpResponse.failure(AcpClient.ERR_REQUEST_CANCELLED, "Request cancelled")
 	return _exit_status(entry)

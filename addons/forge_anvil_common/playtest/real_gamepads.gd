@@ -29,9 +29,12 @@ static func restore(previous: Variant) -> void:
 		OS.set_environment(ENV, str(previous))
 
 
+const ProcessTree := preload("../transport/process_tree.gd")
+
+
 ## Para un script headless (run_all, regression_cli) con un gamepad real conectado: se relanza a sí
 ## mismo sin ellos, con la misma salida, y devuelve su código de salida. -1 si no hacía falta o no pudo.
-static func relaunch_without(tree: SceneTree, script_path: String) -> int:
+static func relaunch_without(tree: SceneTree, script_path: String, timeout_s: float = 1800.0) -> int:
 	if Input.get_connected_joypads().is_empty() or OS.get_environment(ENV) == NONE:
 		return -1
 	var args := PackedStringArray()
@@ -48,6 +51,10 @@ static func relaunch_without(tree: SceneTree, script_path: String) -> int:
 	if pid <= 0:
 		return -1
 	print("(%s: relaunched without the real gamepads, %s=%s)" % [script_path.get_file(), ENV, NONE])
-	while OS.is_process_running(pid):
+	var deadline := Time.get_ticks_msec() + int(timeout_s * 1000.0)
+	while OS.is_process_running(pid) and Time.get_ticks_msec() < deadline:
 		await tree.create_timer(0.1).timeout
+	if OS.is_process_running(pid):
+		ProcessTree.kill_tree(pid)
+		return 1
 	return OS.get_process_exit_code(pid)

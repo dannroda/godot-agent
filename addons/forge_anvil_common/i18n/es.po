@@ -7377,3 +7377,6 @@ msgstr "Guardar el Agent Log"
 
 msgid "Text"
 msgstr "Texto"
+
+msgid "Timed out waiting for the previous second opinion."
+msgstr "Se agotó el tiempo esperando la segunda opinión anterior."
