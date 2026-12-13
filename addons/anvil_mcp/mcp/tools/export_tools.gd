@@ -220,6 +220,15 @@ static func format_size(bytes: int) -> String:
 	return "%d B" % bytes
 
 
+var _process: AgentProcess
+
+
+func stop() -> void:
+	if _process:
+		_process.stop()
+		_process = null
+
+
 func _run(plan: Dictionary) -> Dictionary:
 	var output := str(plan.output)
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
@@ -235,14 +244,17 @@ func _run(plan: Dictionary) -> Dictionary:
 		state.code = code)
 	if not process.start(str(plan.program), plan.args):
 		return {"failed": true, "text": "Could not start the export: %s" % process.last_error()}
+	_process = process
 	var tree := Engine.get_main_loop() as SceneTree
 	var deadline := started + int(plan.timeout_s) * 1000
-	while not state.exited and Time.get_ticks_msec() < deadline:
+	while not state.exited and Time.get_ticks_msec() < deadline and _process == process:
 		await tree.process_frame
-	var timed_out: bool = not state.exited
-	if not timed_out:
+	var timed_out: bool = not state.exited and _process == process
+	if not timed_out and _process == process:
 		await tree.create_timer(0.2).timeout  # lo último de los pipes
 	process.stop()
+	if _process == process:
+		_process = null
 	var seconds := (Time.get_ticks_msec() - started) / 1000.0
 	var found := problems(lines)
 	var header := "Export «%s» (%s) " % [plan.preset.name, plan.mode]

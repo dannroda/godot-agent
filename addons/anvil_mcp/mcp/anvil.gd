@@ -153,6 +153,7 @@ var debugger: PlaytestDebugger
 var map_tools: MapTools
 var diagnostics: DiagnosticTools
 var test_tools: TestTools
+var export_tools: ExportTools
 var run_tools: RunTools
 var debug_tools: DebugTools
 var profile_tools: ProfileTools
@@ -303,7 +304,8 @@ func _register_tools() -> void:
 	var bake_tools := BakeTools.new()
 	bake_tools.on_action = on_action
 	registry.register_provider(bake_tools, true)
-	registry.register_provider(ExportTools.new(), true)
+	export_tools = ExportTools.new()
+	registry.register_provider(export_tools, true)
 	_batch_tools = BatchTools.new()
 	_batch_tools.registry_provider = _batch_registry
 	registry.register_provider(_batch_tools)
@@ -387,6 +389,9 @@ func stop() -> void:
 	if test_tools:
 		test_tools.stop()
 		test_tools = null
+	if export_tools:
+		export_tools.stop()
+		export_tools = null
 	var filesystem := EditorInterface.get_resource_filesystem()
 	if filesystem and filesystem.filesystem_changed.is_connected(_on_project_tools_changed):
 		filesystem.filesystem_changed.disconnect(_on_project_tools_changed)
@@ -815,8 +820,10 @@ func _wait_import(tool_name: String) -> String:
 		return ""
 	var filesystem := EditorInterface.get_resource_filesystem()
 	var deadline := Time.get_ticks_msec() + IMPORT_WAIT_S * 1000
-	while filesystem.is_scanning() and Time.get_ticks_msec() < deadline:
+	while filesystem.is_scanning() and Time.get_ticks_msec() < deadline and is_inside_tree():
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return "AnvilMcp stopped while waiting for asset import."
 	if filesystem.is_scanning():
 		return "EDITOR_IMPORTING: the editor is still importing assets after %d s. Retry godot.%s in a few seconds; editing now could overwrite half-loaded resources." % [IMPORT_WAIT_S, tool_name]
 	return ""

@@ -322,8 +322,9 @@ func test_unavailable_without_agent() -> void:
 	tree.root.add_child(composer)
 	await tree.process_frame
 	var input: CodeEdit = composer.get(&"_input")
+	composer.set(&"capabilities_provider", func() -> Dictionary: return {"enabled": true})
 	composer.call(&"set_unavailable", "Add an agent to start")
-	composer.call(&"set_enabled", true)
+	composer.call(&"refresh_state")
 	assert_false(input.editable, "apagado aunque la sesión no esté arrancando")
 	assert_eq(input.placeholder_text, "Add an agent to start", "dice qué falta")
 	composer.call(&"set_unavailable", "")
@@ -336,6 +337,8 @@ func test_unavailable_without_agent() -> void:
 func test_add_menu_and_meter() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var composer: VBoxContainer = Composer.new()
+	var caps := {"plan": false, "enabled": true}
+	composer.set(&"capabilities_provider", func() -> Dictionary: return caps)
 	composer.call(&"setup", Color.ORANGE)
 	tree.root.add_child(composer)
 	await tree.process_frame
@@ -344,11 +347,13 @@ func test_add_menu_and_meter() -> void:
 	var plan_index := menu.get_popup().get_item_index(3)
 	assert_true(menu.get_popup().is_item_disabled(plan_index), "«Planificar» apagado sin sesión libre")
 	assert_false((composer.get(&"_plan_button") as Control).visible, "y sin el ícono")
-	composer.call(&"set_plan_available", true)
+	caps.plan = true
+	composer.call(&"refresh_state")
 	assert_false(menu.get_popup().is_item_disabled(plan_index), "con la sesión libre se ofrece")
 	await tree.process_frame
 	assert_true((composer.get(&"_plan_button") as Control).visible, "con su ícono al lado del modo")
-	composer.call(&"set_plan_available", false)
+	caps.plan = false
+	composer.call(&"refresh_state")
 	assert_false((composer.get(&"_mention_button") as Control).visible, "sin el @ suelto")
 	var input: CodeEdit = composer.get(&"_input")
 	menu.get_popup().id_pressed.emit(0)

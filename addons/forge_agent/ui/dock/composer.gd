@@ -95,13 +95,6 @@ const HARNESS_COMMANDS: Array[Dictionary] = [
 	{"name": "recipe", "needs": "recipe", "description": "Fill in a recipe of the project: a reusable request with parameters and checks (harness)"},  # i18n
 ]
 var _plan_button: Button
-var _plan_available: bool = false
-## /handoff en el menú de /: hay una sesión de la que seguir (m11-35).
-var handoff_available: bool = false
-## /remember en el menú de / (m11-36): lo prende el dock.
-var remember_available: bool = false
-## /second-opinion en el menú de / (m11-28): con una sesión abierta (el oráculo mira su proyecto).
-var second_opinion_available: bool = false
 ## /recipe en el menú de / (m11-30): los nombres (slug) de las recetas que se pueden lanzar, para
 ## autocompletar `/recipe <nombre>`. Vacío: no hay recetas y /recipe no se ofrece.
 var recipe_names: PackedStringArray = []
@@ -126,9 +119,10 @@ var busy_provider: Callable
 ## () -> bool: hay un One-shot en curso en esta sesión (lo que se escribe guía al agente del run).
 ## Sin asignar: nunca.
 var oneshot_provider: Callable
+## () -> Dictionary: capacidades actuales del host (`enabled`, `plan`, `handoff`, `remember`, `second_opinion`).
+var capabilities_provider: Callable
 ## Por qué no se puede escribir (sin agentes, m12-15): va de placeholder y apaga el campo.
 var _unavailable_text: String = ""
-var _enabled: bool = true
 ## Motivo del bloqueo del envío (límite del plan, con la cuenta regresiva); "" = sin bloqueo.
 var _lock_text: String = ""
 var _lock_tooltip: String = ""
@@ -506,8 +500,17 @@ func focus() -> void:
 ## (placeholder, Enviar/Detener y el ancho de la fila).
 func refresh_state() -> void:
 	_update_placeholder()
+	_input.editable = _cap("enabled", true) and _unavailable_text.is_empty()
 	_update_send_button()
+	_refresh_plan_ui()
 	_queue_fit()
+
+
+func _cap(key: String, default_value: bool = false) -> bool:
+	if not capabilities_provider.is_valid():
+		return default_value
+	var caps: Variant = capabilities_provider.call()
+	return bool((caps as Dictionary).get(key, default_value)) if caps is Dictionary else default_value
 
 
 func _is_busy() -> bool:
@@ -526,19 +529,13 @@ func _update_placeholder() -> void:
 		_input.placeholder_text = text
 
 
-func set_enabled(enabled: bool) -> void:
-	_enabled = enabled
-	_input.editable = _enabled and _unavailable_text.is_empty()
-	_update_send_button()
-
-
 ## `text` no vacío: el composer no se puede usar y dice por qué («Agregá un agente para empezar»).
 func set_unavailable(text: String) -> void:
 	if text == _unavailable_text:
 		return
 	_unavailable_text = text
 	_update_placeholder()
-	set_enabled(_enabled)
+	refresh_state()
 
 
 ## Bloquea el envío mientras dure el límite del plan (spec §10.1). `text` va en el botón.
@@ -559,17 +556,13 @@ func add_status_control(control: Control) -> void:
 	_queue_fit()
 
 
-## «Planificar» se ofrece (sesión libre, fuera del One-shot): el ícono al lado del modo y el ítem del «+».
-func set_plan_available(available: bool) -> void:
+func _refresh_plan_ui() -> void:
 	if _plan_button == null:
 		return
+	var available := _cap("plan")
 	var popup := _add_menu.get_popup()
 	popup.set_item_disabled(popup.get_item_index(ADD_PLAN), not available)
-	if available == _plan_available:
-		return
-	_plan_available = available
 	_plan_button.visible = available and _compact_level < 4
-	_queue_fit()
 
 
 func set_commands(commands: Array) -> void:
@@ -1121,7 +1114,7 @@ func _refresh_suggestions() -> void:
 	if is_command:
 		var items: Array[Dictionary] = []
 		for command: Dictionary in HARNESS_COMMANDS:
-			var available := {"plan": _plan_available, "handoff": handoff_available, "remember": remember_available, "second_opinion": second_opinion_available, "recipe": not recipe_names.is_empty()}
+			var available := {"plan": _cap("plan"), "handoff": _cap("handoff"), "remember": _cap("remember"), "second_opinion": _cap("second_opinion"), "recipe": not recipe_names.is_empty()}
 			if not available.get(command.needs, true):
 				continue
 			items.append({"label": "/" + str(command.name), "detail": I18n.t(str(command.description)), "insert": "/" + str(command.name), "key": str(command.name)})
@@ -1256,7 +1249,7 @@ func _fit_row() -> void:
 	_compact_level = level
 	_refresh_mode_strip()
 	_meter.visible = level < 3
-	_plan_button.visible = _plan_available and level < 4
+	_plan_button.visible = _cap("plan") and level < 4
 	# Con overrun el texto deja de contar en el mínimo del botón: solo en el último nivel.
 	_model_button.clip_text = level >= 7
 	_model_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if level >= 7 else TextServer.OVERRUN_NO_TRIMMING
@@ -1319,7 +1312,7 @@ func _row_width(level: int) -> float:
 	var count := 0
 	for child: Node in _row.get_children():
 		var control := child as Control
-		if control == _plan_button and not _plan_available:
+		if control == _plan_button and not _cap("plan"):
 			continue
 		if control == null or control == _mode_strip or control in hidden or (not control.visible and not control in compactable and control != _plan_button):
 			continue

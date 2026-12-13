@@ -192,7 +192,12 @@ func _load(tool_name: String, path: String) -> Dictionary:
 	if not script.get_global_name().is_empty():
 		return {"error": "Remove class_name: a global class would point the exported game to this tool, which is not exported."}
 	var instance: Object = script.new()
-	if instance == null or not instance.has_method(&"_run") or not instance.has_method(&"_parameters"):
+	if instance == null:
+		return {"error": "Could not instantiate %s." % path}
+	if not instance is RefCounted:
+		instance.free()
+		return {"error": "The script must extend \"res://addons/anvil_mcp/api/agent_tool.gd\" (RefCounted)."}
+	if not instance.has_method(&"_run") or not instance.has_method(&"_parameters") or not instance.has_method(&"_description"):
 		return {"error": "The script must extend \"res://addons/anvil_mcp/api/agent_tool.gd\"."}
 	var description := str(instance.call(&"_description")).strip_edges()
 	if description.is_empty():

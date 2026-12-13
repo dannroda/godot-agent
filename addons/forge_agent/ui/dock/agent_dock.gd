@@ -424,7 +424,7 @@ func _ready() -> void:
 		AgentTheme.editor().get_resource_filesystem().filesystem_changed.connect(load_recipes)
 		AgentTheme.editor().get_resource_filesystem().filesystem_changed.connect(load_project_modes)
 	_composer.handoff_requested.connect(func() -> void: request_handoff())
-	_composer.remember_available = true
+	_composer.capabilities_provider = _composer_capabilities
 	_composer.cancel_requested.connect(_on_cancel_requested)
 	_controller.reject_feedback.connect(_on_reject_feedback)
 	_composer.model_selected.connect(func(value: String) -> void:
@@ -851,7 +851,6 @@ func _fill_more_menu() -> void:
 		popup.add_icon_item(AgentTheme.icon(&"Search"), I18n.t("Check for updates"), MORE_UPDATES)
 		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Looks for a new version of the harness. If there is one, a notice in the dock offers to install it."))
 
-
 func _on_more_selected(id: int) -> void:
 	match id:
 		MORE_EXTENSIONS:
@@ -877,7 +876,6 @@ func _on_more_selected(id: int) -> void:
 		MORE_SESSION_CHANGES:
 			open_session_changes()
 
-
 ## «Ver cambios de la sesión» (m11-95): el mismo diálogo que un turno, desde el primero.
 func open_session_changes() -> void:
 	var data: Dictionary = await _controller.session_changes()
@@ -887,7 +885,6 @@ func open_session_changes() -> void:
 		_model.add_notice(I18n.t("This session hasn't changed any project file."))
 		return
 	action_forwarded.emit(SessionController.ACTION_TURN_CHANGES, data)
-
 
 ## La app aparte sobre este proyecto (m20-13), con su propio proyecto para que no corran los autoloads
 ## del juego.
@@ -899,7 +896,6 @@ func open_separate_window() -> void:
 		return
 	if error != OK:
 		_model.add_notice(I18n.t("Could not open the separate window (%s).") % error_string(error), ChatEntry.NoticeLevel.ERROR)
-
 
 ## «Copy diagnostic report…» (m11-80): la vista previa; «Copiar» lo deja en el portapapeles.
 func open_diagnostic_dialog() -> DiagnosticReportDialog:
@@ -915,18 +911,15 @@ func open_diagnostic_dialog() -> DiagnosticReportDialog:
 	dialog.popup_centered()
 	return dialog
 
-
 ## «Mostrar anteriores» sin más entradas en memoria: las lee del historial (m7-55).
 func _load_older() -> void:
 	if _controller.history:
 		_controller.history.load_older(_model, _redactor())
 
-
 ## Saca los secretos del Agent Log de lo que se lee del historial, como al reanudar (m13-25).
 func _redactor() -> Callable:
 	var log := _controller.agent_log if _controller else null
 	return func(data: Dictionary) -> Dictionary: return log.redact_data(data) if log else data
-
 
 ## «Export session…» (m11-32): la vista previa con qué sacar; al guardar, avisa y abre la carpeta.
 func open_export_dialog() -> SessionExportDialog:
@@ -1631,8 +1624,6 @@ func _refresh_state() -> void:
 		_style_agent_chip(name if profile else "", color)
 		HoverTooltip.set_text(_agent_chip, header_tooltip())
 	_composer.refresh_state()
-	_refresh_plan_button()
-	_composer.set_enabled(_model.state != SessionModel.SessionState.STARTING)
 	_composer.set_screenshot_available(_model.session_id.is_empty() or _model.supports_image())
 	_new_session_button.disabled = _model.state == SessionModel.SessionState.STARTING
 	_refresh_title()
@@ -2225,10 +2216,20 @@ func _send_next_queued(resume: bool = false) -> void:
 		_send_with_mentions(str(item.text), item.blocks)
 
 
+func _composer_capabilities() -> Dictionary:
+	var has_session := not _model.session_id.is_empty()
+	return {
+		"enabled": _model.state != SessionModel.SessionState.STARTING,
+		"plan": _model.state == SessionModel.SessionState.READY and _model.harness_mode != SessionModel.HarnessMode.ONESHOT and not _is_oneshot_active(),
+		"handoff": has_session,
+		"remember": true,
+		"second_opinion": has_session,
+	}
+
+
 ## «Planificar» solo con la sesión libre y fuera del One-shot.
 func _refresh_plan_button() -> void:
-	_composer.set_plan_available(_model.state == SessionModel.SessionState.READY
-		and _model.harness_mode != SessionModel.HarnessMode.ONESHOT and not _is_oneshot_active())
+	_composer.refresh_state()
 
 
 ## `/plan <pedido>` (m11-58): lo resuelve el harness, no va al agente.
@@ -2962,8 +2963,7 @@ func _refresh_handoff_banner() -> void:
 	if _handoff_banner == null:
 		return
 	_handoff_banner_label.text = I18n.t("Context at %d %%") % _context_watch.percent()
-	_composer.handoff_available = not _model.session_id.is_empty()
-	_composer.second_opinion_available = _composer.handoff_available
+	_composer.refresh_state()
 	_handoff_banner.visible = _context_watch.warning and _model.state == SessionModel.SessionState.READY and not _handoff_running and not _is_oneshot_active()
 
 

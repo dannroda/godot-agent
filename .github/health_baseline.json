@@ -45,7 +45,7 @@
   "addons/forge_agent/session/session_controller.gd": 2847,
   "addons/forge_agent/session/session_model.gd": 1167,
   "addons/forge_agent/ui/dock/agent_dock.gd": 3267,
-  "addons/forge_agent/ui/dock/composer.gd": 1404,
+  "addons/forge_agent/ui/dock/composer.gd": 1397,
   "addons/forge_agent/ui/main_screen/agent_main_screen.gd": 2074,
   "addons/forge_agent/ui/settings/settings_dialog.gd": 1518
  },
