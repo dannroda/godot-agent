@@ -53,3 +53,12 @@ func test_resources() -> void:
 	assert_false(ValueCoercion.coerce(sprite, "texture", "res://no/existe.png").ok, "recurso inexistente")
 	assert_false(ValueCoercion.coerce(sprite, "texture", "res://tests/fixtures/main_fixture.tscn").ok, "tipo de recurso incorrecto")
 	sprite.free()
+
+
+func test_rejects_object_str_to_var_payloads() -> void:
+	var node := Node2D.new()
+	var payload := 'Object(GDScript,"script/source":"@tool\\nextends Node\\nfunc _init(): push_error(\\"pwn\\")")'
+	assert_false(ValueCoercion.coerce(node, "position", payload).ok, "rechaza Object(...) en Vector2")
+	assert_eq(ValueCoercion.coerce(node, "position", [1, 2]).value, Vector2(1, 2), "acepta JSON array")
+	assert_eq(ValueCoercion.coerce(node, "position", "Vector2(5, 6)").value, Vector2(5, 6), "acepta Vector2 literal")
+	node.free()

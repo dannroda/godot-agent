@@ -23,6 +23,7 @@ const DebugStack := preload("debug_stack.gd")
 const DeviceSim := preload("device_sim.gd")
 const InstanceEnv := preload("instance_env.gd")
 const EditorWatchdog := preload("editor_watchdog.gd")
+const SafeLiteral := preload("../../core/safe_literal.gd")
 
 const PREFIX := "godot_agent"
 const PROTOCOL := 3
@@ -765,12 +766,14 @@ static func _convert(value: Variant, type: int, current: Variant) -> Dictionary:
 		var text := str(value)
 		if type == TYPE_COLOR and (text.begins_with("#") or Color.html_is_valid(text)):
 			return {"value": Color.html(text)}
-		if type == TYPE_OBJECT and text.begins_with("res://"):
+		if type == TYPE_OBJECT:
+			if not text.begins_with("res://"):
+				return {"error": "%s is not a res:// resource path" % text}
 			if not ResourceLoader.exists(text):
 				return {"error": "%s does not exist" % text}
 			return {"value": load(text)}
-		var parsed: Variant = str_to_var(text)
-		if parsed != null and typeof(parsed) == type:
+		var parsed: Variant = SafeLiteral.parse(text, type)
+		if parsed != null:
 			return {"value": parsed}
 		if type in [TYPE_INT, TYPE_FLOAT] and text.is_valid_float() or type == TYPE_BOOL and text.to_lower() in ["true", "false"]:
 			return {"value": type_convert(text.to_lower(), type) if type != TYPE_BOOL else text.to_lower() == "true"}
