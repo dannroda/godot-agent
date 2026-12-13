@@ -36,33 +36,3 @@ static func fit_image(image: Image, max_side: int) -> Image:
 		var factor := float(max_side) / float(longest)
 		image.resize(maxi(1, int(image.get_width() * factor)), maxi(1, int(image.get_height() * factor)), Image.INTERPOLATE_LANCZOS)
 	return image
-
-
-## El primer tramo de `path` que es un link a algo fuera de `roots`, o "" si no sale de ellos.
-static func link_escape(path: String, roots: PackedStringArray) -> String:
-	var base := ""
-	for root: String in roots:
-		if _inside(path, root):
-			base = root
-			break
-	if base.is_empty():
-		return ""
-	var current := base
-	for part: String in path.substr(base.length()).split("/", false):
-		var next := current.path_join(part)
-		var hops := 0
-		while hops < 8:
-			var dir := DirAccess.open(next.get_base_dir())
-			if dir == null or not dir.is_link(next.get_file()):
-				break
-			var target := dir.read_link(next.get_file())
-			next = (target if target.is_absolute_path() else next.get_base_dir().path_join(target)).simplify_path()
-			hops += 1
-		if hops > 0 and not Array(roots).any(func(root: String) -> bool: return _inside(next, root)):
-			return current.path_join(part)
-		current = next
-	return ""
-
-
-static func _inside(path: String, root: String) -> bool:
-	return not root.is_empty() and (path == root or path.begins_with(root + "/"))

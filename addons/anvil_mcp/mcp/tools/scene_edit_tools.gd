@@ -13,6 +13,7 @@ const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
 const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
 
 const ACTION_PREFIX := "Agent: "
 const SCENE_ARG := {"type": "string", "description": "res://…tscn scene; opened if it is not the current one (default: the open one)"}
@@ -579,8 +580,11 @@ static func save_without_preview(scene_path: String) -> void:
 
 
 func _create_scene(args: Dictionary) -> Dictionary:
-	var path := str(args.path)
-	if not path.begins_with("res://") or path.get_extension() not in ["tscn", "scn"]:
+	var check := ProtectedPaths.validate_res_write(str(args.path))
+	if not check.error.is_empty():
+		return McpTool.error(check.error)
+	var path: String = check.path
+	if path.get_extension() not in ["tscn", "scn"]:
 		return McpTool.error("`path` must be res://…tscn.")
 	if FileAccess.file_exists(path):
 		return McpTool.error("%s already exists: it is not overwritten. Open it with open_scene." % path)
@@ -653,8 +657,12 @@ func _attach_script(args: Dictionary) -> Dictionary:
 ## El script de `script_path` para `node` (lo crea con `extends <clase del nodo>` si no existe), o
 ## el motivo del error. Un .cs (m14-07) se crea como clase partial con el nombre del archivo.
 func _load_or_create_script(script_path: String, node: Node) -> Variant:
+	var check := ProtectedPaths.validate_res_write(script_path)
+	if not check.error.is_empty():
+		return check.error
+	script_path = check.path
 	var extension := script_path.get_extension()
-	if not script_path.begins_with("res://") or not extension in ["gd", "cs"]:
+	if not extension in ["gd", "cs"]:
 		return "`script_path` must be res://…gd or res://…cs."
 	if extension == "cs" and not ClassDB.class_exists(&"CSharpScript"):
 		return "This editor has no C# support: C# scripts need the .NET version of Godot."

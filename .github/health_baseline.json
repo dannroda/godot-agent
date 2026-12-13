@@ -27,7 +27,6 @@
   "addons/forge_agent/standalone/main.gd": 1
  },
  "duplicate": {
-  "addons/anvil_mcp/mcp/editor_access.gd | addons/forge_agent/acp/fs_handler.gd": 12,
   "addons/anvil_mcp/mcp/editor_access.gd | addons/forge_agent/ui/editor_context.gd": 5,
   "addons/anvil_mcp/mcp/playtest_state.gd | addons/forge_agent/session/playtest_state.gd": 4,
   "addons/anvil_mcp/mcp/tools/animation_tools.gd | addons/anvil_mcp/mcp/tools/tilemap_tools.gd": 5,

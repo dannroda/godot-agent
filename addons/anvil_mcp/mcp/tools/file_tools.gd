@@ -40,7 +40,10 @@ func tools() -> Array:
 	# Traer algo de fuera del proyecto lee cualquier archivo de la máquina: pide como un comando de
 	# shell (en Auto, pregunta), no como editar archivos (revisión de seguridad, M11).
 	copy.group_resolver = func(args: Dictionary) -> String:
-		return files if str(args.get("from", "")).strip_edges().begins_with("res://") else ToolGroups.GROUP_SHELL
+		var raw := str(args.get("from", "")).strip_edges()
+		if not raw.begins_with("res://"):
+			return ToolGroups.GROUP_SHELL
+		return files if ProtectedPaths.validate_res_read(raw).error.is_empty() else ToolGroups.GROUP_SHELL
 	return WriteTargets.declare([
 		McpTool.create("move_file", files,
 			"Moves or renames a file or folder inside the project, like the editor's FileSystem dock: keeps the uid, moves the .uid/.import companions and rewrites every res:// reference in scenes, resources, scripts, shaders and project.godot, and the relative paths of scripts (preload, load, extends). If a file cannot be updated, the result says PARTIAL and lists it. Use it instead of mv (the harness rejects mv/cp/rm on project files). Not undoable from the editor.",
@@ -142,7 +145,12 @@ func _move_file(args: Dictionary) -> Dictionary:
 
 func _copy_file(args: Dictionary) -> Dictionary:
 	var raw_from := str(args.from)
-	var from := _normalize(raw_from) if raw_from.begins_with("res://") else raw_from
+	var from := raw_from
+	if raw_from.strip_edges().begins_with("res://"):
+		var read_check := ProtectedPaths.validate_res_read(raw_from)
+		if not read_check.error.is_empty():
+			return McpTool.error(read_check.error)
+		from = read_check.path
 	var to := _normalize(str(args.to))
 	var invalid := _check_target(to, false)
 	if not invalid.is_empty():
@@ -440,11 +448,14 @@ func _check_target(path: String, must_exist: bool) -> String:
 		return "%s already exists: it is not overwritten." % path
 	if path.get_extension() in SIDECARS:
 		return "%s is a .uid/.import companion: move or delete the file it belongs to." % path
-	# Una carpeta del proyecto que es un enlace a otro lado no sirve para mover o borrar afuera.
-	var project := ProjectSettings.globalize_path("res://").trim_suffix("/")
-	var link := EditorAccess.link_escape(ProjectSettings.globalize_path(path), PackedStringArray([project]))
-	if not link.is_empty():
-		return "%s goes outside the project through the link %s: it is not moved, copied over or deleted." % [path, ProjectSettings.localize_path(link)]
+	# Una carpeta del proyecto que es un enlace a otro lado o apunta a una protegida no sirve.
+	var root := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	var norm := ProtectedPaths.normalize_relative(path, root)
+	if not norm.error.is_empty():
+		return norm.error
+	var write_err := ProtectedPaths.write_error(str(norm.rel), root)
+	if not write_err.is_empty():
+		return write_err
 	return ""
 
 

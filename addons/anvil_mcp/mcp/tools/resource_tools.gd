@@ -9,6 +9,7 @@ const WriteTargets := preload("../write_targets.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
 const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
 
 const ACTION_PREFIX := "Agent: "
 const MAX_DEPTH := 4
@@ -38,7 +39,10 @@ func tools() -> Array:
 # --- tools ---------------------------------------------------------------------------------------
 
 func _get_resource(args: Dictionary) -> Dictionary:
-	var path := str(args.path)
+	var check := ProtectedPaths.validate_res_read(str(args.path))
+	if not check.error.is_empty():
+		return McpTool.error(check.error)
+	var path: String = check.path
 	if not ResourceLoader.exists(path):
 		return McpTool.error("The resource %s does not exist." % path)
 	var resource := load(path)
@@ -54,8 +58,11 @@ func _get_resource(args: Dictionary) -> Dictionary:
 
 
 func _create_resource(args: Dictionary) -> Dictionary:
-	var path := str(args.path)
-	if not path.begins_with("res://") or path.get_extension() not in ["tres", "res"]:
+	var check := ProtectedPaths.validate_res_write(str(args.path))
+	if not check.error.is_empty():
+		return McpTool.error(check.error)
+	var path: String = check.path
+	if path.get_extension() not in ["tres", "res"]:
 		return McpTool.error("`path` must be res://….tres.")
 	if FileAccess.file_exists(path):
 		return McpTool.error("%s already exists: it is not overwritten. Change it with set_resource_properties." % path)
@@ -81,8 +88,11 @@ func _create_resource(args: Dictionary) -> Dictionary:
 
 
 func _set_resource_properties(args: Dictionary) -> Dictionary:
-	var path := str(args.path)
-	if not path.begins_with("res://") or not ResourceLoader.exists(path):
+	var check := ProtectedPaths.validate_res_write(str(args.path))
+	if not check.error.is_empty():
+		return McpTool.error(check.error)
+	var path: String = check.path
+	if not ResourceLoader.exists(path):
 		return McpTool.error("The resource %s does not exist. Create it with create_resource." % path)
 	if path.get_extension() not in ["tres", "res"]:
 		return McpTool.error("%s is not a .tres/.res resource file: scenes are edited with the scene tools, scripts with your file tools." % path)

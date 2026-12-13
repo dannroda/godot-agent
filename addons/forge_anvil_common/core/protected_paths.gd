@@ -110,3 +110,48 @@ static func _hidden(rel: String) -> bool:
 		if part.begins_with("."):
 			return true
 	return false
+
+
+static func _validate_res_base(path: String) -> Dictionary:
+	var raw := path.strip_edges()
+	if not raw.begins_with("res://"):
+		return {"rel": "", "root": "", "error": "`%s` must be a res:// path inside the project." % path}
+	var root := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	var norm := normalize_relative(raw, root)
+	if not norm.error.is_empty():
+		return {"rel": "", "root": "", "error": norm.error}
+	var rel: String = norm.rel
+	if rel.is_empty():
+		return {"rel": "", "root": "", "error": "`%s` must be a file path inside the project." % path}
+	return {"rel": rel, "root": root, "error": ""}
+
+
+## Valida una ruta `res://` para lectura dentro del proyecto (sin `..`, sin links que salgan).
+## Devuelve `{path, error}` con `path` normalizada (`res://...`).
+static func validate_res_read(path: String) -> Dictionary:
+	var base := _validate_res_base(path)
+	if not base.error.is_empty():
+		return {"path": "", "error": base.error}
+	var rel: String = base.rel
+	var root: String = base.root
+	var real_root := resolve_links(root)
+	var real := resolve_links(root.path_join(rel))
+	if real_root.is_empty() or real.is_empty():
+		return {"path": "", "error": "res://%s goes through a loop of symbolic links." % rel}
+	var ignore := case_insensitive()
+	var inside := real.to_lower().begins_with(real_root.to_lower() + "/") if ignore else real.begins_with(real_root + "/")
+	if not inside:
+		return {"path": "", "error": "res://%s leads outside the project through a symbolic link." % rel}
+	return {"path": "res://" + rel, "error": ""}
+
+
+## Valida una ruta `res://` para escritura dentro del proyecto (protegidas, ocultas, `..`, links).
+## Devuelve `{path, error}` con `path` normalizada (`res://...`).
+static func validate_res_write(path: String) -> Dictionary:
+	var base := _validate_res_base(path)
+	if not base.error.is_empty():
+		return {"path": "", "error": base.error}
+	var err := write_error(str(base.rel), str(base.root))
+	if not err.is_empty():
+		return {"path": "", "error": err}
+	return {"path": "res://" + str(base.rel), "error": ""}
