@@ -357,7 +357,6 @@ var _suggested_box: FirstRunGuide
 @onready var _presets_poll_timer: Timer = %PresetsPollTimer
 @onready var _context_poll_timer: Timer = %ContextPollTimer
 
-
 ## Inyección desde plugin.gd, antes de agregar el dock al editor.
 func setup(model: SessionModel, controller: SessionController, settings: HarnessSettings) -> void:
 	_model = model
@@ -371,7 +370,6 @@ func setup(model: SessionModel, controller: SessionController, settings: Harness
 	_profile_id = active.id if active else ""
 	var last: Variant = settings.get_value(HarnessSettings.KEY_LAST_ACCOUNT, {})
 	_accounts = (last as Dictionary).duplicate() if last is Dictionary else {}
-
 
 func _ready() -> void:
 	_build_header()
@@ -835,8 +833,9 @@ func _fill_more_menu() -> void:
 		popup.add_icon_item(AgentTheme.icon(&"FileList"), I18n.t("View this session's changes"), MORE_SESSION_CHANGES)
 		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Everything this conversation changed in the project since its first turn, without what other sessions changed meanwhile."))
 		popup.set_item_disabled(popup.item_count - 1, not _controller.has_session_changes())
-	popup.add_icon_item(AgentTheme.icon(&"Reload"), I18n.t("Restart and resume"), MORE_RESTART)
-	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves the scenes, restarts the editor and reopens these tabs with their sessions. For a plugin or a setting that only applies after a restart."))
+	if AgentTheme.has_editor():
+		popup.add_icon_item(AgentTheme.icon(&"Reload"), I18n.t("Restart and resume"), MORE_RESTART)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Saves the scenes, restarts the editor and reopens these tabs with their sessions. For a plugin or a setting that only applies after a restart."))
 	if _remote_banner.can_turn_on():
 		popup.add_icon_item(AgentTheme.icon(&"ExternalLink"), I18n.t("Remote Control"), MORE_REMOTE)
 		popup.set_item_tooltip(popup.item_count - 1, I18n.t(RemoteControlBanner.TOOLTIP))
@@ -850,15 +849,18 @@ func _fill_more_menu() -> void:
 		popup.add_icon_item(AgentTheme.icon(&"ExternalLink"), I18n.t("Open in a separate window"), MORE_SEPARATE_WINDOW)
 		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Opens the agent sessions in a window of their own, outside the editor, on this project: several at once, each with its agent and account. While the editor stays open, they use its Godot tools."))
 	popup.add_icon_item(AgentTheme.icon(&"Tools"), I18n.t("Settings…"), MORE_SETTINGS)
-	popup.add_icon_item(AgentTheme.icon(&"EditorPlugin"), I18n.t("Extensions…"), MORE_EXTENSIONS)
-	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Extensions: plugins, marketplaces and MCP servers"))
-	popup.add_icon_item(AgentTheme.icon(&"Help"), I18n.t("What the agent can do (tools)…"), MORE_TOOLS)
-	popup.set_item_tooltip(popup.item_count - 1, I18n.t("The editor tools the agent has, by function, with what each asks for in each mode."))
+	if not extensions_requested.get_connections().is_empty():
+		popup.add_icon_item(AgentTheme.icon(&"EditorPlugin"), I18n.t("Extensions…"), MORE_EXTENSIONS)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Extensions: plugins, marketplaces and MCP servers"))
+	if not tools_requested.get_connections().is_empty():
+		popup.add_icon_item(AgentTheme.icon(&"Help"), I18n.t("What the agent can do (tools)…"), MORE_TOOLS)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("The editor tools the agent has, by function, with what each asks for in each mode."))
 	if diagnostic_report.is_valid():
 		popup.add_icon_item(AgentTheme.icon(&"Debug"), I18n.t("Copy diagnostic report…"), MORE_DIAGNOSTIC)
 		popup.set_item_tooltip(popup.item_count - 1, I18n.t("A report to paste in a bug report: versions, system, agent and connection state, with no paths, conversation text or account. You see it before copying."))
-	popup.add_icon_item(AgentTheme.icon(&"Search"), I18n.t("Check for updates"), MORE_UPDATES)
-	popup.set_item_tooltip(popup.item_count - 1, I18n.t("Looks for a new version of the harness. If there is one, a notice in the dock offers to install it."))
+	if not updates_requested.get_connections().is_empty():
+		popup.add_icon_item(AgentTheme.icon(&"Search"), I18n.t("Check for updates"), MORE_UPDATES)
+		popup.set_item_tooltip(popup.item_count - 1, I18n.t("Looks for a new version of the harness. If there is one, a notice in the dock offers to install it."))
 
 
 func _on_more_selected(id: int) -> void:
@@ -896,7 +898,6 @@ func open_session_changes() -> void:
 		_model.add_notice(I18n.t("This session hasn't changed any project file."))
 		return
 	action_forwarded.emit(SessionController.ACTION_TURN_CHANGES, data)
-
 
 
 ## La app aparte sobre este proyecto (m20-13), con su propio proyecto para que no corran los autoloads

@@ -22,10 +22,7 @@
   "addons/forge_anvil_common/supervisor/restart_guard.gd::const NODE_NAME": 1,
   "addons/forge_anvil_common/supervisor/supervisor_state.gd::const GOOD_DIR": 1
  },
- "dispatch": {
-  "addons/forge_agent/agent_plugin.gd": 1,
-  "addons/forge_agent/standalone/main.gd": 1
- },
+ "dispatch": {},
  "duplicate": {
   "addons/anvil_mcp/mcp/editor_access.gd | addons/forge_agent/ui/editor_context.gd": 5,
   "addons/anvil_mcp/mcp/playtest_state.gd | addons/forge_agent/session/playtest_state.gd": 4,
@@ -43,11 +40,11 @@
  },
  "file-size": {
   "addons/anvil_mcp/mcp/tools/run_tools.gd": 1559,
-  "addons/forge_agent/agent_plugin.gd": 3042,
+  "addons/forge_agent/agent_plugin.gd": 3043,
   "addons/forge_agent/oneshot/oneshot_run.gd": 2244,
   "addons/forge_agent/session/session_controller.gd": 2847,
   "addons/forge_agent/session/session_model.gd": 1167,
-  "addons/forge_agent/ui/dock/agent_dock.gd": 3266,
+  "addons/forge_agent/ui/dock/agent_dock.gd": 3267,
   "addons/forge_agent/ui/dock/composer.gd": 1404,
   "addons/forge_agent/ui/main_screen/agent_main_screen.gd": 2074,
   "addons/forge_agent/ui/settings/settings_dialog.gd": 1518
@@ -59,7 +56,7 @@
   "addons/anvil_mcp/mcp/tools/value_coercion.gd::convert_value": 115,
   "addons/forge_agent/agent_plugin.gd::_enter_tree": 249,
   "addons/forge_agent/agent_plugin.gd::_exit_tree": 105,
-  "addons/forge_agent/agent_plugin.gd::_on_dock_action": 120,
+  "addons/forge_agent/agent_plugin.gd::_on_dock_action": 112,
   "addons/forge_agent/oneshot/oneshot_run.gd::start": 93,
   "addons/forge_agent/oneshot/run_report.gd::to_markdown": 82,
   "addons/forge_agent/session/permission_broker.gd::on_request_permission": 133,

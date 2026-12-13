@@ -596,6 +596,8 @@ func _on_dock_action(action: String, payload: Variant) -> void:
 			_turn_changes.undo_hunk(payload)
 		SessionController.ACTION_TURN_REPORT:
 			_turn_changes.save_report(payload)
+		_:
+			push_warning("Unhandled dock action: %s" % action)
 
 
 func _rename(id: String, name: String) -> void:

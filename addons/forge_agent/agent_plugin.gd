@@ -224,7 +224,6 @@ var _session_serial: int = 1
 ## El EditorPlugin de plugin.gd: docks, export/debugger/context menu y sus señales van por él.
 var _plugin: EditorPlugin
 
-
 func _init(plugin: EditorPlugin) -> void:
 	_plugin = plugin
 
@@ -867,21 +866,15 @@ func _on_dock_action(action: String, payload: Variant) -> void:
 		AgentDock.ACTION_RESTART_RESUME:
 			_restart_for_user()
 		ACTION_RESTART_CONFIRMED:
-			var error := restart_editor(_default_supervise(), "the user restarted the editor")
-			if not error.is_empty():
-				_model_of(_active_session_id()).add_notice(error, ChatEntry.NoticeLevel.WARNING)
+			_restart_with_notice(_default_supervise(), "the user restarted the editor", _model_of(_active_session_id()))
 		ACTION_SUPERVISE:
-			var error := restart_editor(true, "the user asked for the supervisor")
-			if not error.is_empty():
-				_model.add_notice(error, ChatEntry.NoticeLevel.WARNING)
+			_restart_with_notice(true, "the user asked for the supervisor", _model)
 		ACTION_PENDING_INSTALL_RESTART:
 			if NativeInstall.pending_info(SupervisorClient.state_dir()).is_empty():
 				_model.add_notice(I18n.t("There is nothing staged to install anymore."), ChatEntry.NoticeLevel.INFO)
 			else:
 				# Como restart_editor: bajo el supervisor, que vuelve atrás si la build crashea al arrancar.
-				var error := restart_editor(true, "the user restarted to install the staged GDExtension")
-				if not error.is_empty():
-					_model.add_notice(error, ChatEntry.NoticeLevel.WARNING)
+				_restart_with_notice(true, "the user restarted to install the staged GDExtension", _model)
 		ACTION_PENDING_INSTALL_DISCARD:
 			var info := NativeInstall.pending_info(SupervisorClient.state_dir())
 			NativeInstall.discard_pending(SupervisorClient.state_dir())
@@ -930,6 +923,14 @@ func _on_dock_action(action: String, payload: Variant) -> void:
 			if _surfaces:
 				_surfaces.make_visible(EditorSurfaces.EditorSurface.MAIN_SCREEN)
 			_main_screen.call(&"show_run_file", path)
+		_:
+			push_warning("Unhandled dock action: %s" % action)
+
+
+func _restart_with_notice(supervise: bool, reason: String, target_model: SessionModel) -> void:
+	var error := restart_editor(supervise, reason)
+	if not error.is_empty() and target_model:
+		target_model.add_notice(error, ChatEntry.NoticeLevel.WARNING)
 
 
 ## Repite los playtests guardados sin agente (m16-06), `repeat` veces cada uno (m11-42), y deja el
