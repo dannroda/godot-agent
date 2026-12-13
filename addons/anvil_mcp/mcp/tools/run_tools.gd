@@ -241,13 +241,11 @@ func reached(state: GameRunState) -> bool:
 func run_state_age_seconds() -> int:
 	return (Time.get_ticks_msec() - _run_state_since_ms) / 1000
 
-
 ## El nombre del estado actual, en inglés (para el usuario va por I18n.t()).
 func run_state_name() -> String:
 	if run_state == GameRunState.STARTED and not harness_run:
 		return MANUAL_STARTED_NAME
 	return GAME_RUN_STATE_NAMES[run_state]
-
 
 ## El estado del juego para el agente: «game: running (3 s)».
 func describe_run_state() -> String:
@@ -271,6 +269,7 @@ func _on_session_continued() -> void:
 
 func _on_session_stopped() -> void:
 	_continue_errors = false
+	_busy = false
 	_set_run_state(GameRunState.STOPPED)
 	instances.stop_all()  # el juego del editor terminó (o Stop): las demás instancias también
 
@@ -292,8 +291,8 @@ func _on_session_breaked() -> void:
 	# mensaje lo atiende el bucle del debugger, con el juego parado.
 	if debugger:
 		debugger.send("paused", [], 1)
-	if not _continue_errors or _breaks >= CONTINUE_MAX:
-		if _continue_errors:
+	if not _skip_errors() or _breaks >= CONTINUE_MAX:
+		if _skip_errors():
 			_continued.append("Stopped skipping errors after %d in this run: the game is stopped in the debugger." % CONTINUE_MAX)
 			_continue_errors = false
 		_set_run_state(GameRunState.BREAKED)
@@ -1255,8 +1254,6 @@ func _game_script(args: Dictionary) -> Dictionary:
 		return McpTool.error("game_script can't use %s: it may not touch files or start processes. Use it to play and to read the game." % blocked)
 	var timeout := clampf(float(args.get("timeout", 10.0)), 0.1, SCRIPT_MAX_S)
 	# Un error en el script del agente no tiene que frenar el juego en el debugger.
-	var before := _continue_errors
-	_continue_errors = true
 	var params := {"code": code, "timeout": timeout}
 	# Las bases de los presupuestos de una regresión guardada (m11-44); el agente no las pasa.
 	if args.get("baselines") is Dictionary:
@@ -1264,7 +1261,6 @@ func _game_script(args: Dictionary) -> Dictionary:
 	_scripts_running += 1
 	var result := await _game_request("script", params, timeout)
 	_scripts_running -= 1
-	_continue_errors = before
 	return result
 
 
@@ -1490,7 +1486,7 @@ func _game_request(op: String, params: Dictionary, duration_s: float = 0.0) -> D
 	var reply := await request(op, params, duration_s + REQUEST_TIMEOUT_S)
 	var lines: PackedStringArray = [UntrustedText.wrap(str(reply.get("text", "")))] if not reply.has("error") else []
 	# Los errores de la pausa se anotan unos frames después de que llega la respuesta.
-	if _continue_errors:
+	if _skip_errors():
 		await (Engine.get_main_loop() as SceneTree).process_frame
 	lines.append_array(_extra_lines())
 	var entries := errors.entries_since(since).filter(func(entry: Dictionary) -> bool: return str(entry.source).begins_with("game") and not ErrorCollector.is_engine_noise(entry))
@@ -1541,9 +1537,13 @@ func _game_halted() -> bool:
 	return reached(GameRunState.STOPPED) or reached(GameRunState.BREAKED)
 
 
+func _skip_errors() -> bool:
+	return _continue_errors or _scripts_running > 0
+
+
 ## Parado en el debugger sin que este run lo vaya a sacar de ahí.
 func _stopped_in_debugger() -> bool:
-	return debugger.is_breaked() and not _continue_errors
+	return debugger.is_breaked() and not _skip_errors()
 
 
 func _until(condition: Callable, timeout_s: float) -> void:

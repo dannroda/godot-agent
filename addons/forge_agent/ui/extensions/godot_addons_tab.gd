@@ -40,18 +40,24 @@ var _dialog_text: Label
 var _include_other: CheckBox
 var _enable_plugins: CheckBox
 
+enum AddonFetchState { IDLE, LOADING, LOADED }
+const ADDON_FETCH_STATE_TRANSITIONS: Dictionary = {
+	AddonFetchState.IDLE: [AddonFetchState.LOADING],
+	AddonFetchState.LOADING: [AddonFetchState.LOADED, AddonFetchState.IDLE],
+	AddonFetchState.LOADED: [AddonFetchState.LOADING],
+}
+
 var _assets: Array[Dictionary] = []
 var _error: String = ""
-var _searched: bool = false
-var _searching: bool = false
+var _search_state: AddonFetchState = AddonFetchState.IDLE
+var _search_gen: int = 0
 var _page: int = 1
 var _pages: int = 0
 var _count: int = 0
 var _busy: bool = false
 ## Actualizaciones encontradas, por carpeta de addons/ (ver AssetStore.check_updates).
 var _updates: Dictionary = {}
-var _checking: bool = false
-var _checked: bool = false
+var _check_state: AddonFetchState = AddonFetchState.IDLE
 ## Assets anotados que siguen en el proyecto: id -> versión.
 var _installed: Dictionary = {}
 ## Lo que devolvió AssetStore.prepare() más `name`, mientras se confirma la instalación.
@@ -137,10 +143,26 @@ func _build_dialog() -> void:
 	add_child(_dialog)
 
 
+func _transition_fetch(current: AddonFetchState, next: AddonFetchState, label: String) -> AddonFetchState:
+	if current == next:
+		return current
+	if not next in ADDON_FETCH_STATE_TRANSITIONS.get(current, []):
+		push_warning("%s: unexpected transition %s -> %s" % [label, AddonFetchState.keys()[current], AddonFetchState.keys()[next]])
+	return next
+
+
+func _set_search_state(next: AddonFetchState) -> void:
+	_search_state = _transition_fetch(_search_state, next, "AddonSearchState")
+
+
+func _set_check_state(next: AddonFetchState) -> void:
+	_check_state = _transition_fetch(_check_state, next, "AddonCheckState")
+
+
 ## Vuelve a leer los plugins del proyecto y, la primera vez, busca versiones nuevas de los plugins.
 func refresh() -> void:
 	_rebuild()
-	if not _checked:
+	if _check_state == AddonFetchState.IDLE:
 		check_updates()
 
 
@@ -150,20 +172,19 @@ func show_search() -> void:
 	if not _search_toggle.button_pressed:
 		_search_toggle.set_pressed_no_signal(true)
 	_query.grab_focus.call_deferred()
-	if not _searched:
+	if _search_state == AddonFetchState.IDLE:
 		await search(1)
 	else:
 		_rebuild()
 
 
 func check_updates() -> void:
-	if store == null or _checking:
+	if store == null or _check_state == AddonFetchState.LOADING:
 		return
-	_checking = true
+	_set_check_state(AddonFetchState.LOADING)
 	_rebuild()
 	var result: Dictionary = await store.check_updates(AssetStore.project_plugins(addons_dir))
-	_checking = false
-	_checked = true
+	_set_check_state(AddonFetchState.LOADED)
 	_updates.clear()
 	for update: Dictionary in result.updates:
 		_updates[update.folder] = update
@@ -179,12 +200,15 @@ func search(page: int) -> void:
 		_error = I18n.t("The Asset Store is not available.")
 		_rebuild()
 		return
-	_searched = true
-	_searching = true
+	_search_gen += 1
+	var gen := _search_gen
+	_set_search_state(AddonFetchState.LOADING)
 	_rebuild()
 	var sort: String = AssetStore.SORTS[maxi(0, _sort.selected)]
 	var result: Dictionary = await store.search(_query.text, page, sort)
-	_searching = false
+	if gen != _search_gen:
+		return
+	_set_search_state(AddonFetchState.LOADED)
 	_error = "" if result.error.is_empty() else I18n.t("Could not search the Asset Store: %s") % result.error
 	_assets = result.assets
 	_page = page
@@ -202,7 +226,7 @@ func _rebuild() -> void:
 	var section := ExtensionsUi.section(I18n.t("In this project (%d)") % plugins.size())
 	section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(section)
-	if _checking:
+	if _check_state == AddonFetchState.LOADING:
 		var checking := ExtensionsUi.muted(I18n.t("Checking for updates…"))
 		checking.autowrap_mode = TextServer.AUTOWRAP_OFF  # con autowrap, al lado del título expandido queda con ancho 0 y sale en vertical
 		header.add_child(checking)
@@ -217,10 +241,10 @@ func _rebuild() -> void:
 		_box.add_child(ExtensionsUi.error_label(_error))
 	if not _search_row.visible:
 		return
-	if _searching:
+	if _search_state == AddonFetchState.LOADING:
 		_box.add_child(ExtensionsUi.skeleton(I18n.t("Searching the Asset Store…")))
 		return
-	if not _searched:
+	if _search_state == AddonFetchState.IDLE:
 		return
 	_box.add_child(ExtensionsUi.section(I18n.t("Asset Store (%d)") % _count))
 	for asset: Dictionary in _assets:

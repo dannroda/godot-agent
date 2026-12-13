@@ -250,11 +250,14 @@ var _composer: Composer
 ## Prompts escritos mientras el agente trabaja: salen de a uno al terminar cada turno.
 var _queue := PromptQueue.new()
 var _queue_view: PromptQueueView
-## Se canceló el turno para mandar un prompt de la cola con «Enviar ahora» (m7-33).
-var _interrupt_for_queue: bool = false
-## Lo primero de la cola es lo que el usuario le contestó al agente al rechazar (el plan editado, un
-## motivo, m11-22): sale al terminar el turno aunque termine cancelled, salvo que el usuario lo corte.
-var _send_after_reject: bool = false
+enum QueueInterrupt { NONE, FOR_QUEUE, AFTER_REJECT }
+const QUEUE_INTERRUPT_TRANSITIONS: Dictionary = {
+	QueueInterrupt.NONE: [QueueInterrupt.FOR_QUEUE, QueueInterrupt.AFTER_REJECT],
+	QueueInterrupt.FOR_QUEUE: [QueueInterrupt.NONE],
+	QueueInterrupt.AFTER_REJECT: [QueueInterrupt.NONE],
+}
+## Por qué se cortó el turno actual para mandar enseguida lo primero de la cola (m7-33, m11-22).
+var _queue_interrupt: QueueInterrupt = QueueInterrupt.NONE
 ## Segundos entre el rechazo con motivo y el corte del turno (que la respuesta salga antes).
 const REJECT_CANCEL_DELAY_S := 0.3
 ## Chips de contexto actuales: id -> {label, tooltip, block}
@@ -563,7 +566,6 @@ func _ready() -> void:
 	_refresh_chips()
 	refresh_export_banner()
 
-
 # --- header y modos ------------------------------------------------------------------------------
 
 ## Prende o apaga «Seguir al agente» en esta pestaña.
@@ -574,7 +576,6 @@ func set_follow(enabled: bool) -> void:
 	if _follow_button and _follow_button.button_pressed != enabled:
 		_follow_button.set_pressed_no_signal(enabled)
 	follow_toggled.emit(enabled)
-
 
 ## Los textos del .tscn están en inglés: el dock no usa la traducción automática del editor.
 func _translate_scene_texts() -> void:
@@ -587,7 +588,6 @@ func _translate_scene_texts() -> void:
 	_confirm_dialog.title = I18n.t("Add filter to the presets")
 	_confirm_dialog.cancel_button_text = I18n.t("Cancel")
 	_confirm_dialog.ok_button_text = I18n.t("Add")
-
 
 func _build_header() -> void:
 	_follow_button = Button.new()
@@ -708,7 +708,6 @@ func _build_header() -> void:
 		_more_button.add_sibling(separate)
 		_more_button.get_parent().move_child(separate, _more_button.get_index())
 
-
 ## El modo va en un dropdown de la fila del composer, al lado del modelo (m7-32): los cinco botones
 ## ocupaban una o dos filas arriba de la conversación.
 func _build_mode_selector() -> void:
@@ -716,7 +715,6 @@ func _build_mode_selector() -> void:
 	_apply_mode_items()
 	_composer.mode_selected.connect(_on_mode_selected)
 	_model.project_mode_changed.connect(func(_mode: Dictionary) -> void: _refresh_modes())
-
 
 ## Los modos fijos y, después de un separador, los del proyecto (m11-39) con «Nombre (Base)».
 func _apply_mode_items() -> void:
@@ -733,13 +731,11 @@ func _apply_mode_items() -> void:
 		modes.append({"id": PROJECT_MODE_ID + index, "label": ProjectModes.label(mode, base), "tooltip": ProjectModes.summary(mode, base), "hint": str(mode.get("when_to_use", "")), "icon": str(mode.get("icon", ""))})
 	_composer.set_modes(modes)
 
-
 ## El base para mostrar: el del modo activo si el harness lo cambió (aprobar un plan), si no el del .json.
 func _project_base_label(mode: Dictionary) -> String:
 	if not _model.project_mode.is_empty() and _model.project_mode.get("path") == mode.get("path"):
 		return I18n.t(SessionModel.HARNESS_MODE_LABELS[_model.harness_mode])
 	return I18n.t(SessionModel.HARNESS_MODE_LABELS[SessionModel.BASE_MODES.get(str(mode.base), SessionModel.HarnessMode.ASK)])
-
 
 func _on_mode_selected(id: int) -> void:
 	if id >= PROJECT_MODE_ID and id - PROJECT_MODE_ID < _project_modes.size():
@@ -747,7 +743,6 @@ func _on_mode_selected(id: int) -> void:
 		return
 	_model.set_project_mode({})
 	_model.set_harness_mode(id as SessionModel.HarnessMode)
-
 
 ## Vuelve a leer los modos del proyecto (al cambiar archivos). El modo activo sigue como se eligió:
 ## un cambio en su .json vale al volver a elegirlo.
@@ -759,12 +754,10 @@ func load_project_modes() -> Array[Dictionary]:
 		_refresh_modes()
 	return loaded
 
-
 func _modes_dir() -> String:
 	if not modes_dir.is_empty():
 		return modes_dir
 	return ProjectModes.resolve_dir(str(ProjectConfig.load_or_default().get(&"modes_dir")))
-
 
 ## Elige el modo del proyecto `name` (slug o nombre) como si lo hiciera el usuario; false si no está.
 func choose_project_mode(name: String) -> bool:
@@ -773,7 +766,6 @@ func choose_project_mode(name: String) -> bool:
 		return false
 	_composer.choose_mode(PROJECT_MODE_ID + _project_modes.find(mode))
 	return true
-
 
 ## Remote Control (m7-21): la franja va debajo del header; se prende desde «⋯».
 func _build_remote_control() -> void:
@@ -785,11 +777,9 @@ func _build_remote_control() -> void:
 	add_child(_remote_banner)
 	move_child(_remote_banner, _status_label.get_index() + 1)
 
-
 ## Cerrar sesión de la cuenta (ACP `logout`), para cualquier agente que lo anuncie.
 func _can_logout() -> bool:
 	return _model.supports_logout() and _controller.is_connected_to_agent()
-
 
 func _show_agent_menu() -> void:
 	_agent_menu.clear()
@@ -817,7 +807,6 @@ func _show_agent_menu() -> void:
 	_agent_menu.add_item(I18n.t("Manage agents…"), AGENT_MENU_MANAGE)
 	var below := _agent_chip.get_screen_position() + Vector2(0, _agent_chip.size.y)
 	_agent_menu.popup(Rect2i(Vector2i(below), Vector2i.ZERO))
-
 
 ## El menú ⋯ (m12-59): primero lo de esta sesión, después la configuración del harness, cada parte
 ## con su título.
@@ -2157,12 +2146,23 @@ func _take_context_blocks() -> Array:
 
 ## Con end_turn sale el próximo de la cola; si el turno terminó de otra forma, la cola espera al
 ## usuario (lo que había pedido puede ya no tener sentido).
+func _set_queue_interrupt(next: QueueInterrupt) -> void:
+	if _queue_interrupt == next:
+		return
+	if not next in QUEUE_INTERRUPT_TRANSITIONS.get(_queue_interrupt, []):
+		var msg := "QueueInterrupt: unexpected transition %s -> %s" % [QueueInterrupt.keys()[_queue_interrupt], QueueInterrupt.keys()[next]]
+		if _controller and _controller.agent_log:
+			_controller.agent_log.add(AgentLog.CH_STATE, msg)
+		else:
+			push_warning(msg)
+	_queue_interrupt = next
+
+
 func _on_turn_finished(stop_reason: String) -> void:
 	if _follow_until_done:
 		_stop_follow_when_done.call_deferred()
-	var interrupted := _interrupt_for_queue or _send_after_reject
-	_interrupt_for_queue = false
-	_send_after_reject = false
+	var interrupted := _queue_interrupt != QueueInterrupt.NONE
+	_set_queue_interrupt(QueueInterrupt.NONE)
 	if _queue.is_empty():
 		return
 	if interrupted:
@@ -2285,7 +2285,7 @@ func _send_queued_now(index: int) -> void:
 	_queue.move_to_front(index)
 	_queue.resume()
 	if _model.is_busy():
-		_interrupt_for_queue = true
+		_set_queue_interrupt(QueueInterrupt.FOR_QUEUE)
 		_controller.cancel()
 	else:
 		_send_next_queued(true)
@@ -2305,7 +2305,7 @@ func deliver_message(text: String) -> bool:
 
 
 func _on_cancel_requested() -> void:
-	_send_after_reject = false  # Detener corta también la respuesta al rechazo: queda en la cola, en pausa
+	_set_queue_interrupt(QueueInterrupt.NONE)  # Detener corta también cualquier envío pendiente al finalizar
 	_controller.cancel()
 
 
@@ -2321,10 +2321,10 @@ func _on_reject_feedback(text: String) -> void:
 	if _model.is_busy():
 		_queue.add(text, [])
 		_queue.move_to_front(_queue.size() - 1)
-		_send_after_reject = true
+		_set_queue_interrupt(QueueInterrupt.AFTER_REJECT)
 		# El broker contesta el rechazo en el frame siguiente: el corte va después de esa respuesta.
 		await get_tree().create_timer(REJECT_CANCEL_DELAY_S).timeout
-		if is_inside_tree() and _send_after_reject and _model.state == SessionModel.SessionState.PROMPTING:
+		if is_inside_tree() and _queue_interrupt == QueueInterrupt.AFTER_REJECT and _model.state == SessionModel.SessionState.PROMPTING:
 			_controller.cancel()
 	elif _model.state == SessionModel.SessionState.READY:
 		_send_with_mentions(text, [])

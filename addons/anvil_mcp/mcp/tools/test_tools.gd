@@ -33,6 +33,7 @@ var project_dir: String = ""
 var log_line: Callable
 
 var _process: AgentProcess
+var _running: bool = false
 
 
 func tools() -> Array:
@@ -49,21 +50,25 @@ func tools() -> Array:
 
 ## Para la tanda en curso (el plugin se cierra).
 func stop() -> void:
+	_running = false
 	if _process:
 		_process.stop()
 		_process = null
 
 
 func _run_tests(args: Dictionary) -> Dictionary:
-	if _process != null:
+	if _running or _process != null:
 		return McpTool.error("Tests are already running (from this or another agent session): wait for them to finish and try again.")
+	_running = true
 	var exists := func(path: String) -> bool: return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
 	var runner := TestRunner.detect(checks.call() if checks.is_valid() else [], exists)
 	if runner.has("error"):
+		_running = false
 		return McpTool.error(str(runner.error))
 	if runner.needs_approval:
 		var key := TurnChecks.approval_key(project_dir, str(runner.command))
 		if not (is_approved.is_valid() and is_approved.call(key)):
+			_running = false
 			return McpTool.error("The project's test command («%s», from the check «%s») isn't approved on this machine, so it can't run. Ask the user to allow it in Settings → After each turn → Project checks after each turn (it came with the project; they should check it before allowing it). Don't run it from the shell instead." % [runner.command, runner.check_name])
 	var paths := PackedStringArray()
 	var raw: Variant = args.get("paths", [])
@@ -77,6 +82,7 @@ func _run_tests(args: Dictionary) -> Dictionary:
 			if not text.begins_with("res://"):
 				text = "res://" + text.trim_prefix("/")
 			if not exists.call(text):
+				_running = false
 				return McpTool.error("%s doesn't exist." % text)
 			paths.append(text)
 	var test := McpTool.str_arg(args, "test").strip_edges()
@@ -87,11 +93,15 @@ func _run_tests(args: Dictionary) -> Dictionary:
 	var report_path := report_dir.path_join("results.xml") if runner.framework == TestRunner.GUT else report_dir
 	var how := TestRunner.invocation(runner, paths, test, OS.get_executable_path(), ProjectSettings.globalize_path("res://").trim_suffix("/"), report_path, exists)
 	if not str(how.error).is_empty():
+		_running = false
 		return McpTool.error(str(how.error))
 	await _wait_for_scan()
+	if not _running:
+		return McpTool.error("Tests were stopped.")
 	var started := Time.get_ticks_msec()
 	_log("run_tests: %s %s" % [how.program, " ".join(how.args)])
 	var ran := await _run(how, timeout_s)
+	_running = false
 	var run := {"framework": runner.framework, "code": ran.code, "timed_out": ran.timed_out, "timeout_s": timeout_s, "seconds": (Time.get_ticks_msec() - started) / 1000.0,
 		"stdout": ran.stdout, "stderr": ran.stderr, "notes": how.notes, "launched": ran.launched, "launch_error": ran.launch_error, "test": test, "junit": {}}
 	if runner.framework != TestRunner.COMMAND and not ran.timed_out:

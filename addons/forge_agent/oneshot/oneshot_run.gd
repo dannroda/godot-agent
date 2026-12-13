@@ -279,10 +279,15 @@ var run_id: String = ""
 var recovered: bool = false
 
 var _started_msec: int = 0
+enum TurnExecState { IDLE, RUNNING, CANCELLING_TO_CONTINUE }
+const TURN_EXEC_STATE_TRANSITIONS: Dictionary = {
+	TurnExecState.IDLE: [TurnExecState.RUNNING],
+	TurnExecState.RUNNING: [TurnExecState.IDLE, TurnExecState.CANCELLING_TO_CONTINUE],
+	TurnExecState.CANCELLING_TO_CONTINUE: [TurnExecState.IDLE],
+}
 ## Hay un turno del run en vuelo (de _run_turn o _run_qa_turn). No sale del estado de la sesión
-## (PROMPTING): send_prompt espera la cuota, el snapshot y el modo antes de pasar a PROMPTING, y
-## el turno sigue abierto acá hasta que vuelve el await; en ese hueco, otro _run_turn entraría.
-var _turn_running: bool = false
+## (PROMPTING): send_prompt espera la cuota, el snapshot y el modo antes de pasar a PROMPTING.
+var _turn_exec: TurnExecState = TurnExecState.IDLE
 var _guidance: Array[String] = []
 ## Los textos de _guidance que escribió el usuario (los demás los pone el harness, p. ej. el aviso
 ## de loop): al salir quedan en la actividad como «enviado».
@@ -326,8 +331,6 @@ var _last_save_msec: int = 0
 var _suspended: bool = false
 ## Etapa del trabajo (spec, construcción o QA); solo cambia por _set_stage.
 var _stage: RunStage = RunStage.BUILDING
-## Se subió el presupuesto mientras se cortaba el turno por agotarlo: al cortarse, sigue.
-var _continue_after_cancel: bool = false
 ## Sesión del agente que construye mientras evalúa el evaluador: se vuelve a ella después.
 var _generator_session_id: String = ""
 ## Por qué terminaba el agente cuando se pidió la evaluación (si el evaluador no llega a decidir).
@@ -350,7 +353,7 @@ func _ready() -> void:
 
 ## Pasa el run a otra sesión (la pestaña del run, m17-19). Con un turno en curso no se cambia.
 func bind(session_controller: SessionController) -> void:
-	if session_controller == null or session_controller == controller or _turn_running:
+	if session_controller == null or session_controller == controller or _turn_exec != TurnExecState.IDLE:
 		return
 	if is_inside_tree():
 		_connect_model(false)
@@ -383,19 +386,16 @@ func phase_label() -> String:
 		return I18n.t("Evaluating · QA round %d") % qa_round
 	return I18n.t(PHASE_LABELS[phase])
 
-
 ## Segundos desde el último cambio de fase (0 si el run se cargó de disco y todavía no cambió).
 ## Segundos en la fase actual; -1 si no se sabe (un run cargado de disco antes de su primer cambio de fase).
 func phase_age_seconds() -> int:
 	return (Time.get_ticks_msec() - _phase_since_ms) / 1000 if _phase_since_ms > 0 else -1
-
 
 ## La fase y la etapa para el agente, como describe_run_state(): «one-shot: evaluating, evaluation (40 s)».
 func describe_phase() -> String:
 	var text := "one-shot: %s, %s" % [RunPhase.keys()[phase].to_lower().replace("_", " "), STAGE_LABELS[_stage]]
 	var age := phase_age_seconds()
 	return text if age < 0 else "%s (%d s)" % [text, age]
-
 
 ## Fase "n de m" según el plan, o "".
 func plan_position() -> String:
@@ -405,12 +405,10 @@ func plan_position() -> String:
 	var index := _current_task if _current_task >= 0 else _completed_count()
 	return I18n.t("task %d of %d") % [mini(index + 1, plan.size()), plan.size()]
 
-
 ## El plan del agente. Mientras un run cargado de disco no reabre su sesión (o si la sesión nueva
 ## todavía no mandó plan), el último que se vio.
 func current_plan() -> Array:
 	return _plan_snapshot if not _recovered_session_id.is_empty() or model.plan.is_empty() else model.plan
-
 
 func budget_ratio(budget: String) -> float:
 	var limit := float(budgets.get(budget, 0))
@@ -418,7 +416,6 @@ func budget_ratio(budget: String) -> float:
 		return 0.0
 	var value := float(used[budget]) / 60.0 if budget == BUDGET_TIME else float(used[budget])
 	return value / limit
-
 
 # --- inicio --------------------------------------------------------------------------------------
 
@@ -429,7 +426,6 @@ func preflight(use_checkpoints: bool) -> Dictionary:
 	if not await git.check_available():
 		return {"ok": true, "needs_wip_confirm": false, "warning": git.last_error}
 	return {"ok": true, "needs_wip_confirm": not await git.is_clean(), "warning": ""}
-
 
 ## `reference_paths`: archivos que el usuario le dio (rutas del sistema o res://).
 func start(goal_text: String, budget_values: Dictionary, use_checkpoints: bool, review_spec: bool = false, reference_paths: PackedStringArray = []) -> bool:
@@ -468,7 +464,7 @@ func start(goal_text: String, budget_values: Dictionary, use_checkpoints: bool, 
 	_current_task = -1
 	_idle_continues = 0
 	_close_reason = ""
-	_continue_after_cancel = false
+	_set_turn_exec(TurnExecState.IDLE)
 	_quota_checkpoint_done = false
 	qa_round = 0
 	qa_results.clear()
@@ -526,7 +522,6 @@ func start(goal_text: String, budget_values: Dictionary, use_checkpoints: bool, 
 	_run_turn(_harness(initial_prompt(), HarnessPrompts.ONESHOT_START))
 	return true
 
-
 func initial_prompt() -> String:
 	var spec_step := "0. Before anything else, " + _spec_task()
 	if spec_review:
@@ -546,16 +541,13 @@ func initial_prompt() -> String:
 		spec_step,
 	]) + _build_steps())
 
-
 func _spec_task() -> String:
 	return "write the game spec in %s: mechanics, game loop (start → play → win or lose → restart), visual direction and what \"done\" means. Ambitious in scope but high level: no technical detail (no nodes, scripts or APIs)." % files.spec_path()
-
 
 ## Retomar al agente del spec (m6-20): sigue con el spec y no construye.
 func _spec_resume_prompt() -> String:
 	var after := "the user reviews and approves it" if spec_review else "another agent makes the plan from it and builds the game"
 	return "Continue with the game spec in %s from where you left off. Your part is only the spec: when it's done, end the turn without building anything: %s." % [files.spec_path(), after]
-
 
 ## El primer prompt del constructor cuando el spec lo escribió otro agente (m6-20): sesión nueva, sin
 ## el contexto del que lo escribió.
@@ -570,7 +562,6 @@ func builder_prompt(edited: bool = false) -> String:
 	else:  # el del spec no lo escribió: lo escribe el constructor
 		lines.append_array(["", "Work autonomously until the goal is met:", "0. Before anything else, " + _spec_task()])
 	return "\n".join(lines + _build_steps())
-
 
 ## Los pasos del constructor, del plan en adelante.
 func _build_steps() -> PackedStringArray:
@@ -591,13 +582,11 @@ func _build_steps() -> PackedStringArray:
 		GameCriteria.generator_text(criteria),
 	])
 
-
 func _reference_lines() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for path: String in references:
 		lines.append("- %s" % path)
 	return lines
-
 
 # --- controles -----------------------------------------------------------------------------------
 
@@ -607,9 +596,8 @@ func pause() -> void:
 	resume_task = _task_name(_current_task)
 	_set_phase(RunPhase.PAUSED)
 	_add_activity("status", I18n.t("Paused by the user"))
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		controller.cancel()
-
 
 ## Fases desde las que se puede retomar (Retomar, Reintentar, Cambiar de cuenta).
 func can_resume() -> bool:
@@ -745,7 +733,7 @@ static func _account_name(profile: AgentProfile) -> String:
 func stop() -> void:
 	if not is_active():
 		return
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		controller.cancel()
 	_finish(I18n.t("Stopped by the user."))
 
@@ -791,7 +779,7 @@ func guide(text: String, blocks: Array = []) -> void:
 		resume()
 		return
 	# Evaluando, el que construye no tiene sesión abierta: la guía espera a la vuelta de corrección.
-	if _turn_running or phase in [RunPhase.PREPARING, RunPhase.CLOSING, RunPhase.LIMITED, RunPhase.EVALUATING]:
+	if _turn_exec != TurnExecState.IDLE or phase in [RunPhase.PREPARING, RunPhase.CLOSING, RunPhase.LIMITED, RunPhase.EVALUATING]:
 		_queue_guidance(text, blocks)
 		changed.emit()
 		return
@@ -874,8 +862,8 @@ func set_budgets(values: Dictionary) -> void:
 		if phase == RunPhase.CLOSING:
 			_set_phase(RunPhase.RUNNING)
 		elif phase == RunPhase.RUNNING:
-			if _turn_running:
-				_continue_after_cancel = true
+			if _turn_exec != TurnExecState.IDLE:
+				_set_turn_exec(TurnExecState.CANCELLING_TO_CONTINUE)
 			else:
 				_run_turn(_harness(_resume_prompt(), HarnessPrompts.ONESHOT_RESUME))
 	_check_budgets()
@@ -942,16 +930,16 @@ func restore(checkpoint_entry: Dictionary) -> String:
 	if phase == RunPhase.EVALUATING:
 		_set_stage(RunStage.BUILDING)
 		qa_round = qa_results.size()
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		resume_task = str(checkpoint_entry.get("label", ""))
 		_set_phase(RunPhase.PAUSED)
 		controller.cancel()
 		var cancel_deadline := Time.get_ticks_msec() + 5000
-		while _turn_running and Time.get_ticks_msec() < cancel_deadline:
+		while _turn_exec != TurnExecState.IDLE and Time.get_ticks_msec() < cancel_deadline:
 			await get_tree().process_frame
-		if _turn_running:
+		if _turn_exec != TurnExecState.IDLE:
 			controller.stop()
-			_turn_running = false
+			_set_turn_exec(TurnExecState.IDLE)
 	var changed_paths: Variant = await _git(func() -> Variant: return await git.restore(checkpoint_entry))
 	if changed_paths == null:
 		return git.last_error
@@ -969,7 +957,7 @@ func restore(checkpoint_entry: Dictionary) -> String:
 func accept_all() -> String:
 	if not checkpoints_enabled:
 		return I18n.t("Checkpoints are turned off: there is no agent branch.")
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		controller.cancel()
 	var ok: bool = await _git(func() -> Variant: return await git.accept(goal))
 	if not ok:
@@ -988,10 +976,10 @@ func changes_summary() -> Dictionary:
 # --- turnos --------------------------------------------------------------------------------------
 
 func _run_turn(text: String, blocks: Array = []) -> void:
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		_push_guidance(text, blocks)
 		return
-	_turn_running = true
+	_set_turn_exec(TurnExecState.RUNNING)
 	# Un turno del que construye con la sesión del evaluador abierta (la vuelta de QA se abandonó con
 	# «Volver acá», o se guía con la evaluación en pausa): primero se vuelve a su sesión (m13-15).
 	if not _generator_session_id.is_empty():
@@ -1010,12 +998,12 @@ func _run_turn(text: String, blocks: Array = []) -> void:
 		# Se pausó o se detuvo mientras volvía: el turno no sale. Lo que no es el prompt de retomar
 		# (una guía, la corrección) queda en la cola para el próximo turno.
 		if phase != phase_before:
-			_turn_running = false
+			_set_turn_exec(TurnExecState.IDLE)
 			if is_active() and (not is_resume or back == "new"):
 				_push_guidance(text, blocks)
 			return
 		if back == "failed":
-			_turn_running = false
+			_set_turn_exec(TurnExecState.IDLE)
 			_finish(I18n.t("Couldn't reopen the session with the agent."))
 			return
 	report.count("turns")
@@ -1025,7 +1013,8 @@ func _run_turn(text: String, blocks: Array = []) -> void:
 	var first_entry := model.entry_mark()
 	var progress_before := _progress()
 	var reason: String = await controller.send_in_mode(SessionModel.HarnessMode.ONESHOT, text, blocks)
-	_turn_running = false
+	var was_cancelling_to_continue := _turn_exec == TurnExecState.CANCELLING_TO_CONTINUE
+	_set_turn_exec(TurnExecState.IDLE)
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	_account_tokens(controller.last_turn_usage)
@@ -1054,10 +1043,10 @@ func _run_turn(text: String, blocks: Array = []) -> void:
 		_idle_continues = 0
 	if reason == "end_turn":
 		_quota_checkpoint_done = false
-	await _after_turn(reason)
+	await _after_turn(reason, was_cancelling_to_continue)
 
 
-func _after_turn(reason: String) -> void:
+func _after_turn(reason: String, continue_after_cancel: bool = false) -> void:
 	match phase:
 		RunPhase.CLOSING:
 			_finish(_close_reason_text() if not _close_reason.is_empty() else I18n.t("Finished."))
@@ -1088,8 +1077,7 @@ func _after_turn(reason: String) -> void:
 		_run_turn(next[0], next[1])
 		return
 	if reason == "cancelled":
-		if _continue_after_cancel:
-			_continue_after_cancel = false
+		if continue_after_cancel:
 			_run_turn(_harness(_resume_prompt(), HarnessPrompts.ONESHOT_RESUME))
 		return
 	if _stage == RunStage.SPEC_APPROVAL:
@@ -1394,13 +1382,13 @@ func _on_loop(finding: Dictionary, mid_turn: bool) -> void:
 		_set_phase(RunPhase.PAUSED)
 		_add_activity("loop", I18n.t("Paused: %s again") % finding.label)
 		model.add_notice(pause_note, ChatEntry.NoticeLevel.WARNING)
-		if _turn_running:
+		if _turn_exec != TurnExecState.IDLE:
 			controller.cancel()
 		return
 	_add_activity("loop", I18n.t("Possible loop: %s") % finding.label)
 	model.add_notice(I18n.t("One-shot · possible loop: %s. Asking the agent for another approach.") % finding.label, ChatEntry.NoticeLevel.WARNING)
 	_push_guidance(_harness("It looks like you're in a loop: %s. Don't repeat it the same way: think about why it doesn't work and try another approach (another solution, another file, or simplify the task). If something can't be solved, note it in the checks block and continue with the rest." % finding.text, HarnessPrompts.ONESHOT_LOOP))
-	if mid_turn and _turn_running:
+	if mid_turn and _turn_exec != TurnExecState.IDLE:
 		controller.cancel()  # la guía se manda al cortar el turno (_after_turn)
 	changed.emit()
 
@@ -1442,7 +1430,7 @@ func _tick() -> void:
 		used[BUDGET_TIME] = float(used[BUDGET_TIME]) + TICK_S
 		_check_budgets()
 	_check_quota_pause()
-	if _reserve_pending and phase in [RunPhase.PAUSED_QUOTA, RunPhase.LIMITED] and not _turn_running and not is_git_busy():
+	if _reserve_pending and phase in [RunPhase.PAUSED_QUOTA, RunPhase.LIMITED] and _turn_exec == TurnExecState.IDLE and not is_git_busy():
 		_reserve_pending = false
 		_switch_to_reserve()
 	match phase:
@@ -1464,7 +1452,7 @@ func _check_budgets() -> void:
 		if ratio >= 1.0 and _close_reason.is_empty():
 			_close_reason = BUDGET_CLOSE_REASON % budget
 			_add_activity("budget", _close_reason_text())
-			if _turn_running:
+			if _turn_exec != TurnExecState.IDLE:
 				controller.cancel()
 			else:
 				_close()
@@ -1497,7 +1485,7 @@ func _pause_for_quota(next_task: String, mid_task: bool = false) -> void:
 	if checkpoints_enabled:
 		_checkpoint(next_task if not next_task.is_empty() else "Quota pause", "-quota" if mid_task else "")
 	_reserve_pending = reserve_accounts
-	if _turn_running:
+	if _turn_exec != TurnExecState.IDLE:
 		controller.cancel()
 
 
@@ -1673,7 +1661,7 @@ func qa_prompt() -> String:
 
 
 func _run_qa_turn(text: String) -> Dictionary:
-	_turn_running = true
+	_set_turn_exec(TurnExecState.RUNNING)
 	report.count("turns")
 	report.count("qa_turns")
 	var turn_started := _elapsed_ms()
@@ -1681,7 +1669,7 @@ func _run_qa_turn(text: String) -> Dictionary:
 	_loop_flagged_in_turn = false
 	var first_entry := model.entry_mark()
 	var reason: String = await controller.send_in_mode(SessionModel.HarnessMode.ONESHOT, text)
-	_turn_running = false
+	_set_turn_exec(TurnExecState.IDLE)
 	if not is_instance_valid(self) or not is_inside_tree():
 		return {"reason": "", "text": ""}
 	_account_tokens(controller.last_turn_usage)
@@ -2097,6 +2085,18 @@ func _git(operation: Callable) -> Variant:
 	_git_busy = false
 	_git_pending -= 1
 	return result
+
+
+func _set_turn_exec(next: TurnExecState) -> void:
+	if _turn_exec == next:
+		return
+	if not next in TURN_EXEC_STATE_TRANSITIONS.get(_turn_exec, []):
+		var msg := "TurnExecState: unexpected transition %s -> %s" % [TurnExecState.keys()[_turn_exec], TurnExecState.keys()[next]]
+		if controller and controller.agent_log:
+			controller.agent_log.add(AgentLog.CH_STATE, msg)
+		else:
+			push_warning(msg)
+	_turn_exec = next
 
 
 ## El único lugar donde cambia `phase`: guarda el run, avisa a la UI y mide las esperas.

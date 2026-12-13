@@ -67,11 +67,18 @@ var _target_pid: int = 0
 var _init_line: String = ""  # el initialize del cliente, para repetirlo en cada editor nuevo
 var _client_ready: bool = false
 var _next_watch: int = 0
-var _want_offline: bool = false
+enum OfflineState { IDLE, WANTED, STARTING, RUNNING }
+const OFFLINE_STATE_TRANSITIONS: Dictionary = {
+	OfflineState.IDLE: [OfflineState.WANTED],
+	OfflineState.WANTED: [OfflineState.IDLE, OfflineState.STARTING],
+	OfflineState.STARTING: [OfflineState.RUNNING, OfflineState.IDLE],
+	OfflineState.RUNNING: [OfflineState.IDLE],
+}
+
+var _offline_state: OfflineState = OfflineState.IDLE
 var _offline_pid: int = 0
 var _offline_project: String = ""
 var _offline_deadline: int = 0
-var _offline_seen: bool = false
 var _offline_error: String = ""
 ## Headless que se soltaron y todavía no se fueron: pid → {project, kill_at, restore}.
 var _leaving: Dictionary = {}
@@ -105,7 +112,8 @@ func _process(_delta: float) -> bool:
 	for worker: Thread in finished:
 		_workers.erase(worker)
 	var working := not _workers.is_empty()
-	if _done and not working and not _quitting:
+	var done := _done
+	if done and not working and not _quitting:
 		# El agente cerró: se suelta el headless y se espera que se vaya, para restaurar el layout.
 		_quitting = true
 		if _offline_pid > 0:
@@ -114,10 +122,24 @@ func _process(_delta: float) -> bool:
 	_lock.unlock()
 	for worker: Thread in finished:
 		worker.wait_to_finish()
-	if _done and _thread and not working:
+	if done and _thread and not working:
 		_thread.wait_to_finish()
 		_thread = null
-	return _done and not working and not leaving
+	return done and not working and not leaving
+
+
+func _set_offline_state(next: OfflineState) -> void:
+	if _offline_state == next:
+		return
+	if not next in OFFLINE_STATE_TRANSITIONS.get(_offline_state, []):
+		push_warning("OfflineState: unexpected transition %s -> %s" % [OfflineState.keys()[_offline_state], OfflineState.keys()[next]])
+	_offline_state = next
+
+
+func _mark_done() -> void:
+	_lock.lock()
+	_done = true
+	_lock.unlock()
 
 
 ## Thread: stdin → POST → stdout. Lo que no es tools/call va en orden por la conexión compartida.
@@ -126,7 +148,7 @@ func _pump() -> void:
 		var line := OS.read_string_from_stdin(STDIN_BUFFER).strip_edges()
 		if line.is_empty():
 			# El cliente nunca manda líneas vacías: vacío es EOF.
-			_done = true
+			_mark_done()
 			return
 		var message: Variant = JSON.parse_string(line)
 		var method: String = str(message.get("method", "")) if message is Dictionary else ""
@@ -322,7 +344,8 @@ func _await_target(wait_ms: int) -> bool:
 	_lock.lock()
 	var waits := not _project.is_empty() or _pinned > 0
 	if _port <= 0 and waits:
-		_want_offline = true
+		if _offline_state == OfflineState.IDLE:
+			_set_offline_state(OfflineState.WANTED)
 		_offline_error = ""
 		_next_watch = 0
 	_lock.unlock()
@@ -331,10 +354,11 @@ func _await_target(wait_ms: int) -> bool:
 		_lock.lock()
 		var ready := _port > 0
 		var failed := not _offline_error.is_empty()
+		var done := _done
 		_lock.unlock()
 		if ready:
 			return true
-		if failed or Time.get_ticks_msec() >= deadline or _done:
+		if failed or Time.get_ticks_msec() >= deadline or done:
 			return false
 		OS.delay_msec(50)
 	return false
@@ -363,18 +387,18 @@ func _watch() -> void:
 	var project := _project if not _project.is_empty() else str(chosen.get("project", ""))
 	if _offline_pid > 0:
 		var mine: bool = editors.any(func(editor: Dictionary) -> bool: return int(editor.pid) == _offline_pid)
-		_offline_seen = _offline_seen or mine
+		if mine and _offline_state == OfflineState.STARTING:
+			_set_offline_state(OfflineState.RUNNING)
 		var unneeded: bool = _offline_project != project or (not chosen.is_empty() and not chosen.get("offline", false))
-		var exited := _offline_seen and not mine
+		var exited := _offline_state == OfflineState.RUNNING and not mine
 		if unneeded or exited:
 			_release_offline()
-		elif not _offline_seen and Time.get_ticks_msec() > _offline_deadline:
+		elif _offline_state == OfflineState.STARTING and Time.get_ticks_msec() > _offline_deadline:
 			_offline_error = "The headless editor for %s didn't start (Godot %s). Ask the user to open the project in the Godot editor." % [_offline_project, _binary_for(_offline_project)]
 			_release_offline()
 		else:
 			_keep(_offline_pid)
-	if chosen.is_empty() and _want_offline and _offline_pid == 0 and not project.is_empty() and not _quitting:
-		_want_offline = false
+	if chosen.is_empty() and _offline_state == OfflineState.WANTED and _offline_pid == 0 and not project.is_empty() and not _quitting:
 		_launch_offline(project)
 	_check_leaving(editors)
 	var pid := int(chosen.get("pid", 0))
@@ -448,11 +472,12 @@ func _launch_offline(project: String) -> void:
 	var pid := OS.create_process(_binary_for(project), ["--editor", "--headless", "--quiet", "--no-header", "--path", project, "--", OFFLINE_ARG])
 	if pid <= 0:
 		_offline_error = "Couldn't start a headless Godot editor for %s (%s). Ask the user to open the project in the Godot editor." % [project, _binary_for(project)]
+		_set_offline_state(OfflineState.IDLE)
 		_restore_layout(project)
 		return
 	_offline_pid = pid
 	_offline_project = project
-	_offline_seen = false
+	_set_offline_state(OfflineState.STARTING)
 	_offline_deadline = Time.get_ticks_msec() + OFFLINE_WAIT_MS
 	_keep(pid)
 
@@ -464,6 +489,7 @@ func _release_offline() -> void:
 	_leaving[_offline_pid] = {"project": _offline_project, "kill_at": Time.get_ticks_msec() + OFFLINE_EXIT_MS, "restore": true}
 	_offline_pid = 0
 	_offline_project = ""
+	_set_offline_state(OfflineState.IDLE)
 
 
 func _check_leaving(editors: Array[Dictionary]) -> void:
