@@ -27,7 +27,6 @@
   "addons/anvil_mcp/mcp/editor_access.gd | addons/forge_agent/ui/editor_context.gd": 5,
   "addons/anvil_mcp/mcp/playtest_state.gd | addons/forge_agent/session/playtest_state.gd": 4,
   "addons/anvil_mcp/mcp/tools/animation_tools.gd | addons/anvil_mcp/mcp/tools/tilemap_tools.gd": 5,
-  "addons/anvil_mcp/mcp/tools/export_tools.gd | addons/forge_anvil_common/core/turn_checks.gd": 1,
   "addons/forge_agent/completion/completion_service.gd | addons/forge_agent/editor/turn_change_marks.gd": 2,
   "addons/forge_agent/completion/completion_service.gd | addons/forge_agent/review/review_annotations.gd": 2,
   "addons/forge_agent/editor/turn_change_marks.gd | addons/forge_agent/review/review_annotations.gd": 7,
