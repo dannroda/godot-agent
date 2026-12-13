@@ -214,7 +214,7 @@ static func run(check: Dictionary, godot_path: String, project_dir: String) -> D
 ## Corre `how` (`{program, args}`) hasta `timeout_s` y devuelve `{launched, code, output, lines, timed_out}`;
 ## la salida es la cola (tail) de stdout y stderr juntos. También lo usan los hooks (m11-24), que
 ## reciben el proceso en `on_started` para pararlo si el plugin se cierra antes de que termine.
-static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {}, on_started: Callable = Callable(), raw: bool = false) -> Dictionary:
+static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {}, on_started: Callable = Callable(), raw: bool = false, grace_s: float = OUTPUT_GRACE_S) -> Dictionary:
 	var result := {"launched": false, "code": -1, "output": "", "lines": PackedStringArray(), "raw": "", "timed_out": false}
 	var process := AgentProcess.new()
 	process.raw_mode = raw
@@ -246,7 +246,8 @@ static func run_process(how: Dictionary, timeout_s: float, env: Dictionary = {},
 		result.lines = lines
 		result.output = tail(lines) + ("" if was_stopped else "\n(stopped after %d s)" % int(timeout_s))
 		return result
-	await tree.create_timer(OUTPUT_GRACE_S).timeout
+	if grace_s > 0.0:
+		await tree.create_timer(grace_s).timeout
 	process.stop()
 	result.code = int(state.code)
 	result.lines = lines

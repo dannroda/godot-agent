@@ -140,3 +140,4 @@ func test_safe_relative_paths() -> void:
 	var reg := AcpRegistry.new()
 	var bad_install: Dictionary = await reg.install({"id": "a", "version": "../b", "kind": "binary", "binary": {"cmd": "x", "archive": ""}})
 	assert_false(bad_install.ok, "install rechaza version con traversal")
+	reg.free()

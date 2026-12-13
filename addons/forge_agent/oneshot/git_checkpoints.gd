@@ -57,9 +57,9 @@ func run(args: PackedStringArray, strip: bool = true) -> Dictionary:
 ## Es estática para que la espera no dependa de quien la pidió (m16-17).
 static func execute(program: String, args: PackedStringArray, strip: bool = true) -> Dictionary:
 	_pending += 1
-	var ran: Dictionary = await TurnChecks.run_process({"program": program, "args": args}, GIT_TIMEOUT_S, {}, Callable(), not strip)
+	var ran: Dictionary = await TurnChecks.run_process({"program": program, "args": args}, GIT_TIMEOUT_S, {}, Callable(), true, 0.02)
 	_pending -= 1
-	var text := (str(ran.raw) if not strip else "\n".join(ran.lines as PackedStringArray)) if ran.launched else str(ran.output)
+	var text := str(ran.raw) if ran.launched else str(ran.output)
 	return {"code": int(ran.code), "output": text.strip_edges() if strip else text}
 
 
