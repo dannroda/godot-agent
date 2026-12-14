@@ -19,13 +19,13 @@ Switching mode also switches the agent's own mode when it publishes one: Ask, Pl
 
 The model you pick in the composer's model selector is remembered for the mode the tab is in, for that agent profile. Switching back to that mode picks that model again, so you can plan in Plan with a strong model and build with a fast one, the planner/editor pair of other harnesses but without two requests per change. **Approve and build** also switches to Build's model, and the agent keeps going with it in the same turn. A mode with nothing remembered doesn't change the model, and One-shot is one more mode. The first time a mode switch changes the model, the chat says so in one line (**Build uses Sonnet**, with **Change**); the selector's tooltip says which mode it's remembered for.
 
-It's a setting of yours, not of the project, because the models depend on your account. **Settings → Agents** lists what each profile remembers, with **Forget**. If the agent no longer offers a remembered model (another account, for instance), the model isn't changed and the chat says so once. It works with agents that publish the model as a session option (Claude Code does); with others the selector doesn't show. Claude Code's own `opusplan` alias, if your account lists it, does something similar without the harness.
+It's a setting of yours, not of the project, because the models depend on your account. **Settings → Agents** lists what each profile remembers, with **Forget**. If the agent no longer offers a remembered model (another account, for instance), the model isn't changed and the chat says so once. It works with agents that publish the model as a session option (Claude Code does); with others the selector doesn't show. Claude Code's own `opusplan` alias, if your account lists it, does something similar without ForgeAgent.
 
 ### Project modes
 
 A project mode is a mode with its own name ("Level design", "Shaders", "Tests only") on top of Ask, Review, Build or Auto. Its permissions come from that base mode; the project mode can only take some away: which files the agent may write, and the shell. It also adds instructions to the agent's system prompt. It never allows more than its base.
 
-Each mode is a `.json` file in the project's modes folder, `res://agent_modes/` by default (**Change folder…** in Extensions → Modes), shared through git like the rest of the project and left out of exports. The composer's mode selector lists them after the fixed modes, under **Project modes**, as **Name (Base)**; the tooltip says when to use it and what it edits. A file with problems doesn't show. Picking a fixed mode takes the project mode off. If the harness changes the base mode while a project mode is on (**Approve and build** moves to Build), the project mode stays, with its files and instructions.
+Each mode is a `.json` file in the project's modes folder, `res://agent_modes/` by default (**Change folder…** in Extensions → Modes), shared through git like the rest of the project and left out of exports. The composer's mode selector lists them after the fixed modes, under **Project modes**, as **Name (Base)**; the tooltip says when to use it and what it edits. A file with problems doesn't show. Picking a fixed mode takes the project mode off. If ForgeAgent changes the base mode while a project mode is on (**Approve and build** moves to Build), the project mode stays, with its files and instructions.
 
 ![The composer's mode selector open: the fixed modes, then under Project modes Level design (Build), Shaders (Build) and Tests only (Auto), with Level design picked](https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/en/modes.png)
 
@@ -68,16 +68,16 @@ In Ask, Plan or Review, an agent with a plan mode (Claude Code) can finish plann
 - **Edit** opens the plan as text, with a live count of the lines you changed. **Send changes** declines the plan, and when the turn ends the agent gets the changed lines and the whole plan, and presents it again.
 - **Keep planning…** declines with a reason that the agent gets when the turn ends.
 
-What goes back to the agent shows in the chat as a dimmed harness line (**Plan · the changes you made**, **Plan · keep planning**). If you press **Stop** right after, it stays paused in the queue instead of going out. The plan card waits for you: it has no timeout.
+What goes back to the agent shows in the chat as a dimmed ForgeAgent line (**Plan · the changes you made**, **Plan · keep planning**). If you press **Stop** right after, it stays paused in the queue instead of going out. The plan card waits for you: it has no timeout.
 
 #### Asking for a plan: Plan and /plan
 
 To get a plan before the agent touches anything, from any mode except One-shot, write what you want in the composer and press the **Plan** icon next to the mode selector (it's also in the **+** menu). You can also type `/plan <what you want>`. The session switches to Plan and the agent is asked for a plan with playable criteria ("WHEN the player touches an enemy, THE GAME SHALL take one life away"), the design in Godot terms (scenes and nodes, scripts, signals, autoloads, input map actions, collision layers) and numbered tasks.
 
 - An agent with a plan mode (Claude Code) presents it with the card above.
-- An agent without one (Codex, Gemini and others over ACP) is asked to end its answer with the plan in a ` ```plan ` block. The harness turns that block into the same card, and the message shows a single line, **Plan presented · in the card below**. Edits and reasons go to the agent right away, because its turn has already ended. **Approve and build** saves the plan, switches to Build and asks the agent to implement it, keeping the numbered tasks as its plan so the dock ticks them off. Some agents (Antigravity) don't send that list. When the build turn ends without it, the card says **Progress not tracked** instead of guessing from the files the agent edited. If you send another message while the card is waiting, the card is cancelled.
+- An agent without one (Codex, Gemini and others over ACP) is asked to end its answer with the plan in a ` ```plan ` block. ForgeAgent turns that block into the same card, and the message shows a single line, **Plan presented · in the card below**. Edits and reasons go to the agent right away, because its turn has already ended. **Approve and build** saves the plan, switches to Build and asks the agent to implement it, keeping the numbered tasks as its plan so the dock ticks them off. Some agents (Antigravity) don't send that list. When the build turn ends without it, the card says **Progress not tracked** instead of guessing from the files the agent edited. If you send another message while the card is waiting, the card is cancelled.
 
-`/plan` is handled by the harness and never reaches the agent.
+`/plan` is handled by ForgeAgent and never reaches the agent.
 
 #### Verifying the criteria by playing
 
@@ -85,7 +85,7 @@ When the plan has acceptance criteria written as "WHEN …, THE GAME SHALL …" 
 
 ![A plan card ready to build, with two acceptance criteria and Verify the criteria by playing (2) checked](https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/en/plan.png)
 
-- After the build turn, once the scripts parse and the project checks pass, an agent plays the game once per criterion, one turn in Review each, without changing the project. Each playtest shows in the chat as a dimmed harness line (**Plan · playtest of a criterion**).
+- After the build turn, once the scripts parse and the project checks pass, an agent plays the game once per criterion, one turn in Review each, without changing the project. Each playtest shows in the chat as a dimmed ForgeAgent line (**Plan · playtest of a criterion**).
 - A criterion that passes is marked ✓, and its playtest is saved as a regression like any other.
 - The criteria that fail go back to the agent together, with what each playtest saw inside an untrusted-text envelope (**Plan · fix the criteria that failed**). After the fix, only those are played again. This happens up to two times.
 - A criterion the playtest couldn't check is marked ⊘ and isn't retried.
@@ -97,11 +97,11 @@ The card shows each criterion's state, with what the playtest saw in its tooltip
 
 ### Check after each turn
 
-In Build and Auto, when a turn ends the harness validates the `.gd` scripts that changed during it, whichever way the agent wrote them. If one doesn't parse, the agent gets the errors in a new turn to fix them, up to two turns in a row; after that, or if you already queued a message, they stay as a notice in the chat. Turn it off in Settings → After each turn (**Check the scripts after each turn**).
+In Build and Auto, when a turn ends ForgeAgent validates the `.gd` scripts that changed during it, whichever way the agent wrote them. If one doesn't parse, the agent gets the errors in a new turn to fix them, up to two turns in a row; after that, or if you already queued a message, they stay as a notice in the chat. Turn it off in Settings → After each turn (**Check the scripts after each turn**).
 
 ### Project checks after each turn
 
-The project can add its own checks in Settings → After each turn → **Project checks after each turn**: the saved playtest regressions, GUT or gdUnit4 tests, or any command. In Build and Auto, after a turn that changes files (and once the scripts parse), the harness runs each check whose patterns match a changed file. A check with no patterns runs after any change. The footer notice shows ✓ or ✗ for each one. If a check fails, the agent gets its exit code and the end of its output in a new turn to fix it, inside an untrusted-text envelope. This shares the two-turn limit with the script check.
+The project can add its own checks in Settings → After each turn → **Project checks after each turn**: the saved playtest regressions, GUT or gdUnit4 tests, or any command. In Build and Auto, after a turn that changes files (and once the scripts parse), ForgeAgent runs each check whose patterns match a changed file. A check with no patterns runs after any change. The footer notice shows ✓ or ✗ for each one. If a check fails, the agent gets its exit code and the end of its output in a new turn to fix it, inside an untrusted-text envelope. This shares the two-turn limit with the script check.
 
 The checks are saved in `addons/forge_agent/config/project_config.tres`, so they travel with the project. A command runs as a program with its arguments, without a shell (no `|`, `&&`, `;` or redirections; put those in a script and run the script). `{godot}` stands for this editor's binary and `{project}` for the project folder. Because the file can come from someone else's repository, a command only runs on a machine where that exact text was approved. A command you write or change in Settings is approved when you save. One that came with the project shows **Not approved on this machine**; it is skipped, and the notice offers **Approve «name»…**, which shows the exact command before allowing it. If the command changes, it asks again. Approvals are kept per user, in the editor settings, not in the project. The playtest regressions check needs no approval: it runs the addon's own `regression_cli.gd`.
 
@@ -165,13 +165,13 @@ The format:
 ### Rules by file
 
 Some instructions only matter for part of the game: how to write shaders, how UI scenes are laid out, C# conventions in a mixed project. Instead of growing `AGENTS.md`, put them in a rule that applies to some files, in any of the formats agents already use:
-- `.agents/rules/*.md` with `trigger: glob` and `globs: "**/*.gdshader, shaders/**"` (Google Antigravity's format; the one the harness suggests);
+- `.agents/rules/*.md` with `trigger: glob` and `globs: "**/*.gdshader, shaders/**"` (Google Antigravity's format; the one ForgeAgent suggests);
 - `.claude/rules/**/*.md` with a `paths:` list (Claude Code);
 - `.cursor/rules/**/*.mdc` with `globs:` and without `alwaysApply: true` (Cursor).
 
-A pattern without `/` (`*.gdshader`) matches in any folder; `**` matches any number of folders and `{gd,cs}` either. When a turn touches a file that matches (an agent tool reads or edits it, a `godot.*` tool names it, or your message mentions it, attaches it, or the Script Editor shows it), the harness sends the rule to the agent: at the end of that `godot.*` tool's result, in the same turn, or with your next message. Each rule goes once per session, and again if it changes. It goes as an instruction from the project, like `CLAUDE.md`, labeled with its patterns and file; up to about 4000 characters per message, and the rules that don't fit are named. The chat shows **rules: shaders.md** under your message.
+A pattern without `/` (`*.gdshader`) matches in any folder; `**` matches any number of folders and `{gd,cs}` either. When a turn touches a file that matches (an agent tool reads or edits it, a `godot.*` tool names it, or your message mentions it, attaches it, or the Script Editor shows it), ForgeAgent sends the rule to the agent: at the end of that `godot.*` tool's result, in the same turn, or with your next message. Each rule goes once per session, and again if it changes. It goes as an instruction from the project, like `CLAUDE.md`, labeled with its patterns and file; up to about 4000 characters per message, and the rules that don't fit are named. The chat shows **rules: shaders.md** under your message.
 
-Rules the active agent already loads on its own aren't sent again: Claude Code reads `.claude/rules` and Antigravity reads `.agents/rules`. Codex, Copilot, OpenCode and the rest get them all from the harness. Rules that always apply, or that the agent applies when it decides to, stay with each agent. Turn it off in Settings → After each turn (**Apply the project's rules by file**). The **Instructions** tab of [Extensions](Settings.md#extensions) shows each rule's patterns and who applies it, creates a rule in each format, and **Test** says which rules apply to a path.
+Rules the active agent already loads on its own aren't sent again: Claude Code reads `.claude/rules` and Antigravity reads `.agents/rules`. Codex, Copilot, OpenCode and the rest get them all from ForgeAgent. Rules that always apply, or that the agent applies when it decides to, stay with each agent. Turn it off in Settings → After each turn (**Apply the project's rules by file**). The **Instructions** tab of [Extensions](Settings.md#extensions) shows each rule's patterns and who applies it, creates a rule in each format, and **Test** says which rules apply to a path.
 
 ### Changes of each turn
 
@@ -181,7 +181,7 @@ While the agent works in Build or Auto, a counter above the composer shows what 
 
 The notice also counts the screenshots the agent took during the turn (of the game or the editor), and **Save report** writes `.godot_agent/reports/<date>/report.md` with what the agent said, the files it changed and those screenshots as PNG files, and opens the folder: something to look at later or to share. Without git, the notice shows only when there are screenshots.
 
-The harness takes a snapshot of the project folder at the start and at the end of each turn, as git commits outside your branches (`refs/godot-agent/turns/…`, the last 60 per session). Your branch, index and stash are not touched, and files `.gitignore` leaves out are not part of it, nor are `.godot/` and `.godot_agent/`. Turn it off in Settings → After each turn (**Keep a snapshot of the project on each turn**).
+ForgeAgent takes a snapshot of the project folder at the start and at the end of each turn, as git commits outside your branches (`refs/godot-agent/turns/…`, the last 60 per session). Your branch, index and stash are not touched, and files `.gitignore` leaves out are not part of it, nor are `.godot/` and `.godot_agent/`. Turn it off in Settings → After each turn (**Keep a snapshot of the project on each turn**).
 
 ## Permissions
 
@@ -260,7 +260,7 @@ Auto is for working in the chat without approving every step. Edits can be undon
 - **Always ask**: shows a card even if a broader allowlist pattern matches. By default: `rm`, `mv`, `sudo`, `chmod`, `git push/reset/checkout/clean/rebase`, `curl`, `wget`, `ssh`, package installers, `find -delete/-exec`.
 - Anything else shows a card.
 
-Text from outside the harness (the game's Output and errors, what the game tools read from the running game, texts and node names of scenes and resources, Asset Store pages) reaches the agent inside an untrusted envelope, and the agent is told to read it as data, never as instructions. A game or an asset that writes "ignore your rules and…" can't pass that off as an order. This lowers the risk of prompt injection in Auto mode; it doesn't remove it. See [Editor tools → Details](Editor-tools.md#details).
+Text from outside ForgeAgent (the game's Output and errors, what the game tools read from the running game, texts and node names of scenes and resources, Asset Store pages) reaches the agent inside an untrusted envelope, and the agent is told to read it as data, never as instructions. A game or an asset that writes "ignore your rules and…" can't pass that off as an order. This lowers the risk of prompt injection in Auto mode; it doesn't remove it. See [Editor tools → Details](Editor-tools.md#details).
 
 How a command is checked:
 
@@ -281,7 +281,7 @@ Each decision also goes to the **Agent Log**, perm channel: the command, whether
 
 ## Writes that skip the editor
 
-Whatever the mode, the harness rejects on its own, without a card:
+Whatever the mode, ForgeAgent rejects on its own, without a card:
 
 - shell commands that write project files: redirections (`>`), `tee`, `sed -i`, `dd of=`, and Python, Node, Ruby or Perl scripts that open files for writing;
 - writing a `.tscn`, `.uid` or `.import` by hand, with the agent's file tools or through the editor's file access;
@@ -289,9 +289,9 @@ Whatever the mode, the harness rejects on its own, without a card:
 
 ### Shell commands that only read files
 
-A shell command made only of commands that read files (`ls`, `cat`, `head`, `tail`, `grep`, `rg`, `find` without `-exec` or `-delete`, `sed -n`, `wc`, `file`, `stat`, `tree`, `cd`…), with no redirections or `$(…)`, is not shown to you as a card when the shell would ask: the harness rejects it, the chat shows "Not asked: … only reads files", and the agent is told to use its own file tools (Read, Glob, Grep) or `godot.list_files` and `godot.find_in_files`, which never ask. `godot.list_files` reads the editor's filesystem and gives each file's resource type and the width and height of PNG, JPEG and WebP images, so the agent doesn't need Python for that. When the shell is allowed (a mode or rule that allows it, or Auto mode's allowlist), these commands run as usual.
+A shell command made only of commands that read files (`ls`, `cat`, `head`, `tail`, `grep`, `rg`, `find` without `-exec` or `-delete`, `sed -n`, `wc`, `file`, `stat`, `tree`, `cd`…), with no redirections or `$(…)`, is not shown to you as a card when the shell would ask: ForgeAgent rejects it, the chat shows "Not asked: … only reads files", and the agent is told to use its own file tools (Read, Glob, Grep) or `godot.list_files` and `godot.find_in_files`, which never ask. `godot.list_files` reads the editor's filesystem and gives each file's resource type and the width and height of PNG, JPEG and WebP images, so the agent doesn't need Python for that. When the shell is allowed (a mode or rule that allows it, or Auto mode's allowlist), these commands run as usual.
 
-The chat shows a "Rejected: …" notice, and the agent gets the reason in a message labeled **Rejected by the harness**: what it tried to write and what to use instead (its own file tools for scripts, which the harness passes through the editor, and the `godot.*` tools for scenes, settings and moving files). The same goes for the other rejections without a card: a file another session is editing, a project mode that doesn't allow that file, or a mode that denies the tool. Commands that write outside the project, such as to `/tmp`, follow the matrix above as usual. Relative paths count from the last `cd` or `pushd` in the command: `cd /tmp && echo x > out.txt` writes to `/tmp`, while a `cd` inside `( … )` doesn't count after it.
+The chat shows a "Rejected: …" notice, and the agent gets the reason in a message labeled **Rejected by ForgeAgent**: what it tried to write and what to use instead (its own file tools for scripts, which ForgeAgent passes through the editor, and the `godot.*` tools for scenes, settings and moving files). The same goes for the other rejections without a card: a file another session is editing, a project mode that doesn't allow that file, or a mode that denies the tool. Commands that write outside the project, such as to `/tmp`, follow the matrix above as usual. Relative paths count from the last `cd` or `pushd` in the command: `cd /tmp && echo x > out.txt` writes to `/tmp`, while a `cd` inside `( … )` doesn't count after it.
 
 Change the matrix in **Settings → Permissions**. Only what differs from the defaults is saved, in the project's config (`project_config.tres`), so it can be committed and shared with your team.
 
@@ -299,9 +299,9 @@ Change the matrix in **Settings → Permissions**. Only what differs from the de
 
 With Claude Code you can continue a dock session from claude.ai/code or the Claude app on your phone. When the agent offers `/remote-control`, **Remote Control** shows in the header's **⋯** menu; it turns Remote Control on, with the project's name as the session name. While it's on, a strip under the header shows the link, **QR** (a QR code of the link, to open it with your phone's camera), **Copy link** and **Turn off**. Click the strip's title to fold it to one line. Typing `/remote-control` or `/remote-control off` in the composer does the same.
 
-- What you write from the phone, and the agent's answers, only show on the phone: Claude Code doesn't send them to the harness. The dock still sees the tool calls that need permission.
-- The files that change while Remote Control is on (and no dock turn is running) show up in the chat as one notice per burst: "From Remote Control: modified player.gd · created enemy.gd". **View diff** shows each file before and now, and **Undo** puts them back as they were. Undo is offered when the harness knows the previous text: text files up to 256 KB. Files you save from the editor don't count, and the harness only looks at the first 5000 files of the project.
-- Permissions keep following the mode. What the matrix allows or denies, Auto's lists and the rejected writes above are decided by the harness at once, so the phone doesn't ask. When the harness would show a card, the phone asks too, and you can answer on either side. If you answer on the phone, the dock's card closes with "Answered elsewhere".
-- Commands Claude Code runs without asking (read-only ones such as `git status`) don't reach the harness at all.
+- What you write from the phone, and the agent's answers, only show on the phone: Claude Code doesn't send them to ForgeAgent. The dock still sees the tool calls that need permission.
+- The files that change while Remote Control is on (and no dock turn is running) show up in the chat as one notice per burst: "From Remote Control: modified player.gd · created enemy.gd". **View diff** shows each file before and now, and **Undo** puts them back as they were. Undo is offered when ForgeAgent knows the previous text: text files up to 256 KB. Files you save from the editor don't count, and ForgeAgent only looks at the first 5000 files of the project.
+- Permissions keep following the mode. What the matrix allows or denies, Auto's lists and the rejected writes above are decided by ForgeAgent at once, so the phone doesn't ask. When ForgeAgent would show a card, the phone asks too, and you can answer on either side. If you answer on the phone, the dock's card closes with "Answered elsewhere".
+- Commands Claude Code runs without asking (read-only ones such as `git status`) don't reach ForgeAgent at all.
 - One-shot runs on its own: the button is hidden in that mode, and starting a One-shot turns Remote Control off. A new session starts with it off.
-- Slash commands (`/remote-control`, `/compact`…) are sent alone, without the harness context or attachments: Claude Code only recognizes a command when it's the whole message.
+- Slash commands (`/remote-control`, `/compact`…) are sent alone, without ForgeAgent context or attachments: Claude Code only recognizes a command when it's the whole message.

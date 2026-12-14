@@ -6,7 +6,7 @@ Lo primero es mirar el **Agent Log**: el canal `proc` muestra el comando con el 
 
 ## El agente no arranca
 
-- **"Command '…' not found"** (el error del proceso, en inglés): el editor lanzado desde el escritorio no hereda el PATH de tu shell (fnm, nvm, volta…). El harness busca además en las carpetas habituales (`~/.local/bin`, `~/.nvm/…`, `/usr/local/bin`, `/opt/homebrew/bin`…). Si tu `npx` está en otro lado, poné su ruta absoluta en el comando del perfil.
+- **"Command '…' not found"** (el error del proceso, en inglés): el editor lanzado desde el escritorio no hereda el PATH de tu shell (fnm, nvm, volta…). ForgeAgent busca además en las carpetas habituales (`~/.local/bin`, `~/.nvm/…`, `/usr/local/bin`, `/opt/homebrew/bin`…). Si tu `npx` está en otro lado, poné su ruta absoluta en el comando del perfil.
 - **"El agente pide autenticarse"**: usá los botones de login del aviso (ver [Primeros pasos](Primeros-pasos.md#2-abrir-una-sesión)), o iniciá sesión con `claude` en una terminal y tocá **Reintentar**.
 - **El primer arranque tarda**: `npx` está descargando el adapter. Mientras tanto, la línea de arriba del composer dice **Conectando…**, y a los pocos segundos que la primera vez puede tardar un minuto.
 
@@ -38,7 +38,7 @@ Las escenas abiertas sin cambios sin guardar se recargan solas. Una escena con c
 
 ## El anillo de cuota está gris
 
-Al abrir una sesión, el harness le pide la cuota del plan al CLI de Claude Code (`claude -p /usage`, sin tokens). Si no encuentra ese CLI o su respuesta cambió de formato, el anillo queda gris hasta el primer mensaje, que también la trae; el canal `quota` del **Agent Log** dice por qué. Lo que se manda desde Remote Control no la informa al dock: esos turnos no pasan por ACP. Otros agentes pueden no informarla nunca. El harness nunca la estima, así que sin ese dato el One-shot no pausa por cuota.
+Al abrir una sesión, ForgeAgent le pide la cuota del plan al CLI de Claude Code (`claude -p /usage`, sin tokens). Si no encuentra ese CLI o su respuesta cambió de formato, el anillo queda gris hasta el primer mensaje, que también la trae; el canal `quota` del **Agent Log** dice por qué. Lo que se manda desde Remote Control no la informa al dock: esos turnos no pasan por ACP. Otros agentes pueden no informarla nunca. ForgeAgent nunca la estima, así que sin ese dato el One-shot no pausa por cuota.
 
 ## Apareció una carpeta `skills/system/` en el proyecto
 
@@ -58,4 +58,4 @@ Quedan dos rastros conocidos e inofensivos en los exports: rutas del addon en `u
 
 Incluí las líneas relevantes del **Agent Log**, tu versión de Godot y el agente (y su versión).
 
-**Copiar informe de diagnóstico…**, en el menú ⋯ del dock o en la barra del Agent Log, junta lo básico: las versiones del addon y de Godot, el sistema operativo, qué adaptador de agente y su versión, en qué estaba la conexión con el agente (conectando, listo, trabajando, falló), por qué falló la sesión o el último turno (el proceso no arrancó, no respondió, se cerró, un límite del plan…), si el agente se conectó al servidor MCP del editor y cuántas llamadas a tools fallaron, y la fase del One-shot. Cada valor sale de una lista fija, así que nunca trae rutas, nombres de archivos, texto de la conversación, tu email ni tu cuenta: un agente o un cliente MCP que el harness no conoce sale como `other`. Ves el informe antes de copiarlo. Pegalo en el campo **Diagnostic report** del issue.
+**Copiar informe de diagnóstico…**, en el menú ⋯ del dock o en la barra del Agent Log, junta lo básico: las versiones del addon y de Godot, el sistema operativo, qué adaptador de agente y su versión, en qué estaba la conexión con el agente (conectando, listo, trabajando, falló), por qué falló la sesión o el último turno (el proceso no arrancó, no respondió, se cerró, un límite del plan…), si el agente se conectó al servidor MCP del editor y cuántas llamadas a tools fallaron, y la fase del One-shot. Cada valor sale de una lista fija, así que nunca trae rutas, nombres de archivos, texto de la conversación, tu email ni tu cuenta: un agente o un cliente MCP que ForgeAgent no conoce sale como `other`. Ves el informe antes de copiarlo. Pegalo en el campo **Diagnostic report** del issue.

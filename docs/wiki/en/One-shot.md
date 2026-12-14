@@ -4,7 +4,7 @@
 
 ![The One-shot screen with a run in progress: the plan with one task done and one underway, budgets, the activity, the last playtest, checks and checkpoints](https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/en/oneshot.png)
 
-One-shot gives the agent a whole goal ("a 2-player Pong with score", "a top-down shooter with three enemy types") and lets it work on its own. The harness keeps it on track:
+One-shot gives the agent a whole goal ("a 2-player Pong with score", "a top-down shooter with three enemy types") and lets it work on its own. ForgeAgent keeps it on track:
 
 - a plan and a spec;
 - budgets;
@@ -22,7 +22,7 @@ One-shot gives the agent a whole goal ("a 2-player Pong with score", "a top-down
    - **Create a git checkpoint before each One-shot task**: one commit per task on an agent branch;
    - **Review the spec before building**: the agent writes the spec first and waits for you.
    - **Builder's project mode** (when the project has [project modes](Modes-and-permissions.md#project-modes)): the builder only writes that mode's files and follows its instructions; the evaluator and QA work as always. What the mode would make ask (shell commands, project tools, other MCP servers) is denied, since nobody answers cards in a run, and a line under the selector says so. Verifying the game (running scenes, playtests, captures) keeps working.
-4. Start. If you have uncommitted changes, the harness asks first; they go into a "WIP" commit on the agent's branch, never on yours.
+4. Start. If you have uncommitted changes, ForgeAgent asks first; they go into a "WIP" commit on the agent's branch, never on yours.
 
 Never run One-shot on a repository where you don't want new branches. To try it, `tests/make_sandbox.sh <folder>` creates a throwaway project.
 
@@ -38,9 +38,9 @@ Never run One-shot on a repository where you don't want new branches. To try it,
 6. **End**: when QA passes, the QA rounds run out, or a budget runs out, the run finishes (with a budget, the agent writes a final report first).
    - **Review changes** lists the files; double-click shows the diff against the start;
    - **Accept all** makes a final commit on `agent/<date>`. You do the merge;
-   - **Report** shows what the harness measured (see below).
+   - **Report** shows what ForgeAgent measured (see below).
 
-The prompts the harness sends the agent during a run (the goal, the next task, *keep going with the goal*, the QA evaluation and its fixes, the final report) show in the chat as dimmed lines with a label, such as *One-shot · next task in the plan*, not as messages you typed. **Show prompt** opens the text the agent got.
+The prompts ForgeAgent sends the agent during a run (the goal, the next task, *keep going with the goal*, the QA evaluation and its fixes, the final report) show in the chat as dimmed lines with a label, such as *One-shot · next task in the plan*, not as messages you typed. **Show prompt** opens the text the agent got.
 
 ## The One-shot screen
 
@@ -60,7 +60,7 @@ The prompts the harness sends the agent during a run (the goal, the next task, *
 
 ## QA evaluator
 
-The agent that builds tends to be lenient with its own work, so the harness doesn't take its checks at face value.
+The agent that builds tends to be lenient with its own work, so ForgeAgent doesn't take its checks at face value.
 
 - When the agent says it's done, a **new session** opens for an evaluator. It doesn't see the builder's conversation: only the goal, the spec, the builder's notes (as claims to verify), the checks it reported and the game criteria with their scoring examples.
 - The evaluator **plays the game**: `run_scene` with inputs, live input, `game_get`/`game_wait` to check facts, frames and errors, and it reads the code. It **can't edit**: editing files, scenes or project settings and the shell are denied while it evaluates.
@@ -128,7 +128,7 @@ The thresholds apply to the fullest window that limits the model in use. A model
 
 If you have another account, you don't have to wait for the reset. Open **Switch account** in the top bar. It lists the accounts and agents you set up in **Settings** and in the dock's agent menu, with the one in use marked and the last quota seen for each (**38 % left**, **exhausted, resets in 2 h**):
 
-- **another account of the same agent**: the harness restarts the agent with that account and resumes **the same session** (`session/load`), so the agent keeps its context. For Claude Code it first copies the session to that account's folder;
+- **another account of the same agent**: ForgeAgent restarts the agent with that account and resumes **the same session** (`session/load`), so the agent keeps its context. For Claude Code it first copies the session to that account's folder;
 - **another agent** (under **Another agent (new session)**): it asks first, because that agent can't load this conversation. The run continues in a new session with the plan summary;
 - **Sign in with another account · <method>** runs the agent's login from the editor. When it finishes, the run continues;
 - **I already signed in with another account (in a terminal)**: for when you did it yourself (`claude`, then `/login`).
@@ -156,7 +156,7 @@ The dock's **Retry** button, during a One-shot, resumes the run in its own sessi
 
 ## The report
 
-When the run ends, **Report** shows what the harness measured, not what the agent claims:
+When the run ends, **Report** shows what ForgeAgent measured, not what the agent claims:
 
 - duration per task;
 - times: working time, turns (average and longest), time waiting for the quota, paused or reviewing the spec;
@@ -170,4 +170,4 @@ It's saved in `user://godot_agent/oneshot/<id>.report.json` to compare runs, and
 
 ## Without git
 
-Without git, or in a repository with no commits, there are no checkpoints. The harness warns you before starting.
+Without git, or in a repository with no commits, there are no checkpoints. ForgeAgent warns you before starting.

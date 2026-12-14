@@ -4,7 +4,7 @@
 
 [English](../en/Home.md) · **Español**
 
-Godot Agent Harness pone un agente de código adentro del editor de Godot. El agente corre como un proceso aparte. Claude Code y Google Antigravity (por su CLI, `agy acp`) son los agentes soportados, probados en Linux en cada versión; cualquier otro agente de ACP se puede agregar pero no está verificado, y macOS y Windows todavía tampoco. Anda con proyectos en GDScript y en C#. El harness habla con él, muestra la conversación en un dock y le da herramientas del editor: lee escenas, edita nodos con deshacer, corre el juego y mira frames. Todo cambio pasa por el editor y por una política de permisos.
+ForgeAgent pone un agente de código adentro del editor de Godot. El agente corre como un proceso aparte. Claude Code y Google Antigravity (por su CLI, `agy acp`) son los agentes soportados, probados en Linux en cada versión; cualquier otro agente de ACP se puede agregar pero no está verificado, y macOS y Windows todavía tampoco. Anda con proyectos en GDScript y en C#. ForgeAgent habla con él, muestra la conversación en un dock y le da herramientas del editor: lee escenas, edita nodos con deshacer, corre el juego y mira frames. Todo cambio pasa por el editor y por una política de permisos.
 
 ## Páginas
 
@@ -22,7 +22,7 @@ Godot Agent Harness pone un agente de código adentro del editor de Godot. El ag
 
 ## Reglas de base
 
-- El harness nunca hace merge, y nunca hace push por su cuenta: la única excepción es el opcional [Pushear y abrir un PR](Revisar.md#comentarios-de-un-pull-request-de-github), apagado por defecto, y su variante que sigue pusheando arreglos a ese pull request. El One-shot trabaja en su propia rama y vos decidís qué se mergea.
+- ForgeAgent nunca hace merge, y nunca hace push por su cuenta: la única excepción es el opcional [Pushear y abrir un PR](Revisar.md#comentarios-de-un-pull-request-de-github), apagado por defecto, y su variante que sigue pusheando arreglos a ese pull request. El One-shot trabaja en su propia rama y vos decidís qué se mergea.
 - Nunca guarda API keys: los perfiles nombran variables de entorno.
 - Nunca lee las credenciales del agente. De su configuración lee solo lo que necesita: por ejemplo el email que guarda Claude Code, para nombrar las cuentas en el menú del agente.
 - El servidor MCP escucha solo en `127.0.0.1`, con un token que cambia en cada arranque.

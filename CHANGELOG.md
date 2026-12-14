@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Changed
+
+- **New ForgeAgent logo** in the editor (main screen and dock) and as the standalone app's icon. The documentation now calls the addon ForgeAgent.
+
 ## [0.7.0] - 2026-12-14
 
 ### Changed

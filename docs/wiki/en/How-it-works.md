@@ -16,12 +16,12 @@
 
 ## The agent process and ACP
 
-The agent runs as a child process of the editor. The harness talks to it over its stdin/stdout with the [Agent Client Protocol](https://agentclientprotocol.com) (JSON-RPC):
+The agent runs as a child process of the editor. ForgeAgent talks to it over its stdin/stdout with the [Agent Client Protocol](https://agentclientprotocol.com) (JSON-RPC):
 
 - `initialize` and `session/new` open a session in your project's folder;
-- `session/prompt` sends what you write, plus a short harness context: the Godot version, the project, the mode and its rules;
+- `session/prompt` sends what you write, plus a short ForgeAgent context: the Godot version, the project, the mode and its rules;
 - the agent streams back text, thoughts, tool calls, diffs and its plan, which the dock renders as they arrive;
-- `session/request_permission` asks before acting, and the harness answers according to the [permission policy](Modes-and-permissions.md);
+- `session/request_permission` asks before acting, and ForgeAgent answers according to the [permission policy](Modes-and-permissions.md);
 - `fs/read_text_file` and `fs/write_text_file` go through the editor, so open scripts and unsaved buffers are respected;
 - `session/cancel` stops a turn (Esc).
 
@@ -31,19 +31,19 @@ The agent also gets the path of the running editor's binary, in `$GODOT` and in 
 
 ## The MCP server: the editor tools
 
-AnvilMcp starts an MCP server on `127.0.0.1`, never on another interface, with a Bearer token that changes on every start. The harness passes the server to the agent when the session opens. If an agent can't do MCP over HTTP, a stdio bridge run by the same Godot binary relays it.
+AnvilMcp starts an MCP server on `127.0.0.1`, never on another interface, with a Bearer token that changes on every start. ForgeAgent passes the server to the agent when the session opens. If an agent can't do MCP over HTTP, a stdio bridge run by the same Godot binary relays it.
 
-Through it the agent calls the `godot.*` tools: read the scene tree, edit nodes, run the game, capture frames, read errors. See [Editor tools](Editor-tools.md). Each call passes through the permission policy first. Each tool also tells the client whether it only reads, can overwrite or delete, or reaches the internet; text from outside the harness (the game's output, scene texts, Asset Store pages) comes back inside an untrusted envelope; and a call longer than 2 seconds reports progress so the client keeps waiting. See [Editor tools → Details](Editor-tools.md#details).
+Through it the agent calls the `godot.*` tools: read the scene tree, edit nodes, run the game, capture frames, read errors. See [Editor tools](Editor-tools.md). Each call passes through the permission policy first. Each tool also tells the client whether it only reads, can overwrite or delete, or reaches the internet; text from outside ForgeAgent (the game's output, scene texts, Asset Store pages) comes back inside an untrusted envelope; and a call longer than 2 seconds reports progress so the client keeps waiting. See [Editor tools → Details](Editor-tools.md#details).
 
 ## Two plugins
 
 The editor tools and the agent are two separate plugins:
 
-- **AnvilMcp** (`addons/anvil_mcp`, in [its own repository](https://github.com/dannroda/anvil-mcp)) is the MCP server with the `godot.*` tools. Without the harness it works the same with any agent that speaks MCP.
+- **AnvilMcp** (`addons/anvil_mcp`, in [its own repository](https://github.com/dannroda/anvil-mcp)) is the MCP server with the `godot.*` tools. Without ForgeAgent it works the same with any agent that speaks MCP.
 - **ForgeAgent** (`addons/forge_agent`) is the dock, the ACP client and everything else. It requires AnvilMcp: if it's missing, or its version is outside the range it accepts, it doesn't load and offers to download a compatible AnvilMcp release; if it's disabled, it enables it.
 - `addons/anvil_mcp/common` is code both use. It comes inside AnvilMcp and is not a plugin.
 
-The harness hooks into AnvilMcp inside the editor: each tab's permission cards, undo from the chat, @-mentions and the game chip come from there. If AnvilMcp is disabled, the harness lets go of it and takes it back when it's enabled again. A session opened in between gets the tools only when it's reopened.
+ForgeAgent hooks into AnvilMcp inside the editor: each tab's permission cards, undo from the chat, @-mentions and the game chip come from there. If AnvilMcp is disabled, ForgeAgent lets go of it and takes it back when it's enabled again. A session opened in between gets the tools only when it's reopened.
 
 ### AnvilMcp with another agent
 
@@ -55,11 +55,11 @@ If the project has no editor open, the bridge starts an editor without a window 
 
 To change the token, delete `user://anvil_mcp/external_token` and restart the editor.
 
-Without the harness, every tool that does more than read asks in an editor dialog: **Allow**, **Deny** or **Allow this kind of tool until the editor restarts**. If you don't answer in 5 minutes, it's denied. Read and diagnostic tools don't ask. Calls with that token ask in the dialog even when the harness is installed, because they belong to no tab.
+Without ForgeAgent, every tool that does more than read asks in an editor dialog: **Allow**, **Deny** or **Allow this kind of tool until the editor restarts**. If you don't answer in 5 minutes, it's denied. Read and diagnostic tools don't ask. Calls with that token ask in the dialog even when ForgeAgent is installed, because they belong to no tab.
 
 ## Keeping the editor in sync
 
-Claude Code also writes files with its own tools, straight to disk. The harness catches that and updates the editor, so the "modified outside Godot" dialog doesn't appear:
+Claude Code also writes files with its own tools, straight to disk. ForgeAgent catches that and updates the editor, so the "modified outside Godot" dialog doesn't appear:
 
 - open scripts are updated in the Script Editor;
 - open scenes without unsaved changes are reloaded;
@@ -76,7 +76,7 @@ Every session is saved in `user://godot_agent/sessions/` once per turn, without 
 
 ### Several sessions at once
 
-**+** in the dock header › **New tab** opens another session in its own tab (the tab row shows up then), with its own agent, conversation and mode. Each agent can work on its own task in the same editor, and the harness keeps them from stepping on each other:
+**+** in the dock header › **New tab** opens another session in its own tab (the tab row shows up then), with its own agent, conversation and mode. Each agent can work on its own task in the same editor, and ForgeAgent keeps them from stepping on each other:
 
 - **Files**: a file one session writes in its turn (with the agent's own edit tools or with the `godot.*` tools) is off limits to the others until that turn ends. Another session that tries is rejected, with the name of the session that holds it.
 - **The game**: the session that ran the game keeps it until it stops. Another session's `run_scene` waits in line (up to a minute and a half), and the `godot.game_*` tools can't touch a game that isn't theirs.
@@ -91,7 +91,7 @@ Double-click a tab to rename it (leave it empty to go back to «Session N»). Th
 
 ## The plan quota
 
-Claude Code reports the usage of your plan's windows (5 hours, weekly and, if your plan has one, the weekly limit of a single model such as Fable). The harness shows it, warns at 75 %, pauses One-shot at 90 % and, when the limit hits, blocks sending with a countdown until the window resets. It doesn't estimate the quota from tokens, doesn't call undocumented endpoints and doesn't read the agent's files. See [One-shot → quota](One-shot.md#plan-quota).
+Claude Code reports the usage of your plan's windows (5 hours, weekly and, if your plan has one, the weekly limit of a single model such as Fable). ForgeAgent shows it, warns at 75 %, pauses One-shot at 90 % and, when the limit hits, blocks sending with a countdown until the window resets. It doesn't estimate the quota from tokens, doesn't call undocumented endpoints and doesn't read the agent's files. See [One-shot → quota](One-shot.md#plan-quota).
 
 ## The Agent Log
 
@@ -104,6 +104,6 @@ The bottom panel shows everything by channel:
 - `perm`: permission decisions;
 - `quota`;
 - `cmp`: completion latencies;
-- `state`: a session, the game launched by `run_scene` or a One-shot run changed state in a way the harness didn't expect. The change still happens; the line names both states.
+- `state`: a session, the game launched by `run_scene` or a One-shot run changed state in a way ForgeAgent didn't expect. The change still happens; the line names both states.
 
 Secrets (the MCP server's token, the keys the agent and the MCP servers take from the environment) are masked here, and also in the chat, on the permission and error cards, in the saved session history and in the One-shot report; what the agent writes or runs keeps the real value. It's the first place to look when something doesn't work: see [Troubleshooting](Troubleshooting.md).

@@ -209,18 +209,24 @@ static func bundled_font(path: String) -> Font:
 	return font
 
 
-## El logo del proyecto (docs/images/logo.svg): el globo de chat ámbar con el prompt «›_». Entero, con
-## su fondo, es el ícono de la ventana y del proyecto de la app (m21-15); el glifo sin fondo, de 16 px
-## con el «›_» calado, va en la cabecera de la app y en el editor (AgentIcon).
+## El logo de ForgeAgent (docs/design/branding/logos, de make_logos.py): el globo de chat con el martillo.
+## El tile, con su fondo, es el ícono de la ventana y del proyecto de la app (m21-15); el de 16 px va en la
+## cabecera de la app y en el editor (AgentIcon).
 const LOGO_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<rect x="4" y="4" width="120" height="120" rx="28" fill="#262b38"/>
-<path d="M38 22 H90 A18 18 0 0 1 108 40 V74 A18 18 0 0 1 90 92 H62 L40 108 L44 92 H38 A18 18 0 0 1 20 74 V40 A18 18 0 0 1 38 22Z" fill="#f0a85a"/>
-<path d="M42 44 L58 57 L42 70" fill="none" stroke="#262b38" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M68 70 H88" fill="none" stroke="#262b38" stroke-width="9" stroke-linecap="round"/>
+<rect width="128" height="128" rx="22" fill="#262B38"/>
+<g transform="translate(16 16) scale(0.96)">
+<path d="M19.7 10.5 H80.3 A11 11 0 0 1 91.3 21.5 V65.0 A11 11 0 0 1 80.3 76.0 H44.5 L25.6 89.5 V76.0 H19.7 A11 11 0 0 1 8.7 65.0 V21.5 A11 11 0 0 1 19.7 10.5 Z" stroke="#C9CED8" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M33.5 57.5 L54.5 36.5" stroke="#F0A85A" stroke-width="8.0" stroke-linecap="round"/>
+<path d="M46.8 25.0 H56.2 Q57.8 25.0 59.0 26.2 L70.3 37.5 Q71.5 38.7 70.3 39.9 L64.7 45.7 Q63.5 46.9 62.3 45.7 L43.7 29.7 Q42.5 28.5 43.7 27.3 L45.3 25.7 Q46.0 25.0 46.8 25.0 Z" fill="#F0A85A"/>
+</g>
 </svg>"""
 const LOGO_GLYPH_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-<path fill="#f0a85a" fill-rule="evenodd" d="M4 1.5H12A3 3 0 0 1 15 4.5V9A3 3 0 0 1 12 12H7.5L3.5 15L4.3 12H4A3 3 0 0 1 1 9V4.5A3 3 0 0 1 4 1.5Z M4.2 6.3L5.3 5L8.6 7.5L5.3 10L4.2 8.7L6 7.5Z M9 9H12V10.5H9Z"/>
+<path d="M3.2 1.7 H12.8 A1.8 1.8 0 0 1 14.6 3.5 V10.4 A1.8 1.8 0 0 1 12.8 12.2 H7.1 L4.1 14.4 V12.2 H3.2 A1.8 1.8 0 0 1 1.4 10.4 V3.5 A1.8 1.8 0 0 1 3.2 1.7 Z" stroke="#C9CED8" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M5.4 9.2 L8.7 5.9" stroke="#F0A85A" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M7.5 4.0 H9.0 Q9.3 4.0 9.5 4.2 L11.3 6.0 Q11.5 6.2 11.3 6.4 L10.4 7.3 Q10.2 7.5 10.0 7.3 L7.0 4.8 Q6.8 4.6 7.0 4.4 L7.3 4.1 Q7.4 4.0 7.5 4.0 Z" fill="#F0A85A"/>
 </svg>"""
+## El gris del contorno del globo: AgentIcon lo cambia por el color de texto del editor.
+const LOGO_STEEL := "#C9CED8"
 
 
 static func app_icon() -> Image:

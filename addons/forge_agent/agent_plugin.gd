@@ -145,7 +145,7 @@ const LOG_PANEL_TITLE := "Agent Log"
 const ONESHOT_STORE_DIR := "user://godot_agent/oneshot"
 const UPDATE_BACKUP_DIR := "user://godot_agent/update/backup-%s"
 const UPDATE_CHECK_INTERVAL_S := 86400
-## Ícono del editor si no se pudo rasterizar el del harness (AgentIcon).
+## Ícono del editor si no se pudo rasterizar el de ForgeAgent (AgentIcon).
 const ICON_NAME := &"Script"
 ## Id de la primera sesión (m7-44); el token principal del server MCP es el suyo.
 const PRIMARY_SESSION := "s1"

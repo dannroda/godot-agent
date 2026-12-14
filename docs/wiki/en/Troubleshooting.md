@@ -6,7 +6,7 @@ Look at the **Agent Log** first: the `proc` channel shows the command that start
 
 ## The agent doesn't start
 
-- **"Command '…' not found"**: the editor started from the desktop doesn't inherit your shell's PATH (fnm, nvm, volta…). The harness also looks in the usual folders (`~/.local/bin`, `~/.nvm/…`, `/usr/local/bin`, `/opt/homebrew/bin`…). If your `npx` is elsewhere, put its absolute path in the profile's command.
+- **"Command '…' not found"**: the editor started from the desktop doesn't inherit your shell's PATH (fnm, nvm, volta…). ForgeAgent also looks in the usual folders (`~/.local/bin`, `~/.nvm/…`, `/usr/local/bin`, `/opt/homebrew/bin`…). If your `npx` is elsewhere, put its absolute path in the profile's command.
 - **"The agent asks for authentication"**: use the sign-in buttons on the notice (see [Getting started](Getting-started.md#2-start-a-session)), or sign in with `claude` in a terminal and click **Retry**.
 - **The first start takes long**: `npx` is downloading the adapter. The line above the composer says **Connecting…** meanwhile, and after a few seconds that the first time can take a minute.
 
@@ -38,7 +38,7 @@ Open scenes without unsaved changes reload by themselves. A scene with unsaved c
 
 ## The quota ring is grey
 
-When a session opens, the harness asks Claude Code's CLI for the plan quota (`claude -p /usage`, no tokens). If that CLI isn't found or its answer changes format, the ring stays grey until the first message, which brings the quota too; the `quota` channel of the **Agent Log** says why. Sessions driven from Remote Control don't report it to the dock: their turns don't go through ACP. Other agents may never report it. The harness never estimates it, so without that information One-shot won't pause for quota.
+When a session opens, ForgeAgent asks Claude Code's CLI for the plan quota (`claude -p /usage`, no tokens). If that CLI isn't found or its answer changes format, the ring stays grey until the first message, which brings the quota too; the `quota` channel of the **Agent Log** says why. Sessions driven from Remote Control don't report it to the dock: their turns don't go through ACP. Other agents may never report it. ForgeAgent never estimates it, so without that information One-shot won't pause for quota.
 
 ## A `skills/system/` folder appeared in the project
 
@@ -58,4 +58,4 @@ Two known, harmless traces remain in exports: addon paths in `uid_cache.bin`, an
 
 Include the relevant lines of the **Agent Log**, your Godot version and the agent (and its version).
 
-**Copy diagnostic report…**, in the dock's ⋯ menu or on the Agent Log's toolbar, gathers the basics for you: the addon and Godot versions, the operating system, which agent adapter and its version, where the connection with the agent was (connecting, ready, working, failed), why the session or the last turn failed (the process didn't start, it didn't answer, it exited, a plan limit…), whether the agent connected to the editor's MCP server and how many tool calls failed, and the One-shot phase. Each value comes from a fixed list, so it never carries paths, file names, conversation text, your email or account: an agent or MCP client the harness doesn't know shows as `other`. You see the report before copying it. Paste it in the issue's **Diagnostic report** field.
+**Copy diagnostic report…**, in the dock's ⋯ menu or on the Agent Log's toolbar, gathers the basics for you: the addon and Godot versions, the operating system, which agent adapter and its version, where the connection with the agent was (connecting, ready, working, failed), why the session or the last turn failed (the process didn't start, it didn't answer, it exited, a plan limit…), whether the agent connected to the editor's MCP server and how many tool calls failed, and the One-shot phase. Each value comes from a fixed list, so it never carries paths, file names, conversation text, your email or account: an agent or MCP client ForgeAgent doesn't know shows as `other`. You see the report before copying it. Paste it in the issue's **Diagnostic report** field.

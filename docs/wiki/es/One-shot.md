@@ -4,7 +4,7 @@
 
 ![La pantalla One-shot con un run en curso: el plan con una tarea hecha y otra en marcha, los presupuestos, la actividad, el último playtest, las verificaciones y los checkpoints](https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/es/oneshot.png)
 
-El One-shot le da al agente un objetivo entero ("Pong de 2 jugadores con puntaje", "un shooter top-down con tres tipos de enemigos") y lo deja trabajar solo. El harness lo mantiene en carril con:
+El One-shot le da al agente un objetivo entero ("Pong de 2 jugadores con puntaje", "un shooter top-down con tres tipos de enemigos") y lo deja trabajar solo. ForgeAgent lo mantiene en carril con:
 
 - un plan y un spec;
 - presupuestos;
@@ -22,7 +22,7 @@ El One-shot le da al agente un objetivo entero ("Pong de 2 jugadores con puntaje
    - **Crear un checkpoint git antes de cada tarea de One-shot**: un commit por tarea en una rama del agente;
    - **Revisar el spec antes de construir**: el agente escribe primero el spec y te espera.
    - **Modo del proyecto del constructor** (si el proyecto tiene [modos del proyecto](Modos-y-permisos.md#modos-del-proyecto)): el constructor solo escribe los archivos de ese modo y sigue sus instrucciones; el evaluador y QA trabajan como siempre. Lo que el modo haría preguntar (comandos de shell, tools del proyecto, otros servidores MCP) se deniega, porque en un run nadie contesta tarjetas, y una línea bajo el selector lo avisa. Verificar el juego (correr escenas, playtests, capturas) sigue andando.
-4. Arrancá. Si hay cambios sin commitear, el harness pregunta antes; esos cambios quedan en un commit "WIP" en la rama del agente, nunca en la tuya.
+4. Arrancá. Si hay cambios sin commitear, ForgeAgent pregunta antes; esos cambios quedan en un commit "WIP" en la rama del agente, nunca en la tuya.
 
 Nunca corras un One-shot sobre un repo donde no quieras ramas nuevas. Para probarlo, `tests/make_sandbox.sh <carpeta>` arma un proyecto descartable.
 
@@ -38,9 +38,9 @@ Nunca corras un One-shot sobre un repo donde no quieras ramas nuevas. Para proba
 6. **Fin**: cuando QA aprueba, se acaban las vueltas de QA o se agota un presupuesto, el run termina (con un presupuesto, antes el agente escribe un reporte final).
    - **Revisar cambios** lista los archivos; con doble clic se ve el diff contra el inicio;
    - **Aceptar todo** hace un commit final en `agent/<fecha>`. El merge lo hacés vos;
-   - **Informe** muestra lo que midió el harness (ver abajo).
+   - **Informe** muestra lo que midió ForgeAgent (ver abajo).
 
-Los prompts que el harness le manda al agente durante un run (el objetivo, la siguiente tarea, *seguir con el objetivo*, la evaluación de QA y sus correcciones, el informe final) aparecen en el chat como líneas atenuadas con una etiqueta, por ejemplo *One-shot · siguiente tarea del plan*, no como mensajes que escribiste vos. **Ver prompt** abre el texto que recibió el agente.
+Los prompts que ForgeAgent le manda al agente durante un run (el objetivo, la siguiente tarea, *seguir con el objetivo*, la evaluación de QA y sus correcciones, el informe final) aparecen en el chat como líneas atenuadas con una etiqueta, por ejemplo *One-shot · siguiente tarea del plan*, no como mensajes que escribiste vos. **Ver prompt** abre el texto que recibió el agente.
 
 ## La pantalla One-shot
 
@@ -60,7 +60,7 @@ Los prompts que el harness le manda al agente durante un run (el objetivo, la si
 
 ## Evaluador de QA
 
-El agente que construye tiende a ser indulgente con su propio trabajo, así que el harness no toma sus verificaciones al pie de la letra.
+El agente que construye tiende a ser indulgente con su propio trabajo, así que ForgeAgent no toma sus verificaciones al pie de la letra.
 
 - Cuando el agente dice que terminó, se abre una **sesión nueva** para un evaluador. No ve la conversación del que construye: solo el objetivo, el spec, las notas del que construye (como afirmaciones a verificar), las verificaciones que reportó y los criterios del juego con sus ejemplos de puntaje.
 - El evaluador **juega el juego**: `run_scene` con inputs, input en vivo, `game_get`/`game_wait` para comprobar hechos, frames y errores, y lee el código. **No puede editar**: mientras evalúa, editar archivos, escenas o settings del proyecto y la shell están denegados.
@@ -128,7 +128,7 @@ Los umbrales se aplican a la ventana más llena que limita al modelo en uso. El 
 
 Si tenés otra cuenta, no hace falta esperar el reinicio. Abrí **Cambiar de cuenta** en la barra de arriba. Lista las cuentas y los agentes que configuraste en **Ajustes** y en el menú del agente del dock, con la que está en uso marcada y la última cuota vista de cada una (**38 % libre**, **agotada, se libera en 2 h**):
 
-- **otra cuenta del mismo agente**: el harness relanza el agente con esa cuenta y retoma **la misma sesión** (`session/load`), así el agente conserva su contexto. Con Claude Code, antes copia la sesión a la carpeta de esa cuenta;
+- **otra cuenta del mismo agente**: ForgeAgent relanza el agente con esa cuenta y retoma **la misma sesión** (`session/load`), así el agente conserva su contexto. Con Claude Code, antes copia la sesión a la carpeta de esa cuenta;
 - **otro agente** (bajo **Otro agente (sesión nueva)**): pregunta antes, porque ese agente no puede cargar esta conversación. El run sigue en una sesión nueva con el resumen del plan;
 - **Iniciar sesión con otra cuenta · <método>** corre el login del agente desde el editor. Al terminar, el run sigue;
 - **Ya inicié sesión con otra cuenta (en una terminal)**: para cuando lo hiciste vos (`claude` y después `/login`).
@@ -156,7 +156,7 @@ El botón **Reintentar** del dock, durante un One-shot, retoma el run en su prop
 
 ## El informe
 
-Cuando el run termina, **Informe** muestra lo que midió el harness, no lo que dice el agente:
+Cuando el run termina, **Informe** muestra lo que midió ForgeAgent, no lo que dice el agente:
 
 - duración por tarea;
 - tiempos: trabajando, turnos (promedio y el más largo), esperando la cuota, en pausa o revisando el spec;
@@ -170,4 +170,4 @@ Se guarda en `user://godot_agent/oneshot/<id>.report.json` para comparar corrida
 
 ## Sin git
 
-Sin git, o con un repo sin commits, no hay checkpoints. El harness lo avisa antes de empezar.
+Sin git, o con un repo sin commits, no hay checkpoints. ForgeAgent lo avisa antes de empezar.

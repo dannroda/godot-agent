@@ -1,4 +1,4 @@
-# Spec: Godot Agent Harness
+# Spec: ForgeAgent
 
 Addon de editor para Godot 4, escrito 100% en GDScript. Conecta agentes de código (Claude Code primero; después Gemini CLI, Codex o un agente propio) al editor. Sirve tanto para tareas chicas (revisar un script) como para un one-shot completo (planificar, construir y playtestear un juego).
 

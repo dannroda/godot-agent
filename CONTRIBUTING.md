@@ -15,7 +15,7 @@ If the editor crashed, say so and attach the end of the editor output.
 
 ## Proposing a change
 
-For anything bigger than a small fix, open an issue first to agree on the approach. The [spec](GODOT_AGENT_HARNESS_SPEC.md) and [`docs/decisions.md`](docs/decisions.md) explain why things are the way they are. Read the relevant decision before changing what it covers.
+For anything bigger than a small fix, open an issue first to agree on the approach. The [spec](FORGE_AGENT_SPEC.md) and [`docs/decisions.md`](docs/decisions.md) explain why things are the way they are. Read the relevant decision before changing what it covers.
 
 ## Setting up
 
