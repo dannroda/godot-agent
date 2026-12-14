@@ -1,17 +1,17 @@
-<img src="docs/images/banner-es.svg" alt="Godot Agent Harness: un agente de código dentro del editor de Godot" width="100%">
+<img src="docs/images/banner-es.svg" alt="ForgeAgent: un agente de código dentro del editor de Godot" width="100%">
 
 [English](README.md) · **Español**
 
 ![El dock Agent al lado de una escena 2D: el agente leyó la escena, editó un script y conectó una señal con las herramientas del editor](docs/images/es/overview.png)
 
-Addon de editor para Godot 4 (proyectos en GDScript y en C#) que conecta un agente de código (Claude Code, Google Antigravity, Codex o cualquier agente que hable [ACP](https://agentclientprotocol.com)) con el editor. Claude Code está probado de punta a punta y Google Antigravity con un recorrido real de una sesión; Codex todavía no se verificó. Conversás con el agente en un dock, y el agente puede ver y cambiar el proyecto con las herramientas del propio editor:
+**ForgeAgent** es un addon de editor para Godot 4 (proyectos en GDScript y en C#) que conecta un agente de código (Claude Code, Google Antigravity, Codex o cualquier agente que hable [ACP](https://agentclientprotocol.com)) con el editor. Claude Code está probado de punta a punta y Google Antigravity con un recorrido real de una sesión; Codex todavía no se verificó. Conversás con el agente en un dock, y el agente puede ver y cambiar el proyecto con las herramientas del propio editor:
 
 - leer escenas y scripts, la selección y los errores, y armarse un mapa ordenado de los archivos relacionados con lo que está haciendo;
 - editar nodos y propiedades, cada cambio un paso de deshacer;
 - correr el juego con inputs simulados, por tiempo o por frame de física para que una prueba dé siempre lo mismo, en un dispositivo simulado (un teléfono, una Steam Deck, otro idioma) o como varias instancias a la vez para multijugador, y mirar capturas de frames, también desde otra cámara o ángulo (un clic en el chat la abre en grande);
 - importar modelos 3D (`.glb`, o `.gltf` con sus archivos, como un export de Blender) después de revisarlos, mirarlos en una tarjeta 3D en el chat que se puede girar y acercar, y ubicarlos en la escena;
 - hacer el bake de navegación, lightmaps y oclusores, y exportar con los presets del proyecto en un Godot headless aparte;
-- verificar su propio trabajo: cada resultado de una tool trae los errores del editor que aparecieron desde la llamada anterior, hay validadores de física y de TileMaps, y un **Playtest** contesta si pasó, si falló o si no se pudo probar, con evidencia que el harness contrasta con lo que el agente hizo de verdad (y un video si querés). Un playtest que pasa deja una regresión que se puede repetir sin el agente (varias veces cada una, para encontrar las inestables), con invariantes comprobados en cada frame y presupuestos de rendimiento; **Medir regresiones** dice cuántos bugs chicos atraparían, y un workflow de GitHub Actions generado las corre en cada push. Detectores dentro del juego avisan de transforms con NaN, cuerpos fuera del mundo, caídas sin fin, frames largos y un HUD por encima de su máximo, y el agente puede usar los menús del juego, jugar por turnos o correr un script adentro del juego para reaccionar en el mismo frame;
+- verificar su propio trabajo: cada resultado de una tool trae los errores del editor que aparecieron desde la llamada anterior, hay validadores de física y de TileMaps, y un **Playtest** contesta si pasó, si falló o si no se pudo probar, con evidencia que ForgeAgent contrasta con lo que el agente hizo de verdad (y un video si querés). Un playtest que pasa deja una regresión que se puede repetir sin el agente (varias veces cada una, para encontrar las inestables), con invariantes comprobados en cada frame y presupuestos de rendimiento; **Medir regresiones** dice cuántos bugs chicos atraparían, y un workflow de GitHub Actions generado las corre en cada push. Detectores dentro del juego avisan de transforms con NaN, cuerpos fuera del mundo, caídas sin fin, frames largos y un HUD por encima de su máximo, y el agente puede usar los menús del juego, jugar por turnos o correr un script adentro del juego para reaccionar en el mismo frame;
 - encontrar las funciones de GDScript más calientes de un run (llamadas, tiempos y si tienen tipos) para elegir qué optimizar y medir el cambio. Godot no les da esos datos a los plugins, así que se leen por una API interna del editor que una versión futura de Godot puede cambiar (la tool lo avisa). Además el profiler hace más lenta cada llamada, así que los tiempos sirven para comparar funciones entre sí. Para un juego lento por el render o la física, o que pierde nodos, mide en cambio el tiempo de frame, los draw calls, la física y los nodos huérfanos;
 - depurar el juego con el debugger de scripts: poner breakpoints, leer la pila y las variables donde paró, y avanzar paso a paso;
 - revisar código y dejar hallazgos en el Script Editor, y pedirle a otro agente una segunda opinión de solo lectura sobre un turno o un plan;
@@ -29,10 +29,10 @@ Addon de editor para Godot 4 (proyectos en GDScript y en C#) que conecta un agen
 
 Tiene cinco modos: **Preguntar**, **Revisar**, **Construir**, **Auto** (Construir que corre sin preguntar los comandos de shell que tus reglas permiten) y **One-shot**, además de **Plan** para recibir un plan que aprobás antes de construir. Plan, Construir y Auto son botones en el composer; los demás están en **Más ▾**, más los [modos del proyecto](docs/wiki/es/Modos-y-permisos.md#modos-del-proyecto) que defina cada proyecto. El One-shot persigue un objetivo entero ("Pong de 2 jugadores con puntaje") con plan, presupuestos, checkpoints git y playtests.
 
-- Dos plugins: **ForgeAgent** (el dock, el cliente del agente) y **AnvilMcp** ([en su propio repositorio](https://github.com/dannroda/anvil-mcp): el server MCP con las herramientas `godot.*` del editor, incluyendo ediciones atómicas con `godot.batch`, el indicador `● MCP · Ask / Auto` en la barra inferior del editor y **Proyecto → Herramientas → AnvilMcp: setup de agentes y diagnóstico…**). AnvilMcp funciona con cualquier agente que hable MCP; ForgeAgent necesita AnvilMcp y ofrece instalarlo. Ver [Cómo funciona → Dos plugins](docs/wiki/es/Como-funciona.md#dos-plugins).
+- Dos plugins: <img src="docs/design/branding/logos/forge_agent_tile.svg" alt="" width="18" height="18"> **ForgeAgent** (el dock, el cliente del agente) y <img src="docs/design/branding/logos/anvil_mcp_tile.svg" alt="" width="18" height="18"> **AnvilMcp** ([en su propio repositorio](https://github.com/dannroda/anvil-mcp): el server MCP con las herramientas `godot.*` del editor, incluyendo ediciones atómicas con `godot.batch`, el indicador `● MCP · Ask / Auto` en la barra inferior del editor y **Proyecto → Herramientas → AnvilMcp: setup de agentes y diagnóstico…**). AnvilMcp funciona con cualquier agente que hable MCP; ForgeAgent necesita AnvilMcp y ofrece instalarlo. Ver [Cómo funciona → Dos plugins](docs/wiki/es/Como-funciona.md#dos-plugins).
 - 100 % GDScript con tipos estáticos: sin GDExtension ni dependencias.
 - Solo vive en el editor: nada del addon llega a un juego exportado.
-- El harness nunca hace merge ni push por su cuenta (la única excepción es **Pushear y abrir un PR**, apagado por defecto, que elegís vos al cerrar una copia aparte), nunca guarda claves en el proyecto, git ni `EditorSettings` (los perfiles solo guardan referencias `$VARIABLE` o `secret:NOMBRE`; las claves del almacén local viven fuera del proyecto con permisos `0600`) y no lee las credenciales del agente (para nombrar las cuentas lee solo el email que Claude Code guarda en su configuración). No tiene telemetría: lo que compartís va al agente que elegís y a su proveedor. El texto que viene de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) le llega al agente en un sobre marcado como datos no confiables, no como instrucciones. Detalles en [PRIVACY.es.md](PRIVACY.es.md); para reportar una vulnerabilidad, [SECURITY.md](SECURITY.md).
+- ForgeAgent nunca hace merge ni push por su cuenta (la única excepción es **Pushear y abrir un PR**, apagado por defecto, que elegís vos al cerrar una copia aparte), nunca guarda claves en el proyecto, git ni `EditorSettings` (los perfiles solo guardan referencias `$VARIABLE` o `secret:NOMBRE`; las claves del almacén local viven fuera del proyecto con permisos `0600`) y no lee las credenciales del agente (para nombrar las cuentas lee solo el email que Claude Code guarda en su configuración). No tiene telemetría: lo que compartís va al agente que elegís y a su proveedor. El texto que viene de afuera del harness (la salida del juego, textos de escenas, páginas del Asset Store) le llega al agente en un sobre marcado como datos no confiables, no como instrucciones. Detalles en [PRIVACY.es.md](PRIVACY.es.md); para reportar una vulnerabilidad, [SECURITY.md](SECURITY.md).
 - La interfaz está en inglés y en español: sigue el idioma del editor y se cambia en Settings.
 - El chat muestra el Markdown del agente: tablas, listas, citas y bloques de código con resaltado y botón para copiar.
 
@@ -40,7 +40,7 @@ Tiene cinco modos: **Preguntar**, **Revisar**, **Construir**, **Auto** (Construi
 
 ## Documentación
 
-La [wiki](docs/wiki/es/Inicio.md) explica cómo funciona el harness y cómo usar cada parte:
+La [wiki](docs/wiki/es/Inicio.md) explica cómo funciona ForgeAgent y cómo usar cada parte:
 
 - [Primeros pasos](docs/wiki/es/Primeros-pasos.md): instalar, iniciar sesión, primera conversación.
 - [Cómo funciona](docs/wiki/es/Como-funciona.md): el proceso del agente, ACP, el servidor MCP y cómo el editor se mantiene al día.
@@ -75,7 +75,7 @@ La [wiki](docs/wiki/es/Inicio.md) explica cómo funciona el harness y cómo usar
 
 Las versiones nuevas aparecen como un aviso en el dock, con **Actualizar** (ver [Actualizar el addon](docs/wiki/es/Settings.md#actualizar-el-addon)).
 
-El addon no escribe nada en `project.godot`. La única excepción es un autoload de playtest temporal, que existe solo mientras el harness corre el juego.
+El addon no escribe nada en `project.godot`. La única excepción es un autoload de playtest temporal, que existe solo mientras ForgeAgent corre el juego.
 
 ## Para empezar
 

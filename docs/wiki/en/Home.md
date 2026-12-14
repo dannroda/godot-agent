@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/logo.svg" alt="" width="96">
+<img src="https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/design/branding/logos/forge_agent_tile.svg" alt="ForgeAgent" width="96">
 
-# Godot Agent Harness wiki
+# ForgeAgent wiki
 
 **English** · [Español](../es/Inicio.md)
 

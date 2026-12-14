@@ -1,10 +1,13 @@
-"""Banner del README: logo + nombre + bajada, con el texto pasado a trazos (Sora, OFL).
+"""Banner del README de ForgeAgent o de AnvilMcp: el tile del logo (make_logos.py), el nombre como en el
+lockup (primera parte en negrita, segunda más tenue) y la bajada, con el texto pasado a trazos (Space
+Grotesk, OFL, la fuente de los lockups).
 
-Uso: python make_banner.py <Sora[wght].ttf> <carpeta de salida>
-  Necesita fonttools (pip install fonttools). La fuente: github.com/google/fonts/tree/main/ofl/sora.
-  Escribe banner-en.svg y banner-es.svg; los PNG salen de esos SVG con Image.load_svg_from_string.
+Uso: python make_banner.py <SpaceGrotesk[wght].ttf> <carpeta de salida> [forge|anvil]
+  Necesita fonttools (pip install fonttools). La fuente: github.com/google/fonts/tree/main/ofl/spacegrotesk.
+  Escribe banner-en.svg y banner-es.svg.
 """
 import sys
+from make_logos import ANVIL, DARK, FORGE
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -13,9 +16,15 @@ from fontTools.pens.transformPen import TransformPen
 W, H = 1280, 640
 BG, GRID, AXIS = "#1d212b", "#252a36", "#2c3242"
 TILE, AMBER, TEXT, MUTED = "#262b38", "#f0a85a", "#f1f2f5", "#a3aab8"
-SUBTITLES = {
-    "en": "A coding agent inside the Godot editor",
-    "es": "Un agente de código dentro del editor de Godot",
+PRODUCTS = {
+    "forge": (FORGE, "Forge", "Agent", {
+        "en": "A coding agent inside the Godot editor",
+        "es": "Un agente de código dentro del editor de Godot",
+    }),
+    "anvil": (ANVIL, "Anvil", "Mcp", {
+        "en": "The Godot editor's tools for any MCP agent",
+        "es": "Las herramientas del editor de Godot para cualquier agente MCP",
+    }),
 }
 
 
@@ -74,13 +83,11 @@ def measure(font: TTFont, text: str, size: float) -> float:
     return text_path(font, text, size, 0, 0)[1]
 
 
-def logo(x: float, y: float, size: float) -> str:
+def logo(symbol: str, x: float, y: float, size: float) -> str:
     s = size / 128
     return f'''<g transform="translate({x:.1f} {y:.1f}) scale({s:.4f})">
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="{TILE}" stroke="#343b4c" stroke-width="1.5"/>
-  <path d="M38 22 H90 A18 18 0 0 1 108 40 V74 A18 18 0 0 1 90 92 H62 L40 108 L44 92 H38 A18 18 0 0 1 20 74 V40 A18 18 0 0 1 38 22Z" fill="{AMBER}"/>
-  <path d="M42 44 L58 57 L42 70" fill="none" stroke="{TILE}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M68 70 H88" fill="none" stroke="{TILE}" stroke-width="9" stroke-linecap="round"/>
+  <rect width="128" height="128" rx="22" fill="{TILE}" stroke="#343b4c" stroke-width="1.5"/>
+  <g transform="translate(16 16) scale(0.96)">{symbol.format(**DARK)}</g>
 </g>'''
 
 
@@ -96,25 +103,28 @@ def grid() -> str:
             f'<path d="M96 0V{H}" stroke="{AXIS}" stroke-width="2" fill="none"/>')
 
 
-def banner(bold: TTFont, regular: TTFont, subtitle: str) -> str:
-    title = "Godot Agent Harness"
+def banner(bold: TTFont, regular: TTFont, product: str, subtitle: str) -> str:
+    symbol, first, second, _ = PRODUCTS[product]
     title_size, sub_size = 92, 34
     logo_size = 176
-    tw = measure(bold, title, title_size)
+    fw = measure(bold, first, title_size)
+    tw = fw + measure(regular, second, title_size)
     sw = measure(regular, subtitle, sub_size)
     top = 142
     title_base = top + logo_size + 44 + title_size * 0.74
     sub_base = title_base + 36 + sub_size * 0.74
-    title_d, _ = text_path(bold, title, title_size, (W - tw) / 2, title_base)
+    first_d, _ = text_path(bold, first, title_size, (W - tw) / 2, title_base)
+    second_d, _ = text_path(regular, second, title_size, (W - tw) / 2 + fw, title_base)
     sub_d, _ = text_path(regular, subtitle, sub_size, (W - sw) / 2, sub_base)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-<title>Godot Agent Harness</title>
+<title>{first}{second}</title>
 <rect width="{W}" height="{H}" fill="{BG}"/>
 {grid()}
 <radialGradient id="glow" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="{BG}" stop-opacity="0"/><stop offset="1" stop-color="{BG}" stop-opacity=".85"/></radialGradient>
 <rect width="{W}" height="{H}" fill="url(#glow)"/>
-{logo((W - logo_size) / 2, top, logo_size)}
-<path d="{title_d}" fill="{TEXT}"/>
+{logo(symbol, (W - logo_size) / 2, top, logo_size)}
+<path d="{first_d}" fill="{TEXT}"/>
+<path d="{second_d}" fill="{MUTED}"/>
 <path d="{sub_d}" fill="{MUTED}"/>
 </svg>
 '''
@@ -122,11 +132,12 @@ def banner(bold: TTFont, regular: TTFont, subtitle: str) -> str:
 
 def main() -> None:
     font_path, out = sys.argv[1], sys.argv[2]
-    bold, regular = instance(font_path, 650), instance(font_path, 400)
-    for lang, subtitle in SUBTITLES.items():
+    product = sys.argv[3] if len(sys.argv) > 3 else "forge"
+    bold, regular = instance(font_path, 700), instance(font_path, 400)
+    for lang, subtitle in PRODUCTS[product][3].items():
         path = f"{out}/banner-{lang}.svg"
         with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(banner(bold, regular, subtitle))
+            f.write(banner(bold, regular, product, subtitle))
         print(path)
 
 
