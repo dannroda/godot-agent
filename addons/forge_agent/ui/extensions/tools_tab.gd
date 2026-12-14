@@ -10,7 +10,7 @@ const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const PermissionPolicy := preload("../../session/permission_policy.gd")
 const SessionModel := preload("../../session/session_model.gd")
-const ToolSummaries := preload("res://addons/forge_anvil_common/mcp/tool_summaries.gd")
+const ToolSummaries := preload("res://addons/forge_agent/core/tool_summaries.gd")
 const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
 
 ## Nombre del proveedor (ToolRegistry.category_of) → título del grupo, en el orden en que se muestran.

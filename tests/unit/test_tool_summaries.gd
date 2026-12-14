@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## m12-46: cada tool registrada en mcp/tools/ y session/tools/ tiene una línea corta para las personas (traducida),
 ## y no sobran líneas de tools que ya no existen.
 
-const ToolSummaries := preload("res://addons/forge_anvil_common/mcp/tool_summaries.gd")
+const ToolSummaries := preload("res://addons/forge_agent/core/tool_summaries.gd")
 const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 const TOOLS_DIRS: PackedStringArray = ["res://addons/anvil_mcp/mcp/tools", "res://addons/forge_agent/session/tools"]
 

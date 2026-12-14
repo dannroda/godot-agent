@@ -653,7 +653,7 @@ Verificado con `claude-agent-acp` 0.94.0 (SDK 0.3.303) y Claude Code real (`test
 ## D43 · El agente corre Godot con el binario del editor
 
 - **Problema** (reporte del usuario): el agente corre `godot --headless` por su cuenta (importar, validar, correr tests) y toma el `godot` del PATH, que puede ser otra versión que la del editor abierto. El usuario tiene varias versiones instaladas una al lado de la otra.
-- **Qué hace** (`transport/editor_binary.gd`): el binario es `OS.get_executable_path()` y le llega al agente por tres lados:
+- **Qué hace** (`addons/forge_agent/core/editor_binary.gd`): el binario es `OS.get_executable_path()` y le llega al agente por tres lados:
   - en su entorno, como `GODOT` y `GODOT_BIN`. El perfil del agente puede definirlas y entonces mandan las del perfil;
   - como un shim `godot` (`godot.cmd` en Windows) que lanza ese binario. Vive en `<cache>/godot_agent/bin-<hash del binario>/`, uno por binario para que editores de versiones distintas no se pisen, y va al frente del PATH del agente;
   - en el system prompt, con la ruta y la regla de usarla. `project_info` también la incluye.

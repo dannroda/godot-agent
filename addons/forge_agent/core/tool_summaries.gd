@@ -4,7 +4,7 @@ extends RefCounted
 ## traducida; la descripción que ve el agente (en inglés) queda en el tooltip. test_tool_summaries
 ## exige una línea por cada tool registrada en mcp/tools/ y ninguna de más.
 
-const I18n := preload("../core/i18n.gd")
+const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
 
 const SUMMARIES: Dictionary = {
 	# Leer el proyecto

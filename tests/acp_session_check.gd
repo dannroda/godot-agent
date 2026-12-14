@@ -16,7 +16,7 @@ const PermissionRequest := preload("res://addons/forge_agent/session/permission_
 const ShellRules := preload("res://addons/forge_agent/session/shell_rules.gd")
 const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
-const EditorBinary := preload("res://addons/forge_anvil_common/transport/editor_binary.gd")
+const EditorBinary := preload("res://addons/forge_agent/core/editor_binary.gd")
 const TMP_DIR := "res://tests/tmp"
 
 const TIMEOUT_S := 20.0
