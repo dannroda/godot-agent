@@ -2,6 +2,8 @@
 
 [Home](Home.md) · [Español](../es/Herramientas-del-editor.md)
 
+These tools come from [AnvilMcp](https://github.com/dannroda/anvil-mcp), which has its own repository and releases. To use them from an agent outside the editor, see [its documentation](https://github.com/dannroda/anvil-mcp#readme).
+
 The agent sees these tools as `godot.<name>` (Claude Code shows them as `mcp__godot__<name>`). In the editor, **What the agent can do (tools)…** in the dock's **⋯** menu lists them by function, with what each one asks for in each mode (see [Settings → Extensions](Settings.md#extensions)).
 
 **Compact tool list** (on by default, **Settings → Advanced**): every tool description takes context on every turn, so the tool list only carries the core (reading the project, the project map, diagnostics, scene editing, creating scenes and scripts, running the game, and restarting the editor) plus two more:
