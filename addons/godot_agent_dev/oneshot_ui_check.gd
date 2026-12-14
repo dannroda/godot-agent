@@ -11,7 +11,7 @@ extends RefCounted
 ## (GODOT_AGENT_LANGUAGE=es, m13-20).
 
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
 const GitCheckpoints := preload("res://addons/forge_agent/oneshot/git_checkpoints.gd")

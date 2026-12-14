@@ -3,8 +3,8 @@ extends RefCounted
 ## Registro automático del server MCP `godot` en los clientes de agentes instalados en esta máquina
 ## y diagnóstico (Doctor) de toda la cadena de conexión de AnvilMcp.
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const McpServer := preload("res://addons/forge_anvil_common/mcp/mcp_server.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
+const McpServer := preload("res://addons/anvil_mcp/common/mcp/mcp_server.gd")
 
 const STATUS_OK := "ok"
 const STATUS_MISSING := "missing"

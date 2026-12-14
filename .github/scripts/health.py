@@ -26,10 +26,11 @@ import pathlib
 import re
 import sys
 
-# ForgeAgent (el agente), AnvilMcp (el server MCP) y su librería común: ninguno hace preload de otro, salvo
-# los dos plugins de la librería (ADDON_DEPENDS).
-ADDONS = [pathlib.Path("addons/forge_agent"), pathlib.Path("addons/anvil_mcp"), pathlib.Path("addons/forge_anvil_common")]
-ADDON_DEPENDS = {"forge_agent": ["forge_anvil_common"], "anvil_mcp": ["forge_anvil_common"], "forge_anvil_common": []}
+# ForgeAgent (el agente), AnvilMcp (el server MCP) y la librería común (dentro de AnvilMcp): ninguno hace
+# preload de otro, salvo los dos plugins de la librería (ADDON_DEPENDS). La librería va antes que AnvilMcp:
+# gana la carpeta más específica.
+ADDONS = [pathlib.Path("addons/forge_agent"), pathlib.Path("addons/anvil_mcp/common"), pathlib.Path("addons/anvil_mcp")]
+ADDON_DEPENDS = {"forge_agent": ["common"], "anvil_mcp": ["common"], "common": []}
 BASELINE = pathlib.Path(".github/health_baseline.json")
 FILE_MAX = 1000
 FUNC_MAX = 80
@@ -53,7 +54,7 @@ LAYER_RULES = {
     "playtest": ["ui", "standalone"],
 }
 # El único lugar que espera un proceso a mano (los demás lo llaman).
-PROCESS_WAIT_OWNER = "addons/forge_anvil_common/core/turn_checks.gd"
+PROCESS_WAIT_OWNER = "addons/anvil_mcp/common/core/turn_checks.gd"
 PROCESS_WAIT = re.compile(r'"exited":\s*false,\s*"code"|state\s*:?=\s*\{"exited":\s*false')
 # Funciones que llama el motor por su nombre, o que son la interfaz de una tool o un proveedor.
 ENGINE_VIRTUAL = re.compile(
@@ -69,7 +70,7 @@ ENGINE_VIRTUAL = re.compile(
 
 
 def addon_files() -> list:
-    return sorted(p for addon in ADDONS for p in addon.rglob("*.gd"))
+    return sorted({p for addon in ADDONS for p in addon.rglob("*.gd")})
 
 
 def addon_of(path: pathlib.Path) -> pathlib.Path:

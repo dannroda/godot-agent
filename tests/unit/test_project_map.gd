@@ -2,13 +2,13 @@ extends "test_case.gd"
 ## godot.project_map (m11-26): índice de solo estructura, grafo de dependencias de Godot, ranking
 ## hacia un foco y texto con presupuesto.
 
-const ProjectIndex := preload("res://addons/forge_anvil_common/completion/project_index.gd")
+const ProjectIndex := preload("res://addons/anvil_mcp/common/completion/project_index.gd")
 const ProjectMap := preload("res://addons/anvil_mcp/mcp/project_map.gd")
 const MapTools := preload("res://addons/anvil_mcp/mcp/tools/map_tools.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 
 const FIXTURE := "res://tests/map_fixture"
 

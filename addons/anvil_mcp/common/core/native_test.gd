@@ -8,7 +8,7 @@ extends RefCounted
 const CommandResolver := preload("../transport/command_resolver.gd")
 const TurnChecks := preload("turn_checks.gd")
 
-const RUNNER := "res://addons/forge_anvil_common/native/extension_tests.gd"
+const RUNNER := "res://addons/anvil_mcp/common/native/extension_tests.gd"
 const DEFAULT_TIMEOUT_S := 120
 const MAX_TIMEOUT_S := 600
 const IMPORT_TIMEOUT_S := 300.0

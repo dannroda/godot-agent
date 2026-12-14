@@ -8,7 +8,7 @@ extends RefCounted
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const ToolCall := preload("res://addons/forge_agent/session/tool_call.gd")
 
 const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"

@@ -12,10 +12,10 @@ extends RefCounted
 ## - debug y release necesitan las plantillas de export de esta versión: si faltan, error claro antes de
 ##   lanzar. pack (.pck) no las necesita.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 
 const MODE_DEBUG := "debug"
 const MODE_RELEASE := "release"

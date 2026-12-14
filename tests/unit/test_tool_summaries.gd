@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## y no sobran líneas de tools que ya no existen.
 
 const ToolSummaries := preload("res://addons/forge_agent/core/tool_summaries.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const TOOLS_DIRS: PackedStringArray = ["res://addons/anvil_mcp/mcp/tools", "res://addons/forge_agent/session/tools"]
 
 

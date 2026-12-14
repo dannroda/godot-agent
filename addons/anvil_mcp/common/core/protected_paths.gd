@@ -6,8 +6,8 @@ extends RefCounted
 ## es la misma carpeta, así que la comparación tampoco.
 
 ## Las carpetas del harness: ForgeAgent (el agente), AnvilMcp (el server MCP) y su librería común.
-const HARNESS_ADDONS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
-const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://.godot"]
+const HARNESS_ADDONS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/anvil_mcp/common"]
+const PROTECTED: PackedStringArray = ["res://project.godot", "res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/anvil_mcp/common", "res://.godot"]
 
 
 ## Si `path` (res://) está en una de las carpetas del harness.

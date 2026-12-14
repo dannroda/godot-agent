@@ -8,9 +8,9 @@ extends RefCounted
 signal done
 
 const AcpClient := preload("../acp/acp_client.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
+const TurnChecks := preload("res://addons/anvil_mcp/common/core/turn_checks.gd")
+const CommandResolver := preload("res://addons/anvil_mcp/common/transport/command_resolver.gd")
 const EditorBinary := preload("res://addons/forge_agent/core/editor_binary.gd")
 
 const TIMEOUT_S := 20

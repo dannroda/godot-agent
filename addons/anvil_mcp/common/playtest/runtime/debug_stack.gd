@@ -5,7 +5,7 @@ extends RefCounted
 ## debajo de los frames del addon, que se sacan.
 
 ## Frames del addon (el probe y su pedido): no son del juego.
-const SKIP_PREFIX := "res://addons/forge_anvil_common/"
+const SKIP_PREFIX := "res://addons/anvil_mcp/common/"
 const MAX_FRAMES := 32
 const MAX_VARIABLES := 40
 const MAX_VALUE := 200

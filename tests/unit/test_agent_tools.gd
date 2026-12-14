@@ -3,9 +3,9 @@ extends "test_case.gd"
 ## una tool mal armada, lo que devuelve _run y cómo entran al registro (godot.methods / godot.run).
 
 const ProjectToolLoader := preload("res://addons/anvil_mcp/mcp/project_tool_loader.gd")
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const AgentTool := preload("res://addons/anvil_mcp/api/agent_tool.gd")

@@ -6,14 +6,14 @@ extends RefCounted
 ## edit_files (create_scene, attach_script). Cada tool que cambia la escena es una sola acción de
 ## EditorUndoRedoManager y devuelve el nombre del paso de undo.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 const WriteTargets := preload("../write_targets.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
 
 const ACTION_PREFIX := "Agent: "
 const SCENE_ARG := {"type": "string", "description": "res://…tscn scene; opened if it is not the current one (default: the open one)"}

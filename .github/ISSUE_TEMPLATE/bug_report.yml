@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting it. English or Spanish are both fine. Check [Troubleshooting](https://github.com/dannroda/godot-agent/blob/main/docs/wiki/en/Troubleshooting.md) first: it lists known limitations by Godot version.
+        Thanks for reporting it. English or Spanish are both fine. Check [Troubleshooting](https://github.com/dannroda/forge-agent/blob/main/docs/wiki/en/Troubleshooting.md) first: it lists known limitations by Godot version.
   - type: input
     id: addon-version
     attributes:

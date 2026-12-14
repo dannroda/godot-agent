@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Updater del addon (m7-38): versiones, elección del release, extracción del zip e instalación.
 
-const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/anvil_mcp/common/core/addon_updater.gd")
 
 
 func test_compare_versions() -> void:
@@ -85,7 +85,7 @@ func test_is_dev_copy() -> void:
 
 
 func _release(tag: String, prerelease: bool, with_zip: bool) -> Dictionary:
-	var assets := [{"name": "godot-agent-harness-%s.zip" % tag, "browser_download_url": "https://example.com/%s.zip" % tag}] if with_zip else []
+	var assets := [{"name": "forge-agent-%s.zip" % tag, "browser_download_url": "https://example.com/%s.zip" % tag}] if with_zip else []
 	return {"tag_name": tag, "prerelease": prerelease, "draft": false, "body": "notes %s" % tag, "html_url": "https://example.com/%s" % tag, "assets": assets}
 
 
@@ -113,15 +113,14 @@ func _write(path: String, text: String) -> void:
 	file.close()
 
 
-## m13-33: el zip de cada addon por su nombre, y la librería común con su version.cfg.
+## m13-33: el zip de cada addon por su nombre, y una carpeta con version.cfg en lugar de plugin.cfg.
 func test_two_zips_and_common_library() -> void:
 	var release := {"tag_name": "v0.5.0", "draft": false, "assets": [
 		{"name": "anvil-mcp-v0.5.0.zip", "browser_download_url": "https://example.com/anvil.zip"},
-		{"name": "godot-agent-harness-v0.5.0.zip", "browser_download_url": "https://example.com/agent.zip"},
+		{"name": "forge-agent-v0.5.0.zip", "browser_download_url": "https://example.com/agent.zip"},
 	]}
 	var picked := AddonUpdater.pick_release([release], false)
 	assert_eq(picked.zip_url, "https://example.com/agent.zip", "el del agente, aunque venga segundo")
-	assert_eq(picked.anvil_zip_url, "https://example.com/anvil.zip", "y el de AnvilMcp aparte")
 	var root := _clean("updater_common")
 	var zip := root.path_join("agent.zip")
 	_zip(zip, {
@@ -147,3 +146,22 @@ func test_extract_ignores_traversal_and_reads_plain_version() -> void:
 	var res := AddonUpdater.extract(zip, root.path_join("stage"), "0.6.0")
 	assert_true(res.ok, "extrae con lectura segura de version: %s" % res.error)
 	assert_false(FileAccess.file_exists(root.path_join("outside.txt")), "no escribe fuera de stage")
+
+
+## m13-41: AnvilMcp sale de su repo, dentro del rango que acepta la versión nueva del agente.
+func test_anvil_range_and_pick() -> void:
+	var source := 'const ANVIL_VERSIONS: PackedStringArray = ["0.7.0", "0.8.0"]\n'
+	assert_eq(AddonUpdater.anvil_range(source), PackedStringArray(["0.7.0", "0.8.0"]), "lee el rango del instalador")
+	assert_eq(AddonUpdater.anvil_range("nada"), PackedStringArray(), "sin rango, vacío")
+	assert_eq(AddonUpdater.anvil_range(FileAccess.get_file_as_string("res://addons/forge_agent/anvil_installer.gd")).size(), 2, "lee el del instalador de verdad")
+	var accepted := PackedStringArray(["0.7.0", "0.8.0"])
+	assert_true(AddonUpdater.in_range("0.7.3", accepted), "dentro")
+	assert_false(AddonUpdater.in_range("0.8.0", accepted), "el tope no")
+	var list := [
+		{"tag_name": "v0.7.1", "assets": [{"name": "anvil-mcp-v0.7.1.zip", "browser_download_url": "a"}]},
+		{"tag_name": "v0.7.4", "assets": [{"name": "anvil-mcp-v0.7.4.zip", "browser_download_url": "b"}]},
+		{"tag_name": "v0.8.0", "assets": [{"name": "anvil-mcp-v0.8.0.zip", "browser_download_url": "c"}]},
+		{"tag_name": "v0.7.9", "prerelease": true, "assets": [{"name": "anvil-mcp-v0.7.9.zip", "browser_download_url": "d"}]},
+	]
+	assert_eq(AddonUpdater.pick_anvil(list, accepted), {"version": "0.7.4", "zip_url": "b"}, "la estable más nueva del rango")
+	assert_eq(AddonUpdater.pick_anvil(null, accepted), {}, "sin lista, nada")

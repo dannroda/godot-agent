@@ -4,10 +4,10 @@ extends "test_case.gd"
 ## /remember y la pestaña Memoria.
 
 const ProjectMemory := preload("res://addons/forge_agent/core/project_memory.gd")
-const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const PlaytestMemory := preload("res://addons/anvil_mcp/common/review/playtest_memory.gd")
 const MemoryTab := preload("res://addons/forge_agent/ui/extensions/memory_tab.gd")
 const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 
 
 func _fresh(name: String) -> String:

@@ -21,7 +21,7 @@ const GODOT_PLACEHOLDER := "{godot}"
 ## `{project}`: la carpeta del proyecto. El comando corre con el proyecto como carpeta de trabajo
 ## (la del editor), así que las rutas relativas también valen.
 const PROJECT_PLACEHOLDER := "{project}"
-const REGRESSION_SCRIPT := "res://addons/forge_anvil_common/playtest/regression_cli.gd"
+const REGRESSION_SCRIPT := "res://addons/anvil_mcp/common/playtest/regression_cli.gd"
 ## regression_cli sale con 2 si no hay regresiones guardadas: no es una falla.
 const REGRESSIONS_NONE_CODE := 2
 ## Lo que se guarda de la salida para el aviso y para el agente.

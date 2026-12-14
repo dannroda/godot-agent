@@ -11,7 +11,7 @@ extends RefCounted
 ## Settings → General → Idioma, y el idioma del editor. Se elige al habilitar el plugin: cambiarlo
 ## se aplica al reabrir el editor, como el resto de la interfaz ya armada.
 
-const DIR := "res://addons/forge_anvil_common/i18n/"
+const DIR := "res://addons/anvil_mcp/common/i18n/"
 const AUTO := "auto"
 const SOURCE := "en"
 ## Para Settings: código y nombre (en su idioma, como los muestra Godot).

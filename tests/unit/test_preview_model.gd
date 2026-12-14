@@ -4,8 +4,8 @@ extends "test_case.gd"
 ## editor (acá no hay GPU).
 
 const ModelTools := preload("res://addons/anvil_mcp/mcp/tools/model_tools.gd")
-const ModelPreview := preload("res://addons/forge_anvil_common/mcp/model_preview.gd")
-const CameraViews := preload("res://addons/forge_anvil_common/playtest/runtime/camera_views.gd")
+const ModelPreview := preload("res://addons/anvil_mcp/common/mcp/model_preview.gd")
+const CameraViews := preload("res://addons/anvil_mcp/common/playtest/runtime/camera_views.gd")
 
 const DIR := "res://tests/tmp/preview_model"
 

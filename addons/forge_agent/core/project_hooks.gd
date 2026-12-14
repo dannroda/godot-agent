@@ -22,9 +22,9 @@ extends RefCounted
 ##   evento llega en variables de entorno GODOT_AGENT_*.
 ## - action "tool" / "prompt": ver HookRunner.
 
-const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
-const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const MachineApproval := preload("res://addons/anvil_mcp/common/core/machine_approval.gd")
+const TurnChecks := preload("res://addons/anvil_mcp/common/core/turn_checks.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 
 const EVENT_SAVED := "saved"
 const EVENT_GAME_STOPPED := "game_stopped"

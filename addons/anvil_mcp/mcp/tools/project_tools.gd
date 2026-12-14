@@ -5,10 +5,10 @@ extends RefCounted
 ## cambio es una acción del historial global de deshacer del editor y guarda project.godot, así el
 ## agente no lo escribe a mano (D48).
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
 const ValueCoercion := preload("value_coercion.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const LIST_LIMIT := 400

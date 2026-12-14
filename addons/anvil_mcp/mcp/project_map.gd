@@ -12,7 +12,7 @@ extends RefCounted
 ## Ranking: PageRank personalizado hacia el foco, con las aristas en los dos sentidos (la vuelta pesa
 ## la mitad). La salida entra en un presupuesto de tokens (caracteres / 4).
 
-const ProjectIndex := preload("res://addons/forge_anvil_common/completion/project_index.gd")
+const ProjectIndex := preload("res://addons/anvil_mcp/common/completion/project_index.gd")
 
 const DAMPING := 0.85
 ## Con foco el ranking se queda más cerca de él: si no, los scripts que usa todo el proyecto (el

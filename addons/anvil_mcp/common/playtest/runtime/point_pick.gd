@@ -19,7 +19,7 @@ const MAX_HIDDEN_3D := 8
 ## SubViewportContainer dentro de SubViewportContainer: hasta dónde se baja.
 const MAX_DEPTH := 4
 ## Lo del propio harness (el probe y sus hijos, en la librería común) no se señala.
-const HARNESS_DIR := "res://addons/forge_anvil_common/"
+const HARNESS_DIR := "res://addons/anvil_mcp/common/"
 
 
 ## `uv` en [0, 1] sobre la captura (la textura del viewport). {node: {path, class, kind, point}} o {}.

@@ -6,7 +6,7 @@ const TerminalHandler := preload("res://addons/forge_agent/acp/terminal_handler.
 const AcpClient := preload("res://addons/forge_agent/acp/acp_client.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 
 

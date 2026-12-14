@@ -10,10 +10,10 @@ extends RefCounted
 
 const EditorAccess := preload("../editor_access.gd")
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
 
 ## Archivos de texto donde se buscan y reescriben referencias.
 const TEXT_EXTENSIONS: PackedStringArray = ["tscn", "tres", "gd", "gdshader", "gdshaderinc", "godot", "cfg", "json", "cs", "gdextension"]

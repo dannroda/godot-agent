@@ -3,9 +3,9 @@ extends "test_case.gd"
 ## aviso de los que no se pasaron, «Aprobar…» y la lista de Settings (qué aprueba guardar y qué no).
 
 const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
-const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
+const MachineApproval := preload("res://addons/anvil_mcp/common/core/machine_approval.gd")
 const HarnessSettings := preload("res://addons/forge_agent/core/harness_settings.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")

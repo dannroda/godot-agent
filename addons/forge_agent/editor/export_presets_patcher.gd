@@ -3,13 +3,13 @@ extends RefCounted
 ## Lee y parchea el exclude_filter de export_presets.cfg (red de seguridad, spec §2).
 
 const ProjectConfig := preload("../config/project_config.gd")
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
 
 const PRESETS_PATH := "res://export_presets.cfg"
 const FILTER := "addons/forge_agent/*"
 const ADDON_DIR := "addons/forge_agent"
 ## AnvilMcp y la librería común, si están instaladas: tampoco van en un juego exportado.
-const EXTRA_ADDON_FILTERS: PackedStringArray = ["addons/anvil_mcp/*", "addons/forge_anvil_common/*"]
+const EXTRA_ADDON_FILTERS: PackedStringArray = ["addons/anvil_mcp/*"]
 ## Archivos de prueba de una carpeta: si el filtro deja afuera todos, deja afuera cualquiera. Uno
 ## con un nombre y una extensión que no existen hace que `*.gd, *.cfg` no cuente como excluida.
 const _PROBE_FILES: PackedStringArray = ["plugin.cfg", "core/agent_log.gd", "__probe__/x/y.probe"]

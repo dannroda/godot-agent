@@ -7,8 +7,8 @@ extends RefCounted
 
 const State := preload("supervisor_state.gd")
 
-const SUPERVISOR_SCRIPT := "res://addons/forge_anvil_common/supervisor/editor_supervisor.gd"
-const RESTART_GUARD := "res://addons/forge_anvil_common/supervisor/restart_guard.gd"
+const SUPERVISOR_SCRIPT := "res://addons/anvil_mcp/common/supervisor/editor_supervisor.gd"
+const RESTART_GUARD := "res://addons/anvil_mcp/common/supervisor/restart_guard.gd"
 const RESTART_GUARD_NAME := "GodotAgentRestartGuard"
 
 

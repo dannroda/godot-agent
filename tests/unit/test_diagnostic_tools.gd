@@ -2,11 +2,11 @@ extends "test_case.gd"
 ## Salida del validador de scripts y ubicaciones de errores (spec §6).
 
 const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
-const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
-const EditorLogger := preload("res://addons/forge_anvil_common/core/editor_logger.gd")
+const ErrorCollector := preload("res://addons/anvil_mcp/common/editor/error_collector.gd")
+const EditorLogger := preload("res://addons/anvil_mcp/common/core/editor_logger.gd")
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 
 
 func test_parse_checker_output() -> void:

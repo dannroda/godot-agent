@@ -4,6 +4,13 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Changed
+
+- **ForgeAgent and AnvilMcp now live in separate repositories.** AnvilMcp, the `godot` MCP server, moves to [dannroda/anvil-mcp](https://github.com/dannroda/anvil-mcp), and this repository becomes [dannroda/forge-agent](https://github.com/dannroda/forge-agent). Old links redirect. From the next release, each repository publishes its own zip: `forge-agent-vX.zip` and `anvil-mcp-vX.zip`.
+- **ForgeAgent requires AnvilMcp.** If AnvilMcp is missing, or its version is too old or too new, ForgeAgent doesn't load: it offers to download a compatible AnvilMcp release, installs it exactly as published, and restarts the editor. In a project managed by godot-manager, it installs it with `godot-manager plugins add` if the CLI is on the PATH. If AnvilMcp is installed but disabled, ForgeAgent enables it.
+- **The shared library moved inside AnvilMcp**, from `addons/forge_anvil_common/` to `addons/anvil_mcp/common/`. Removing AnvilMcp now leaves no stray folder behind. AnvilMcp deletes the old folder on startup, unless godot-manager tracks it.
+- **Updates:** ForgeAgent updates itself from its own repository, and updates AnvilMcp from the AnvilMcp repository when a newer release falls in the range the new agent accepts.
+
 ## [0.6.7] - 2026-12-14
 
 ### Security

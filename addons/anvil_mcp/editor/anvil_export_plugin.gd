@@ -4,9 +4,9 @@ extends EditorExportPlugin
 ## proyecto (extienden un script de AnvilMcp y en el juego no cargan). Quita el autoload de playtest si
 ## quedó registrado (spec §2).
 
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
-const SKIPPED: PackedStringArray = ["res://addons/anvil_mcp/", "res://addons/forge_anvil_common/"]
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
+const SKIPPED: PackedStringArray = ["res://addons/anvil_mcp/"]
 
 ## Callable(): quita el autoload de playtest (remove_autoload_singleton es de EditorPlugin).
 var remove_playtest_autoload: Callable

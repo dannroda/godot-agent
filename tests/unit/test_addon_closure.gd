@@ -3,9 +3,9 @@ extends "test_case.gd"
 ## referencia su carpeta y la librería común; la librería, solo a sí misma. Así cada zip anda solo.
 
 const DEPENDS := {
-	"res://addons/forge_agent/": ["res://addons/forge_anvil_common/"],
-	"res://addons/anvil_mcp/": ["res://addons/forge_anvil_common/"],
-	"res://addons/forge_anvil_common/": [],
+	"res://addons/forge_agent/": ["res://addons/anvil_mcp/common/"],
+	"res://addons/anvil_mcp/": ["res://addons/anvil_mcp/common/"],
+	"res://addons/anvil_mcp/common/": [],
 }
 const REFERENCE := "(?:preload|load|extends)\\(?\\s*\"([^\"]+)\"\\s*\\)?|\\[ext_resource[^\\]]*path=\"([^\"]+)\""
 

@@ -20,6 +20,8 @@ jobs:
         godot: [4.7.2-stable, 4.8-stable]
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - uses: actions/cache@v6
         with:

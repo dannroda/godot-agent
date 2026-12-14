@@ -3,15 +3,15 @@ extends EditorExportPlugin
 ## Garantiza que nada del addon llegue a un juego exportado (spec §2), ni las tools del proyecto que
 ## lo usan (m11-46), ni las recetas (m11-30), ni los modos del proyecto (m11-39).
 
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
 const ExportPresetsPatcher := preload("export_presets_patcher.gd")
 const ProjectConfig := preload("../config/project_config.gd")
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
 const Recipes := preload("../core/recipes.gd")
 const ProjectModes := preload("../core/project_modes.gd")
 
 ## Las carpetas del harness (ForgeAgent, AnvilMcp y la librería común): cualquiera de los dos plugins las saltea.
-const HARNESS_DIRS: PackedStringArray = ["res://addons/forge_agent/", "res://addons/anvil_mcp/", "res://addons/forge_anvil_common/"]
+const HARNESS_DIRS: PackedStringArray = ["res://addons/forge_agent/", "res://addons/anvil_mcp/"]
 ## Spec, progreso e informes del One-shot (D41). Su .gdignore ya los deja afuera; esto es por las dudas.
 const ONESHOT_FILES_DIR := "res://.godot_agent/"
 

@@ -7,12 +7,12 @@ extends RefCounted
 ## La capa se crea con add_node/add_nodes (type TileMapLayer, tile_set inline {"type": "TileSet",
 ## "tile_size": [16, 16]} o una ruta .tres).
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 const SceneAccess := preload("scene_access.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 const ACTION_PREFIX := "Agent: "
 const MAX_CELLS := 20000

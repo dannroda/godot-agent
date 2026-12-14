@@ -2,16 +2,16 @@
 extends EditorPlugin
 ## Puente desde la 0.4.2 (m13-34). El updater de esa versión extrae addons/godot_agent del último zip
 ## del release, y desde la 0.5 el agente está en addons/forge_agent (ForgeAgent), las tools del editor
-## en addons/anvil_mcp (AnvilMcp) y lo de los dos en addons/forge_anvil_common. El release trae un zip
+## en addons/anvil_mcp (AnvilMcp) y lo de los dos en addons/anvil_mcp/common. El release trae un zip
 ## aparte, subido último, con solo esta carpeta: un plugin que baja del mismo release lo nuevo, pasa
 ## el project_config.tres, deja activos ForgeAgent y AnvilMcp, se borra y reinicia el editor.
 ## No carga ningún otro script: es lo único que hay en addons/godot_agent.
 ## shortcut: solo sirve para quien actualiza desde la 0.4.2; sacarlo del release cuando nadie quede ahí.
 
-const DOWNLOAD := "https://github.com/dannroda/godot-agent/releases/download/v%s/%s"
-const RELEASES := "https://github.com/dannroda/godot-agent/releases"
+const DOWNLOAD := "https://github.com/dannroda/forge-agent/releases/download/v%s/%s"
+const RELEASES := "https://github.com/dannroda/forge-agent/releases"
 ## Carpeta → zip del release que la trae (con %s, la versión).
-const ZIPS := {"forge_agent": "godot-agent-harness-v%s.zip", "forge_anvil_common": "godot-agent-harness-v%s.zip", "anvil_mcp": "anvil-mcp-v%s.zip"}
+const ZIPS := {"forge_agent": "godot-agent-harness-v%s.zip", "anvil_mcp": "anvil-mcp-v%s.zip"}
 const OLD_DIR := "res://addons/godot_agent"
 const OLD_CFG := "res://addons/godot_agent/plugin.cfg"
 const ENABLE: PackedStringArray = ["res://addons/forge_agent/plugin.cfg", "res://addons/anvil_mcp/plugin.cfg"]

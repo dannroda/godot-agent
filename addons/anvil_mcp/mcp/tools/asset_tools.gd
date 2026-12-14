@@ -5,11 +5,11 @@ extends RefCounted
 ## Auto, porque baja código de terceros al proyecto; con `update` reemplaza la versión instalada) y
 ## plugin_enable (grupo project). addons_list con `check_updates` avisa de versiones nuevas.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const AssetStore := preload("res://addons/anvil_mcp/common/core/asset_store.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 ## Plugins que el agente no puede apagar ni actualizar: el propio harness.
 const PROTECTED_FOLDERS := AssetStore.PROTECTED_FOLDERS

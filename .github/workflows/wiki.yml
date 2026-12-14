@@ -1,6 +1,6 @@
 name: Wiki
 
-# Copia docs/wiki/ a la wiki de GitHub (dannroda/godot-agent.wiki.git, rama master) con
+# Copia docs/wiki/ a la wiki de GitHub (dannroda/forge-agent.wiki.git, rama master) con
 # .github/scripts/wiki.py (m7-54). La llama el release al final; también se corre a mano desde
 # Actions → Wiki → Run workflow. Si docs/wiki no cambió no commitea nada, pero igual prueba que el
 # token puede pushear (git push --dry-run), así una corrida a mano sirve para verificar el permiso.

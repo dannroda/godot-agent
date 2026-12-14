@@ -4,8 +4,8 @@ extends "test_case.gd"
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 
 func test_regression_notice_parts() -> void:

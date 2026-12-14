@@ -4,7 +4,7 @@ extends "test_case.gd"
 const ProjectTools := preload("res://addons/anvil_mcp/mcp/tools/project_tools.gd")
 const ProjectToolLoader := preload("res://addons/anvil_mcp/mcp/project_tool_loader.gd")
 const ExportTools := preload("res://addons/anvil_mcp/mcp/tools/export_tools.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 
 
 func test_key_events() -> void:

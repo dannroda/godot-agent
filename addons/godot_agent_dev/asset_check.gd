@@ -8,7 +8,7 @@ extends RefCounted
 ## trae; y sin la anotación (instalado a mano), addons_list lo encuentra por el nombre. Guarda
 ## capturas en `<prefijo>_*.png`.
 
-const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
+const AssetStore := preload("res://addons/anvil_mcp/common/core/asset_store.gd")
 const AssetTools := preload("res://addons/anvil_mcp/mcp/tools/asset_tools.gd")
 
 const ASSET_ID := "kobewi/simple-todo"

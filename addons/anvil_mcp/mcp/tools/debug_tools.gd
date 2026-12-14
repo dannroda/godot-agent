@@ -14,10 +14,10 @@ extends RefCounted
 ##   parado por uno que se apagó o por un paso de esa sesión (aunque el paso aterrice después), lo
 ##   deja seguir.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const PlaytestDebugger := preload("res://addons/forge_anvil_common/playtest/playtest_debugger.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const PlaytestDebugger := preload("res://addons/anvil_mcp/common/playtest/playtest_debugger.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 const RunTools := preload("run_tools.gd")
 
 const STACK_TIMEOUT_S := 3.0

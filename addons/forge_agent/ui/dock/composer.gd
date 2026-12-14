@@ -32,7 +32,7 @@ signal handoff_requested
 const AgentTheme := preload("../agent_theme.gd")
 const HoverTooltip := preload("../hover_tooltip.gd")
 const SuggestionList := preload("suggestion_list.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const AtomicFile := preload("../../core/atomic_file.gd")
 
 const PLACEHOLDER := "Ask for something… @ for nodes and files, / for commands"  # i18n

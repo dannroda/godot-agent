@@ -11,10 +11,10 @@ extends RefCounted
 ## Todo léxico: sin cargar scripts ni tipos, así que un `jump` de dos clases distintas sale junto.
 ## Con el texto sin guardar del Script Editor si lo hay.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 const GdscriptOutline := preload("../gdscript_outline.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 const MAX_SOURCE_BYTES := 2 * 1024 * 1024
 const MAX_LINES := 300

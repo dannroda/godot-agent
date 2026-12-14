@@ -7,9 +7,9 @@ extends RefCounted
 ## En env, headers y args, `$VAR` o `${VAR}` toman el valor del entorno del editor al abrir la
 ## sesión: los secretos no se guardan.
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const SecretNames := preload("res://addons/forge_agent/core/secret_names.gd")
-const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
+const MachineApproval := preload("res://addons/anvil_mcp/common/core/machine_approval.gd")
 
 const TRANSPORT_STDIO := "stdio"
 const TRANSPORT_HTTP := "http"

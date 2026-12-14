@@ -9,21 +9,21 @@ extends "mcp_check.gd"
 ## - game_tree, game_get, game_set, game_call, game_wait y game_input con el juego vivo (m4-07);
 ## - detectores, UI, game_script, pausa, watch y filmación con un juego con bugs plantados (M13).
 
-const GameEmbedding := preload("res://addons/forge_anvil_common/playtest/game_embedding.gd")
+const GameEmbedding := preload("res://addons/anvil_mcp/common/playtest/game_embedding.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
 const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const RUN_SCENE := "res://tests/fixtures/run_fixture.tscn"
 const BROKEN_SCENE := "res://tests/fixtures/run_broken.tscn"
 const QUITS_SCENE := "res://tests/fixtures/run_quits.tscn"
 const GAME_SCENE := "res://tests/fixtures/playtest_game/playtest_game.tscn"
-const PlaytestMemory := preload("res://addons/forge_anvil_common/review/playtest_memory.gd")
+const PlaytestMemory := preload("res://addons/anvil_mcp/common/review/playtest_memory.gd")
 const FlipbookDialog := preload("res://addons/forge_agent/ui/flipbook_dialog.gd")
 const EditorWindows := preload("res://addons/forge_agent/ui/editor_windows.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
-const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
-const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
+const PlaytestRegressions := preload("res://addons/anvil_mcp/common/review/playtest_regressions.gd")
+const RealGamepads := preload("res://addons/anvil_mcp/common/playtest/real_gamepads.gd")
 ## Argumentos extra para el juego (p. ej. "--rendering-driver opengl3" bajo Xvfb, sin GPU).
 const RUN_ARGS_ENV := "GODOT_AGENT_TEST_RUN_ARGS"
 const RUN_ARGS_SETTING := "editor/run/main_run_args"

@@ -10,10 +10,10 @@ extends RefCounted
 ## LOOP_WARN_REPEATS veces seguidas en el turno (m11-79): sale una vez por racha, para el One-shot.
 signal tool_loop(caller: String, seen: Dictionary)
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 const EditorAccess := preload("editor_access.gd")
 const ToolLoopGuard := preload("tool_loop_guard.gd")
 

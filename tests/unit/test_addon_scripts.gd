@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Todos los scripts del addon compilan (atrapa errores de parseo sin abrir el editor).
 
-const ROOTS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common", "res://addons/godot_agent_dev"]
+const ROOTS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/anvil_mcp/common", "res://addons/godot_agent_dev"]
 
 
 func test_all_scripts_compile() -> void:

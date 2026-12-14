@@ -5,7 +5,7 @@ const AgentAdapters := preload("res://addons/forge_agent/session/agents/agent_ad
 const ClaudeExtensions := preload("res://addons/forge_agent/extensions/claude_extensions.gd")
 const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 
 
 func test_for_profile() -> void:

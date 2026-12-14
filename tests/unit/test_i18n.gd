@@ -2,9 +2,9 @@ extends "test_case.gd"
 ## Idioma de la interfaz (D46): el texto fuente en inglés, la traducción en i18n/<idioma>.po y que
 ## cada texto de la interfaz tenga su traducción al español.
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-## ForgeAgent, AnvilMcp y la librería común comparten un catálogo (forge_anvil_common/i18n/es.po).
-const ADDON_DIRS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/forge_anvil_common"]
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
+## ForgeAgent, AnvilMcp y la librería común comparten un catálogo (anvil_mcp/common/i18n/es.po).
+const ADDON_DIRS: PackedStringArray = ["res://addons/forge_agent", "res://addons/anvil_mcp", "res://addons/anvil_mcp/common"]
 ## Los checks del editor comparan con I18n.t() textos del addon (m13-20).
 const DEV_DIR := "res://addons/godot_agent_dev"
 const MARKER := "# i18n"
@@ -65,7 +65,7 @@ func test_dev_plugin_texts_are_in_the_catalog() -> void:
 func test_no_duplicate_msgids() -> void:
 	var seen := {}
 	var repeated: PackedStringArray = []
-	for line: String in FileAccess.get_file_as_string("res://addons/forge_anvil_common/i18n/es.po").split("\n"):
+	for line: String in FileAccess.get_file_as_string("res://addons/anvil_mcp/common/i18n/es.po").split("\n"):
 		if line.begins_with("msgid ") and line != "msgid \"\"":
 			if seen.has(line):
 				repeated.append(line)

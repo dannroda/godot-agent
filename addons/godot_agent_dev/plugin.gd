@@ -106,7 +106,7 @@ const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const HarnessPrompts := preload("res://addons/forge_agent/session/harness_prompts.gd")
 const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const SYNC_ARG := "--godot-agent-sync-test"
@@ -184,10 +184,10 @@ const QUEUE_ARG := "--godot-agent-queue-test"
 const COMPLETION_ARG := "--godot-agent-completion-test"
 const I18N_ARG := "--godot-agent-i18n-test"
 const LayoutCheck := preload("layout_check.gd")
-const I18N_CATALOG := "res://addons/forge_anvil_common/i18n/es.po"
+const I18N_CATALOG := "res://addons/anvil_mcp/common/i18n/es.po"
 const MAIN_SCREEN_SCRIPT := "res://addons/forge_agent/ui/main_screen/agent_main_screen.gd"
 const LOG_PANEL_SCRIPT := "res://addons/forge_agent/ui/log_panel/agent_log_panel.gd"
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 ## Ids que se muestran tal cual aunque coincidan con un msgid (canales del Agent Log).
 const I18N_IDS: Array[String] = ["quota"]
 const CompletionCheck := preload("completion_check.gd")
@@ -248,7 +248,7 @@ const MAIN_PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const TEST_USER_DIR_SCRIPT := "res://tests/test_user_dir.gd"
 const RUN_FIXTURE := "res://tests/fixtures/run_fixture.tscn"
 const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
 const MAIN_SCREEN_NAME := "One-shot"
 const TARGET_PLUGIN := "forge_agent"
 ## Check de ciclos (m16-12): el plugin que se cicla (por defecto godot_agent; el self-test pasa el que
@@ -2350,7 +2350,7 @@ func _run_update_shots(prefix: String) -> void:
 	banner.call(&"show_release", {
 		"version": "9.9.9",
 		"notes": "## Added\n\n- **Updater**: the dock tells you when a new version is out.\n- Something else with `code`.\n\n## Fixed\n\n- A bug.",
-		"html_url": "https://github.com/dannroda/godot-agent/releases/tag/v9.9.9",
+		"html_url": "https://github.com/dannroda/forge-agent/releases/tag/v9.9.9",
 		"zip_url": "",
 	}, "0.1.3")
 	await get_tree().create_timer(0.5).timeout

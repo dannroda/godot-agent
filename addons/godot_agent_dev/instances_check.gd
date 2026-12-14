@@ -11,8 +11,8 @@ extends RefCounted
 ##    de playtest no queda en project.godot.
 
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
-const GameInstances := preload("res://addons/forge_anvil_common/playtest/game_instances.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
+const GameInstances := preload("res://addons/anvil_mcp/common/playtest/game_instances.gd")
 const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const SCENE := "res://tests/fixtures/instances/main.tscn"
 const WAIT_MS := 20000

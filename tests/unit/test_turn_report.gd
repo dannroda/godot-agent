@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const TurnReport := preload("res://addons/forge_agent/session/turn_report.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
+const AddonUpdater := preload("res://addons/anvil_mcp/common/core/addon_updater.gd")
 
 
 func test_collect_and_write() -> void:

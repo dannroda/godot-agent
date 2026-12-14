@@ -223,7 +223,7 @@ func test_playtest_memory() -> void:
 
 func test_playtest_memory_not_a_bug_in_envelope() -> void:
 	# m15-24: las firmas «no es un bug» traen nombres de nodos y títulos del juego.
-	var UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+	var UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 	var dir := temp_dir("playtest_memory_sig_%d" % Time.get_ticks_usec())
 	var memory := ReviewStore.PlaytestMemory.new(dir + "/memory")
 	var project := dir + "/project"

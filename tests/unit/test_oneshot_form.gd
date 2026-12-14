@@ -9,7 +9,7 @@ const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const ModeModels := preload("res://addons/forge_agent/core/mode_models.gd")
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 
 
 func test_start_blocker() -> void:

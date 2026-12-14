@@ -4,8 +4,8 @@
 
 ## 1. Instalar
 
-1. Bajá `godot-agent-harness-vX.Y.Z.zip` de la [última release](https://github.com/dannroda/godot-agent/releases/latest) y descomprimilo en tu proyecto, de modo que `addons/forge_agent/` y `addons/forge_anvil_common/` queden dentro de su carpeta `addons/`. Para las herramientas del editor, hacé lo mismo con `anvil-mcp-vX.Y.Z.zip` (`addons/anvil_mcp/`). Desde un clon del repositorio, copiá esas tres carpetas (no `addons/godot_agent_dev/`, que es el plugin de pruebas del repositorio).
-2. **Proyecto → Configuración del proyecto → Plugins** → habilitá **ForgeAgent** (y **AnvilMcp** para las herramientas del editor).
+1. Bajá `forge-agent-vX.Y.Z.zip` de la [última release](https://github.com/dannroda/forge-agent/releases/latest) (hasta la 0.7.0, `godot-agent-harness-vX.Y.Z.zip`) y `anvil-mcp-vX.Y.Z.zip` de los [releases de AnvilMcp](https://github.com/dannroda/anvil-mcp/releases), y descomprimí los dos en tu proyecto, de modo que `addons/forge_agent/` y `addons/anvil_mcp/` queden dentro de su carpeta `addons/`. Si ponés solo ForgeAgent, al habilitarlo ofrece bajar un AnvilMcp compatible. Desde un clon del repositorio (con `--recurse-submodules`), copiá esas dos carpetas (no `addons/godot_agent_dev/`, que es el plugin de pruebas del repositorio).
+2. **Proyecto → Configuración del proyecto → Plugins** → habilitá **AnvilMcp** y **ForgeAgent**.
 3. Aparecen tres superficies:
    - el dock **Agent**, a la derecha: la conversación;
    - el panel inferior **Agent Log**: lo que va y viene entre el editor y el agente, por canal;

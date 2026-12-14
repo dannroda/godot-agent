@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please don't open a public issue. Report it privately through GitHub: **Security → Report a vulnerability** in this repository ([new advisory](https://github.com/dannroda/godot-agent/security/advisories/new)). Include the Godot version, the addon version and the steps to reproduce.
+Please don't open a public issue. Report it privately through GitHub: **Security → Report a vulnerability** in this repository ([new advisory](https://github.com/dannroda/forge-agent/security/advisories/new)). Include the Godot version, the addon version and the steps to reproduce.
 
 ## Supported versions
 

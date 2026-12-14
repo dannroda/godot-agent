@@ -7,8 +7,8 @@ const SessionTools := preload("res://addons/forge_agent/session/tools/session_to
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
 const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 
 const M := SessionModel.HarnessMode
 

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Sube la versión de ForgeAgent (plugin.cfg), AnvilMcp (plugin.cfg) y la librería común (version.cfg, la que
-# leen ACP y MCP): las tres van siempre juntas. Imprime la nueva. Uso: bump-version.sh patch|minor|major|X.Y.Z
+# Sube la versión de ForgeAgent (plugin.cfg). AnvilMcp y la librería común (addons/anvil_mcp, un submódulo)
+# tienen la suya y salen en su repo. Imprime la nueva. Uso: bump-version.sh patch|minor|major|X.Y.Z
 set -eu
 CFG=addons/forge_agent/plugin.cfg
 CURRENT=$(sed -n 's/^version="\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' "$CFG")
@@ -24,7 +24,7 @@ case "$1" in
 		NEXT="$1"
 		;;
 esac
-for FILE in "$CFG" addons/anvil_mcp/plugin.cfg addons/forge_anvil_common/version.cfg; do
+for FILE in "$CFG"; do
 	if ! grep -q "^version=\"$CURRENT\"$" "$FILE"; then
 		echo "$FILE does not have version=\"$CURRENT\" like $CFG" >&2
 		exit 1

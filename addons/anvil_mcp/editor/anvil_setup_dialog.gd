@@ -3,7 +3,7 @@ extends AcceptDialog
 ## Diálogo de Project → Tools y del indicador inferior: instala la entrada MCP `godot` en los
 ## agentes de esta máquina y corre el diagnóstico (Doctor) de la cadena de conexión.
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const AnvilSetup := preload("anvil_setup.gd")
 
 ## `() -> Dictionary`: estado actual de AnvilMcp para el diagnóstico.

@@ -3,8 +3,8 @@ extends RefCounted
 ## Ejecuta varios pasos de tools `godot.*` en secuencia (`godot.batch`), validando todos antes de
 ## empezar, con soporte `dry_run` y rollback automático vía `EditorUndo` si un paso falla.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
 
 const MAX_STEPS := 50

@@ -15,4 +15,4 @@
 - [ ] Wiki and READMEs updated in English and Spanish (if it changes what users see or do)
 - [ ] `addons/forge_agent/config/project_config.tres` is not in the diff
 
-See [CONTRIBUTING.md](https://github.com/dannroda/godot-agent/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/dannroda/forge-agent/blob/main/CONTRIBUTING.md).

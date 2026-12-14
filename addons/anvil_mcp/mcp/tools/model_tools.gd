@@ -9,16 +9,16 @@ extends RefCounted
 ## preview_model (m11-87): el modelo en un mundo propio fuera de pantalla, con luz y entorno neutros,
 ## visto desde 1 a 8 ángulos alrededor de su caja (las mismas órbitas que capture_editor_viewport).
 
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
 const EditorAccess := preload("../editor_access.gd")
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const FileTools := preload("file_tools.gd")
 const ModelValidator := preload("../model_validator.gd")
-const CameraViews := preload("res://addons/forge_anvil_common/playtest/runtime/camera_views.gd")
-const ModelPreview := preload("res://addons/forge_anvil_common/mcp/model_preview.gd")
+const CameraViews := preload("res://addons/anvil_mcp/common/playtest/runtime/camera_views.gd")
+const ModelPreview := preload("res://addons/anvil_mcp/common/mcp/model_preview.gd")
 
 const EXTENSIONS: PackedStringArray = ["glb", "gltf"]
 ## Segundos que se espera el reimport antes de devolver igual (el import sigue en el editor).

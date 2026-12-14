@@ -68,8 +68,7 @@ func test_project_tool_base_migration() -> void:
 ## Un plugin con otra versión que la librería común avisa (m13-34): pasa al instalar a mano un zip
 ## de una versión sobre el otro plugin de otra.
 func test_version_mismatch() -> void:
-	var AddonVersion := load("res://addons/forge_anvil_common/core/addon_version.gd")
-	assert_eq(AddonVersion.mismatch("ForgeAgent", "res://addons/forge_agent/plugin.cfg"), "", "en este repo coinciden")
+	var AddonVersion := load("res://addons/anvil_mcp/common/core/addon_version.gd")
 	assert_eq(AddonVersion.mismatch("AnvilMcp", "res://addons/anvil_mcp/plugin.cfg"), "", "los dos")
 	var cfg := ProjectSettings.globalize_path(ROOT).path_join("other_plugin.cfg")
 	DirAccess.make_dir_recursive_absolute(cfg.get_base_dir())

@@ -5,7 +5,7 @@ extends RefCounted
 
 const NAME := "GodotAgentPlaytest"
 const SETTING := "autoload/" + NAME
-const SCRIPT_PATH := "res://addons/forge_anvil_common/playtest/runtime/playtest_probe.gd"
+const SCRIPT_PATH := "res://addons/anvil_mcp/common/playtest/runtime/playtest_probe.gd"
 
 ## Solo para tests: deja vivo un autoload huérfano al arrancar, para probar el guard de export.
 const KEEP_ORPHAN_ENV := "GODOT_AGENT_TEST_KEEP_ORPHAN_AUTOLOAD"

@@ -9,7 +9,7 @@ const ProjectContext := preload("res://addons/forge_agent/completion/project_con
 const LocalProvider := preload("res://addons/forge_agent/completion/local/local_provider.gd")
 const CompletionRequest := preload("res://addons/forge_agent/completion/completion_request.gd")
 const CompletionResult := preload("res://addons/forge_agent/completion/completion_result.gd")
-const GdLexer := preload("res://addons/forge_anvil_common/completion/local/gd_lexer.gd")
+const GdLexer := preload("res://addons/anvil_mcp/common/completion/local/gd_lexer.gd")
 
 const EVAL_DIR := "res://tests/completion_eval"
 const PROJECT := EVAL_DIR + "/project"

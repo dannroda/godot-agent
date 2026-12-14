@@ -14,10 +14,10 @@ extends RefCounted
 ## refresh() vuelve a mirar la carpeta (barato: lee y hashea unos pocos archivos) y recarga lo que
 ## cambió, sin caché, para que una tool editada se use en la llamada siguiente.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const MachineApproval := preload("res://addons/anvil_mcp/common/core/machine_approval.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const AgentToolContext := preload("../api/agent_tool_context.gd")
 const BASE := "res://addons/anvil_mcp/api/agent_tool.gd"
 const OLD_BASE := "res://addons/godot_agent/api/agent_tool.gd"

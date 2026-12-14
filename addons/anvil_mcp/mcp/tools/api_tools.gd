@@ -6,8 +6,8 @@ extends RefCounted
 ## (Vector2, Array…) y @GlobalScope/@GDScript salen solo del caché; los class_name del proyecto,
 ## de su script.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 const SEARCH_LIMIT := 40
 const BRIEF_CHARS := 110

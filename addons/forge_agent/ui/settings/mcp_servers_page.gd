@@ -6,7 +6,7 @@ extends VBoxContainer
 
 signal servers_changed
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
 const AgentTheme := preload("../agent_theme.gd")
 
@@ -19,8 +19,8 @@ const SCOPE_LABELS: Dictionary = {
 }
 const MCP_JSON := "res://.mcp.json"
 
-const GUIDE_URL := "https://github.com/dannroda/godot-agent/wiki/Settings#other-mcp-servers"
-const GUIDE_URL_ES := "https://github.com/dannroda/godot-agent/wiki/Settings-es#otros-servidores-mcp"
+const GUIDE_URL := "https://github.com/dannroda/forge-agent/wiki/Settings#other-mcp-servers"
+const GUIDE_URL_ES := "https://github.com/dannroda/forge-agent/wiki/Settings-es#otros-servidores-mcp"
 
 var _list: VBoxContainer
 var _form: GridContainer

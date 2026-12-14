@@ -9,7 +9,7 @@ signal setup_requested
 signal copy_config_requested
 signal approve_tools_requested
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 const ID_TOGGLE_MODE := 1
 const ID_SETUP := 2

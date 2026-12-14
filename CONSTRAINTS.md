@@ -48,7 +48,7 @@ no se acepta. Nunca se suben los límites de la parte A para que un cambio pase.
 ### Capas
 
 Son tres addons y ninguno hace `preload` (ni `load`, ni `extends`) de otro: `addons/forge_agent`
-(el agente, ForgeAgent) y `addons/anvil_mcp` (el server MCP) solo usan su carpeta y `addons/forge_anvil_common`,
+(el agente, ForgeAgent) y `addons/anvil_mcp` (el server MCP) solo usan su carpeta y `addons/anvil_mcp/common`,
 y la librería común solo se usa a sí misma (D63). Se hablan por `Engine.get_meta(&"anvil_mcp")`. `health.py`
 cuenta un cruce como `layers` y `test_addon_closure` lo prueba.
 

@@ -4,8 +4,8 @@ extends RefCounted
 ## Nunca guarda claves literales en perfiles: cada perfil referencia una clave local
 ## (`secret:<NOMBRE>`, almacenada fuera del proyecto) o una variable del entorno (`$NOMBRE`).
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const CommandResolver := preload("res://addons/forge_anvil_common/transport/command_resolver.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
+const CommandResolver := preload("res://addons/anvil_mcp/common/transport/command_resolver.gd")
 const SecretStore := preload("secret_store.gd")
 
 const KEY_SOURCE_LOCAL := "local"

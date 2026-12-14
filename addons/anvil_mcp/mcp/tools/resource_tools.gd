@@ -4,12 +4,12 @@ extends RefCounted
 ## set_resource_properties (grupo edit_files). Es lo que pide el diseño data-driven (valores
 ## ajustables en Resources) sin escribir `.tres` a mano, que el harness rechaza (D48).
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
 const SceneAccess := preload("scene_access.gd")
 const ValueCoercion := preload("value_coercion.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
 
 const ACTION_PREFIX := "Agent: "
 const MAX_DEPTH := 4

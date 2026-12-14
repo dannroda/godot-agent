@@ -7,12 +7,12 @@ extends RefCounted
 ## Con el editor abierto: espera a que termine un escaneo del filesystem (el proceso de los tests
 ## importaría lo mismo a la vez) y corre una tanda a la vez, también entre sesiones.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const TestRunner := preload("res://addons/forge_anvil_common/core/test_runner.gd")
-const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const TestRunner := preload("res://addons/anvil_mcp/common/core/test_runner.gd")
+const TurnChecks := preload("res://addons/anvil_mcp/common/core/turn_checks.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 
 const DEFAULT_TIMEOUT_S := 300
 const MAX_TIMEOUT_S := 3600

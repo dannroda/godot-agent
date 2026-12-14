@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Validación unificada de rutas res:// en ProtectedPaths y tools de AnvilMcp.
 
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
 const ResourceTools := preload("res://addons/anvil_mcp/mcp/tools/resource_tools.gd")
 const SceneEditTools := preload("res://addons/anvil_mcp/mcp/tools/scene_edit_tools.gd")
 const FileTools := preload("res://addons/anvil_mcp/mcp/tools/file_tools.gd")

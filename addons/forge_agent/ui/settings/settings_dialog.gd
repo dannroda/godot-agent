@@ -8,10 +8,10 @@ extends ConfirmationDialog
 
 signal saved
 
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
 const HarnessSettings := preload("../../core/harness_settings.gd")
 const ModeModels := preload("../../core/mode_models.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const AgentProfile := preload("../../core/agent_profile.gd")
 const SecretNames := preload("../../core/secret_names.gd")
 const AcpRegistryDialog := preload("acp_registry_dialog.gd")
@@ -27,7 +27,7 @@ const TurnChecksEditor := preload("turn_checks_editor.gd")
 const ProjectModes := preload("../../core/project_modes.gd")
 const HooksEditor := preload("hooks_editor.gd")
 const GameCriteria := preload("../../oneshot/game_criteria.gd")
-const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
+const AddonVersion := preload("res://addons/anvil_mcp/common/core/addon_version.gd")
 const SuggestedAgents := preload("../../core/suggested_agents.gd")
 const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
 
@@ -967,7 +967,7 @@ func _load() -> void:
 	_language_option.select(maxi(language_codes.find(_settings.language()), 0))
 	_update_check.button_pressed = _settings.update_check_on_start()
 	_on_open_option.select(_on_open_option.get_item_index(HarnessSettings.ON_OPEN_CONTINUE if _settings.continue_on_open() else HarnessSettings.ON_OPEN_LIST))
-	_update_status.text = I18n.t("Installed version: %s") % AddonVersion.version()
+	_update_status.text = I18n.t("Installed version: %s") % AddonVersion.agent_version()
 	_completion_page.metrics_provider = completion_metrics_provider
 	_completion_page.metrics_reset = completion_metrics_reset
 	_completion_page.load_from(_settings, _config)

@@ -10,10 +10,10 @@ extends RefCounted
 ## borra las copias y sus ramas.
 
 const RestartResume := preload("res://addons/forge_agent/session/restart_resume.gd")
-const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
+const SupervisorClient := preload("res://addons/anvil_mcp/common/supervisor/supervisor_client.gd")
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
-const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
+const PlaytestRegressions := preload("res://addons/anvil_mcp/common/review/playtest_regressions.gd")
 const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const TARGET_PLUGIN := "forge_agent"
 const FIXTURES := "res://tests/fixtures/regressions/pass"

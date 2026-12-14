@@ -5,7 +5,7 @@ extends ConfirmationDialog
 
 signal profile_created(profile: Dictionary)
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const AgentTheme := preload("../agent_theme.gd")
 const ExtensionsUi := preload("../extensions/extensions_ui.gd")
 const ApiKeyPresets := preload("../../core/api_key_presets.gd")

@@ -8,7 +8,7 @@ extends "mcp_check.gd"
 
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const EditorUndo := preload("res://addons/anvil_mcp/editor/editor_undo.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const PLUGIN_SCRIPT := "res://addons/forge_agent/agent_plugin.gd"
 const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const EDIT_SCENE := "res://tests/tmp/edit_fixture.tscn"

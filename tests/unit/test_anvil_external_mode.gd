@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Modo Ask / Auto para agentes externos en AnvilMcp (EditorSettings, nunca project.godot).
 
 const Anvil := preload("res://addons/anvil_mcp/mcp/anvil.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 
 
 func test_ask_mode_only_allows_read_and_diagnostics() -> void:

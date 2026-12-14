@@ -8,13 +8,13 @@ const AgentExportPlugin := preload("editor/agent_export_plugin.gd")
 const PlaytestState := preload("session/playtest_state.gd")
 const EditorSurfaces := preload("ui/editor_surfaces.gd")
 const AgentIcon := preload("ui/agent_icon.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 const EditorWindows := preload("ui/editor_windows.gd")
 const AgentTheme := preload("ui/agent_theme.gd")
 const AgentDockScene := preload("ui/dock/agent_dock.tscn")
 const AgentMainScreenScene := preload("ui/main_screen/agent_main_screen.tscn")
 const AgentLogPanelScene := preload("ui/log_panel/agent_log_panel.tscn")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 const HarnessSettings := preload("core/harness_settings.gd")
 const AgentProfile := preload("core/agent_profile.gd")
 const SettingsDialog := preload("ui/settings/settings_dialog.gd")
@@ -22,7 +22,7 @@ const ExtensionsWindow := preload("ui/extensions/extensions_window.gd")
 const ClaudeExtensions := preload("extensions/claude_extensions.gd")
 const AgentAdapters := preload("session/agents/agent_adapters.gd")
 const AgentAdapter := preload("session/agents/agent_adapter.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const SessionHistory := preload("session/session_history.gd")
 const AccountQuotaBook := preload("core/account_quota_book.gd")
 const AccountChoices := preload("session/agents/account_choices.gd")
@@ -37,7 +37,7 @@ const TerminalHandler := preload("acp/terminal_handler.gd")
 const PermissionPolicy := preload("session/permission_policy.gd")
 const ProjectConfig := preload("config/project_config.gd")
 const Recipes := preload("core/recipes.gd")
-const ProjectDirs := preload("res://addons/forge_anvil_common/core/project_dirs.gd")
+const ProjectDirs := preload("res://addons/anvil_mcp/common/core/project_dirs.gd")
 const ExternalMcpServers := preload("res://addons/forge_agent/session/external_mcp_servers.gd")
 const ScopeCompass := preload("res://addons/forge_agent/session/scope_compass.gd")
 const ChatEntry := preload("session/chat_entry.gd")
@@ -64,17 +64,17 @@ const AskAgentMenu := preload("editor/ask_agent_menu.gd")
 const ModeModels := preload("core/mode_models.gd")
 const AgentAccounts := preload("session/agents/agent_accounts.gd")
 const ProjectModes := preload("core/project_modes.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const AssetStore := preload("res://addons/forge_anvil_common/core/asset_store.gd")
-const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
-const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
-const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
-const PlaytestRegressions := preload("res://addons/forge_anvil_common/review/playtest_regressions.gd")
-const RegressionsWorkflow := preload("res://addons/forge_anvil_common/review/regressions_workflow.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const AssetStore := preload("res://addons/anvil_mcp/common/core/asset_store.gd")
+const SupervisorClient := preload("res://addons/anvil_mcp/common/supervisor/supervisor_client.gd")
+const NativeBuild := preload("res://addons/anvil_mcp/common/core/native_build.gd")
+const NativeInstall := preload("res://addons/anvil_mcp/common/core/native_install.gd")
+const PlaytestRegressions := preload("res://addons/anvil_mcp/common/review/playtest_regressions.gd")
+const RegressionsWorkflow := preload("res://addons/anvil_mcp/common/review/regressions_workflow.gd")
 const RunErrorWatcher := preload("editor/run_error_watcher.gd")
 const HookRunner := preload("editor/hook_runner.gd")
 const ProjectHooks := preload("core/project_hooks.gd")
-const MachineApproval := preload("res://addons/forge_anvil_common/core/machine_approval.gd")
+const MachineApproval := preload("res://addons/anvil_mcp/common/core/machine_approval.gd")
 const ReviewAnnotations := preload("review/review_annotations.gd")
 const ReviewStore := preload("review/review_store.gd")
 const HarnessPrompts := preload("session/harness_prompts.gd")
@@ -82,8 +82,8 @@ const AgentDock := preload("ui/dock/agent_dock.gd")
 const OneShotRun := preload("oneshot/oneshot_run.gd")
 const GameCriteria := preload("oneshot/game_criteria.gd")
 const CompletionService := preload("completion/completion_service.gd")
-const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
-const AddonVersion := preload("res://addons/forge_anvil_common/core/addon_version.gd")
+const AddonUpdater := preload("res://addons/anvil_mcp/common/core/addon_updater.gd")
+const AddonVersion := preload("res://addons/anvil_mcp/common/core/addon_version.gd")
 const DiagnosticReport := preload("core/diagnostic_report.gd")
 const UpdateBanner := preload("ui/dock/update_banner.gd")
 const SessionCoordinator := preload("session/session_coordinator.gd")
@@ -118,7 +118,7 @@ const ACTION_OVERWRITE_REGRESSIONS_WORKFLOW := "overwrite_regressions_workflow"
 const ACTION_FIX_RUN_ERROR := "fix_run_error"
 const ACTION_CANCEL_MUTATION := "cancel_mutation"
 const ACTION_OPEN_MUTANT := "open_mutant"
-const MutationTesting := preload("res://addons/forge_anvil_common/playtest/mutation/mutation_testing.gd")
+const MutationTesting := preload("res://addons/anvil_mcp/common/playtest/mutation/mutation_testing.gd")
 ## «Send to the agent» del aviso de un hook de prompt (m11-24); `data` es el prompt.
 const ACTION_SEND_HOOK_PROMPT := "send_hook_prompt"
 ## Botones de la comparación de variantes (m11-90); payload {id} de la pestaña de la variante.
@@ -231,7 +231,6 @@ func _init(plugin: EditorPlugin) -> void:
 func _enter_tree() -> void:
 	# Las extensiones ya cargaron (Godot las carga antes que los plugins): el arranque fue bueno.
 	SupervisorClient.mark_ready()
-	AddonVersion.warn_if_mismatched("ForgeAgent", "res://addons/forge_agent/plugin.cfg", EditorInterface.get_editor_toaster().push_toast.bind(EditorToaster.SEVERITY_WARNING))
 	if SupervisorClient.is_supervised():
 		SupervisorClient.install_restart_guard(get_tree())
 
@@ -1426,9 +1425,9 @@ func _check_updates(manual: bool) -> String:
 	_settings.set_value(HarnessSettings.KEY_UPDATE_LAST_CHECK, int(Time.get_unix_time_from_system()))
 	var release: Dictionary = result.release
 	if release.is_empty():
-		return I18n.t("You have the latest version (%s).") % AddonVersion.version()
+		return I18n.t("You have the latest version (%s).") % AddonVersion.agent_version()
 	if manual or str(release.version) != str(_settings.get_value(HarnessSettings.KEY_UPDATE_DISMISSED, "")):
-		_update_banner.show_release(release, AddonVersion.version())
+		_update_banner.show_release(release, AddonVersion.agent_version())
 	return I18n.t("Version %s is available: see the notice in the dock.") % release.version
 
 
@@ -1478,7 +1477,7 @@ func _install_update(release: Dictionary) -> void:
 		_oneshot.pause()
 	if _controller:
 		_controller.stop()
-	var backup := ProjectSettings.globalize_path(UPDATE_BACKUP_DIR % AddonVersion.version())
+	var backup := ProjectSettings.globalize_path(UPDATE_BACKUP_DIR % AddonVersion.agent_version())
 	var backed_up: PackedStringArray = []
 	for folder: String in staged.dirs:
 		var installed := AddonUpdater.install(staged.dirs[folder], ProjectSettings.globalize_path("res://addons/" + folder), backup if folder == "forge_agent" else backup.path_join(folder))
@@ -2626,7 +2625,7 @@ func _diagnostic_report(id: String) -> Dictionary:
 	var mcp: Dictionary = _anvil.diagnostics_of(caller) if _anvil else {}
 	var running := _runs_in(id) and _oneshot.is_active()
 	var oneshot := {"active": running, "phase": str(OneShotRun.RunPhase.find_key(_oneshot.phase)).to_lower() if running else "idle"}
-	return DiagnosticReport.build(DiagnosticReport.collect(AddonVersion.version(), _model_of(id),
+	return DiagnosticReport.build(DiagnosticReport.collect(AddonVersion.agent_version(), _model_of(id),
 		controller.adapter.kind if controller and controller.adapter else "", controller.quota if controller else null,
 		mcp, oneshot, _tabs.ids().size() if _tabs else 1))
 

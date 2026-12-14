@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const QuotaMonitor := preload("res://addons/forge_agent/core/quota_monitor.gd")
 const QuotaRing := preload("res://addons/forge_agent/ui/dock/quota_ring.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 
 const NOW := 1792560000  # unix fijo para los tests
 

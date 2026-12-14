@@ -7,7 +7,7 @@ extends RefCounted
 ## godot.write_regressions_workflow; nunca pisa uno que exista sin `overwrite`.
 
 const PATH := "res://.github/workflows/godot-agent-regressions.yml"
-const CLI := "res://addons/forge_anvil_common/playtest/regression_cli.gd"
+const CLI := "res://addons/anvil_mcp/common/playtest/regression_cli.gd"
 const REGRESSIONS_DIR := ".godot_agent/playtests/regressions"
 const REPORT := "regressions-report.txt"
 ## Avisos de write(): sin repo git (el yml queda en el proyecto y hay que llevarlo a la raíz del

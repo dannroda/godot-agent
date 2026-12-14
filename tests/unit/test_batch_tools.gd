@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## godot.batch: validación previa, dry_run, ejecución en orden y rollback LIFO si falla un paso.
 
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const BatchTools := preload("res://addons/anvil_mcp/mcp/tools/batch_tools.gd")
 
 

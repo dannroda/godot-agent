@@ -2,7 +2,7 @@ extends SceneTree
 ## Repite las regresiones guardadas sin el editor (m16-09), para CI. Cada una abre su escena, espera
 ## lo mismo que el botón del panel y corre su game_script con el probe en modo standalone. Los errores
 ## del juego no lo frenan (sin debugger no hay pausa), como continue_on_error en el editor.
-## Uso: godot --headless --path <proyecto> --script res://addons/forge_anvil_common/playtest/regression_cli.gd [-- [--repeat=N] [--fail-on-flaky] [--report=<archivo.json>] <archivo.json o carpeta>...]
+## Uso: godot --headless --path <proyecto> --script res://addons/anvil_mcp/common/playtest/regression_cli.gd [-- [--repeat=N] [--fail-on-flaky] [--report=<archivo.json>] <archivo.json o carpeta>...]
 ## Sin rutas, las de res://.godot_agent/playtests/regressions. Una regresión con `sabotage` corre otra
 ## vez con el sabotaje puesto y tiene que fallar. `--repeat=N` corre cada una N veces (m11-42): pasa si
 ## pasaron todas; si pasó algunas es inestable (FLAKY, con cuántas de N). Sin --repeat, una que la

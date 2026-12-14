@@ -4,7 +4,7 @@ Thanks for helping with Godot Agent Harness. Issues and pull requests are welcom
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/dannroda/godot-agent/issues) with:
+Open an [issue](https://github.com/dannroda/forge-agent/issues) with:
 
 - the addon version (**Project Settings → Plugins**), the Godot version and your OS;
 - the agent and how you run it (for example Claude Code through `npx @agentclientprotocol/claude-agent-acp`);
@@ -52,7 +52,7 @@ If you link the addon into a project whose editor is open, saving a file of the 
 
 - One topic per pull request, based on `main`.
 - Add a line to the **Unreleased** section of [`CHANGELOG.md`](CHANGELOG.md), in English, for anything a user would notice. The release notes come from there.
-- Update the [wiki pages](docs/wiki) (English and Spanish) and the READMEs if the change affects what users see or do. If it changes what the README screenshots show, regenerate them with `tests/docs_shots.sh <godot> en` and `… es` (needs `xvfb-run`; it works on a temporary copy of the project and doesn't touch your editor settings). `docs/wiki` is the source of the [GitHub wiki](https://github.com/dannroda/godot-agent/wiki): `python3 .github/scripts/wiki.py <wiki checkout>` copies it there.
+- Update the [wiki pages](docs/wiki) (English and Spanish) and the READMEs if the change affects what users see or do. If it changes what the README screenshots show, regenerate them with `tests/docs_shots.sh <godot> en` and `… es` (needs `xvfb-run`; it works on a temporary copy of the project and doesn't touch your editor settings). `docs/wiki` is the source of the [GitHub wiki](https://github.com/dannroda/forge-agent/wiki): `python3 .github/scripts/wiki.py <wiki checkout>` copies it there.
 - Don't commit `addons/forge_agent/config/project_config.tres`: it's your local project config.
 - CI must pass: unit tests, the ACP check and the One-shot check, on the three Godot versions.
 

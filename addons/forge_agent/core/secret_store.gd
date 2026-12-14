@@ -5,7 +5,7 @@ extends RefCounted
 ## con permisos restringidos al usuario (0600/0700 en Unix), para que nunca se filtre por git
 ## ni salga al exportar ajustes. Los perfiles referencian las claves como `secret:<NOMBRE>`.
 
-const AcpRegistry := preload("res://addons/forge_anvil_common/core/acp_registry.gd")
+const AcpRegistry := preload("res://addons/anvil_mcp/common/core/acp_registry.gd")
 const AtomicFile := preload("atomic_file.gd")
 
 const REF_PREFIX := "secret:"

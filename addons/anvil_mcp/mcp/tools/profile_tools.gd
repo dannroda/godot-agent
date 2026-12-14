@@ -14,10 +14,10 @@ extends RefCounted
 ## arranca si hay un run_scene en curso, prende el profiler solo en el juego que lanzó y lo apaga
 ## siempre al final, también si el run falla; un timer de seguridad lo apaga si la corrutina se corta.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const PlaytestDebugger := preload("res://addons/forge_anvil_common/playtest/playtest_debugger.gd")
-const ScriptProfile := preload("res://addons/forge_anvil_common/playtest/script_profile.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const PlaytestDebugger := preload("res://addons/anvil_mcp/common/playtest/playtest_debugger.gd")
+const ScriptProfile := preload("res://addons/anvil_mcp/common/playtest/script_profile.gd")
 const RunTools := preload("run_tools.gd")
 
 const INTERNAL_CLASS := "ScriptEditorDebugger"

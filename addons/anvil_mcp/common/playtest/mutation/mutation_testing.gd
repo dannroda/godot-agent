@@ -8,7 +8,7 @@ extends RefCounted
 ## Sirve al editor y a la CLI: solo espera con timers del SceneTree que esté corriendo.
 
 const GDScriptMutator := preload("gdscript_mutator.gd")
-const CLI := "res://addons/forge_anvil_common/playtest/regression_cli.gd"
+const CLI := "res://addons/anvil_mcp/common/playtest/regression_cli.gd"
 const RESULT_FILE := "res://.godot_agent/playtests/mutation.json"
 const RegressionChecks := preload("../runtime/regression_checks.gd")
 const SceneSabotage := preload("scene_sabotage.gd")

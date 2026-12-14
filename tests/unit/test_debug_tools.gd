@@ -3,7 +3,7 @@ extends "test_case.gd"
 ## que una sesión que se cierra no deja el juego parado por sus breakpoints ni por sus pasos.
 
 const DebugTools := preload("res://addons/anvil_mcp/mcp/tools/debug_tools.gd")
-const DebugStack := preload("res://addons/forge_anvil_common/playtest/runtime/debug_stack.gd")
+const DebugStack := preload("res://addons/anvil_mcp/common/playtest/runtime/debug_stack.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 
 const SCRIPT := "res://tests/unit/test_debug_tools.gd"

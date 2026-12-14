@@ -39,11 +39,11 @@ Through it the agent calls the `godot.*` tools: read the scene tree, edit nodes,
 
 The editor tools and the agent are two separate plugins:
 
-- **AnvilMcp** (`addons/anvil_mcp`) is the MCP server with the `godot.*` tools. Without the harness it works the same with any agent that speaks MCP.
-- **ForgeAgent** (`addons/forge_agent`) is the dock, the ACP client and everything else. Without AnvilMcp it still opens sessions, without the `godot.*` tools, and passes the agent the [third-party MCP servers](Settings.md) you set up, such as another Godot MCP server.
-- `addons/forge_anvil_common` is code both use. It comes in both zips and is not a plugin.
+- **AnvilMcp** (`addons/anvil_mcp`, in [its own repository](https://github.com/dannroda/anvil-mcp)) is the MCP server with the `godot.*` tools. Without the harness it works the same with any agent that speaks MCP.
+- **ForgeAgent** (`addons/forge_agent`) is the dock, the ACP client and everything else. It requires AnvilMcp: if it's missing, or its version is outside the range it accepts, it doesn't load and offers to download a compatible AnvilMcp release; if it's disabled, it enables it.
+- `addons/anvil_mcp/common` is code both use. It comes inside AnvilMcp and is not a plugin.
 
-When both are there, the harness hooks into AnvilMcp inside the editor: each tab's permission cards, undo from the chat, @-mentions and the game chip come from there. If AnvilMcp is disabled, the harness lets go of it and takes it back when it's enabled again. A session opened in between gets the tools only when it's reopened.
+The harness hooks into AnvilMcp inside the editor: each tab's permission cards, undo from the chat, @-mentions and the game chip come from there. If AnvilMcp is disabled, the harness lets go of it and takes it back when it's enabled again. A session opened in between gets the tools only when it's reopened.
 
 ### AnvilMcp with another agent
 

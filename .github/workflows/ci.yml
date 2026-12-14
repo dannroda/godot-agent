@@ -28,6 +28,8 @@ jobs:
         group: [unit, game, editor]
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - uses: actions/cache@v6
         with:
@@ -208,6 +210,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Check docs/wiki links
         run: python3 .github/scripts/wiki.py --check
@@ -218,6 +222,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Check CONSTRAINTS.md rules
         run: python3 .github/scripts/health.py --check
@@ -228,6 +234,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - uses: actions/setup-dotnet@v4
         with:

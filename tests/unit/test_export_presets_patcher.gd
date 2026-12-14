@@ -81,8 +81,8 @@ func test_patch_presets() -> void:
 
 	var cfg := ConfigFile.new()
 	cfg.load(path)
-	assert_eq(cfg.get_value("preset.1", "exclude_filter"), "*.psd, docs/*, addons/forge_agent/*, addons/anvil_mcp/*, addons/forge_anvil_common/*", "conserva el filtro previo")
-	assert_eq(cfg.get_value("preset.2", "exclude_filter"), "res://addons/forge_agent/**, addons/anvil_mcp/*, addons/forge_anvil_common/*", "al que ya excluye el agente le suma AnvilMcp y la librería")
+	assert_eq(cfg.get_value("preset.1", "exclude_filter"), "*.psd, docs/*, addons/forge_agent/*, addons/anvil_mcp/*", "conserva el filtro previo")
+	assert_eq(cfg.get_value("preset.2", "exclude_filter"), "res://addons/forge_agent/**, addons/anvil_mcp/*", "al que ya excluye el agente le suma AnvilMcp (con la librería adentro)")
 	assert_eq(cfg.get_value("preset.0.options", "binary_format/embed_pck"), false, "conserva las opciones")
 	assert_eq(cfg.get_value("preset.1", "platform"), "Web", "conserva el resto")
 

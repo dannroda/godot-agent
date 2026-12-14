@@ -9,7 +9,7 @@ extends RefCounted
 ## - arrays tipados (Array[ItemData]) elemento por elemento;
 ## - enums por número o por nombre.
 
-const SafeLiteral := preload("res://addons/forge_anvil_common/core/safe_literal.gd")
+const SafeLiteral := preload("res://addons/anvil_mcp/common/core/safe_literal.gd")
 
 ## Resultado: `{ok: bool, value: Variant, error: String}`.
 static func coerce(target: Object, property: String, value: Variant) -> Dictionary:

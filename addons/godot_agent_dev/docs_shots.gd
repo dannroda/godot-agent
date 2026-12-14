@@ -9,7 +9,7 @@ extends RefCounted
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 const DOCK_SCRIPT := "res://addons/forge_agent/ui/dock/agent_dock.gd"
 const PLAN_VIEW_SCRIPT := "res://addons/forge_agent/ui/dock/entries/plan_approval_view.gd"

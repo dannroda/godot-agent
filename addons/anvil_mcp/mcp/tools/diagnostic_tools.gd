@@ -5,23 +5,23 @@ extends RefCounted
 ## compila con build_extension (m19-01), se prueba en un Godot aparte con test_extension (m19-02) y
 ## se lleva al juego con install_extension (m19-05), que la deja preparada para el próximo reinicio.
 
-const ProtectedPaths := preload("res://addons/forge_anvil_common/core/protected_paths.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const CameraViews := preload("res://addons/forge_anvil_common/playtest/runtime/camera_views.gd")
+const ProtectedPaths := preload("res://addons/anvil_mcp/common/core/protected_paths.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const CameraViews := preload("res://addons/anvil_mcp/common/playtest/runtime/camera_views.gd")
 ## Lado más largo de cada vista de capture_editor_viewport desde otra cámara.
 const CAPTURE_MAX_SIDE := 1280
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const ErrorCollector := preload("res://addons/forge_anvil_common/editor/error_collector.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const ErrorCollector := preload("res://addons/anvil_mcp/common/editor/error_collector.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 const EditorAccess := preload("../editor_access.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const CsharpBuild := preload("res://addons/forge_anvil_common/core/csharp_build.gd")
-const NativeBuild := preload("res://addons/forge_anvil_common/core/native_build.gd")
-const NativeTest := preload("res://addons/forge_anvil_common/core/native_test.gd")
-const SupervisorClient := preload("res://addons/forge_anvil_common/supervisor/supervisor_client.gd")
-const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
-const ExtensionSnapshot := preload("res://addons/forge_anvil_common/supervisor/extension_snapshot.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const CsharpBuild := preload("res://addons/anvil_mcp/common/core/csharp_build.gd")
+const NativeBuild := preload("res://addons/anvil_mcp/common/core/native_build.gd")
+const NativeTest := preload("res://addons/anvil_mcp/common/core/native_test.gd")
+const SupervisorClient := preload("res://addons/anvil_mcp/common/supervisor/supervisor_client.gd")
+const NativeInstall := preload("res://addons/anvil_mcp/common/core/native_install.gd")
+const ExtensionSnapshot := preload("res://addons/anvil_mcp/common/supervisor/extension_snapshot.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 const CHECKER_SCRIPT := "res://addons/anvil_mcp/mcp/tools/script_checker.gd"
 const MAX_SCRIPTS := 400

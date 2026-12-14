@@ -44,7 +44,7 @@ def make_project(name):
     path = os.path.join(WORK, name)
     os.makedirs(os.path.join(path, "addons"))
     os.makedirs(os.path.join(path, "sub/dir"))
-    for addon in ("anvil_mcp", "forge_anvil_common"):
+    for addon in ("anvil_mcp",):
         shutil.copytree(os.path.join(ROOT, "addons", addon), os.path.join(path, "addons", addon))
     major_minor = subprocess.run([GODOT, "--version"], capture_output=True, text=True).stdout.strip().split(".")[:2]
     with open(os.path.join(path, "project.godot"), "w") as f:
@@ -64,7 +64,7 @@ def make_project(name):
 def install_shim(project):
     with open(os.path.join(project, "install.gd"), "w") as f:
         f.write('extends SceneTree\nfunc _initialize() -> void:\n'
-                '\tprint("ARGS=", JSON.stringify(load("res://addons/forge_anvil_common/mcp/stdio_shim_installer.gd").shim_args()))\n\tquit()\n')
+                '\tprint("ARGS=", JSON.stringify(load("res://addons/anvil_mcp/common/mcp/stdio_shim_installer.gd").shim_args()))\n\tquit()\n')
     out = subprocess.run([GODOT, "--headless", "--no-header", "--path", project, "--script", "res://install.gd"],
                          env=ENV, capture_output=True, text=True, timeout=120).stdout
     line = next((l for l in out.splitlines() if l.startswith("ARGS=")), "ARGS=[]")

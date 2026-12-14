@@ -5,7 +5,7 @@ extends RefCounted
 
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
 const AgentTheme := preload("../agent_theme.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 ## Dos reinicios a menos de esto son el mismo ciclo: el /usage del CLI lo da al minuto y los turnos, al segundo.
 const CYCLE_SLACK_S := 3600

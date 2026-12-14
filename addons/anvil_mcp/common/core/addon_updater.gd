@@ -1,8 +1,9 @@
 @tool
 extends Node
-## Actualizaciones del addon (m7-38): busca el último release en GitHub, baja su zip, lo extrae en
-## user:// y reemplaza addons/forge_agent y addons/forge_anvil_common, y addons/anvil_mcp si está (con el
-## zip de AnvilMcp del mismo release, D63). Después el editor se reinicia (lo hace el plugin). La
+## Actualizaciones del addon (m7-38): busca el último release de ForgeAgent en GitHub, baja su zip, lo
+## extrae en user:// y reemplaza addons/forge_agent. Desde la separación (m13-41) AnvilMcp, con la
+## librería común adentro, sale de su propio repo: si hay un release más nuevo dentro del rango que
+## acepta la versión nueva del agente (ANVIL_VERSIONS de su anvil_installer.gd), se actualiza junto. Después el editor se reinicia (lo hace el plugin). La
 ## config del proyecto (project_config.tres) no viene en el zip y queda; si system_prompt.md o
 ## quota_patterns.txt cambian, la copia anterior se guarda aparte. En una copia de desarrollo (el
 ## addon es un symlink o está el plugin de dev) no se ofrece: ahí se actualiza con git.
@@ -10,13 +11,13 @@ extends Node
 const AddonVersion := preload("addon_version.gd")
 const AcpRegistry := preload("acp_registry.gd")
 
-const REPO := "dannroda/godot-agent"
+const REPO := "dannroda/forge-agent"
+const ANVIL_REPO := "dannroda/anvil-mcp"
 const API_RELEASES := "https://api.github.com/repos/%s/releases"
 const ADDON_DIR := "res://addons/forge_agent"
-## Los zips de cada release (m13-33): el del agente trae su carpeta y la librería común; el de AnvilMcp, la suya.
-const AGENT_ZIP_PREFIX := "godot-agent-harness-"
+## El zip de cada repo: forge-agent-vX.zip (hasta el release puente, godot-agent-harness-vX.zip) y anvil-mcp-vX.zip.
+const AGENT_ZIP_PREFIX := "forge-agent-"
 const ANVIL_ZIP_PREFIX := "anvil-mcp-"
-const AGENT_FOLDERS: PackedStringArray = ["forge_agent", "forge_anvil_common"]
 const ANVIL_FOLDER := "anvil_mcp"
 const STAGE_DIR := "user://godot_agent/update"
 ## Archivos de config que el usuario puede haber editado: si el release trae otra versión, la vieja
@@ -57,36 +58,49 @@ func check(include_prerelease: bool = false) -> Dictionary:
 	if not data is Array:
 		return {"release": {}, "error": "GitHub answered something unexpected."}
 	var release := pick_release(data, include_prerelease)
-	if release.is_empty() or compare_versions(release.version, AddonVersion.version()) <= 0:
+	if release.is_empty() or compare_versions(release.version, AddonVersion.agent_version()) <= 0:
 		return {"release": {}, "error": ""}
 	return {"release": release, "error": ""}
 
 
-## Baja los zips del release, los extrae y los valida. `{ok, dirs, error}`: `dirs` es carpeta del
-## addon → carpeta extraída (lista para install()). AnvilMcp va solo si está instalado.
+## Baja el zip del release, lo extrae y lo valida; si AnvilMcp está instalado y hay uno más nuevo que
+## acepta la versión nueva del agente, también. `{ok, dirs, error}`: `dirs` es carpeta del addon →
+## carpeta extraída (lista para install()).
 func download(release: Dictionary) -> Dictionary:
 	var stage := ProjectSettings.globalize_path(STAGE_DIR)
 	_remove_tree(stage)
 	DirAccess.make_dir_recursive_absolute(stage)
-	var zips := {"agent.zip": [str(release.zip_url), AGENT_FOLDERS]}
-	if DirAccess.dir_exists_absolute("res://addons/" + ANVIL_FOLDER):
-		if str(release.get("anvil_zip_url", "")).is_empty():
-			return {"ok": false, "dirs": {}, "error": "The release has no AnvilMcp zip."}
-		zips["anvil.zip"] = [str(release.anvil_zip_url), PackedStringArray([ANVIL_FOLDER])]
-	var dirs: Dictionary = {}
-	for zip_name: String in zips:
-		var zip_path := stage.path_join(zip_name)
-		_http.download_file = zip_path
-		var response := await _fetch(str(zips[zip_name][0]))
-		_http.download_file = ""
-		if not response.error.is_empty():
-			return {"ok": false, "dirs": {}, "error": response.error}
-		for folder: String in zips[zip_name][1]:
-			var extracted := extract(zip_path, stage.path_join("extracted").path_join(folder), str(release.version), folder)
-			if not extracted.ok:
-				return {"ok": false, "dirs": {}, "error": extracted.error}
-			dirs[folder] = extracted.dir
+	var staged := await _download_folder(str(release.zip_url), stage, "forge_agent", str(release.version))
+	if not staged.error.is_empty():
+		return {"ok": false, "dirs": {}, "error": staged.error}
+	var dirs := {"forge_agent": staged.dir}
+	var installed := _read_plugin_version("res://addons/%s/plugin.cfg" % ANVIL_FOLDER)
+	if installed.is_empty():
+		return {"ok": true, "dirs": dirs, "error": ""}
+	var accepted := anvil_range(FileAccess.get_file_as_string(str(staged.dir).path_join("anvil_installer.gd")))
+	var response := await _fetch(API_RELEASES % ANVIL_REPO + "?per_page=100")
+	var anvil := pick_anvil(_parse_json(response.body.get_string_from_utf8()) if response.error.is_empty() else [], accepted)
+	if anvil.is_empty() or compare_versions(str(anvil.version), installed) <= 0:
+		if accepted.size() == 2 and not in_range(installed, accepted):
+			return {"ok": false, "dirs": {}, "error": "ForgeAgent %s needs AnvilMcp %s to %s, and no release was found (%s)." % [release.version, accepted[0], accepted[1], response.error if not response.error.is_empty() else "none in range"]}
+		return {"ok": true, "dirs": dirs, "error": ""}
+	var anvil_staged := await _download_folder(str(anvil.zip_url), stage, ANVIL_FOLDER, str(anvil.version))
+	if not anvil_staged.error.is_empty():
+		return {"ok": false, "dirs": {}, "error": anvil_staged.error}
+	dirs[ANVIL_FOLDER] = anvil_staged.dir
 	return {"ok": true, "dirs": dirs, "error": ""}
+
+
+## `{dir, error}`.
+func _download_folder(url: String, stage: String, folder: String, version: String) -> Dictionary:
+	var zip_path := stage.path_join(folder + ".zip")
+	_http.download_file = zip_path
+	var response := await _fetch(url)
+	_http.download_file = ""
+	if not response.error.is_empty():
+		return {"dir": "", "error": response.error}
+	var extracted := extract(zip_path, stage.path_join("extracted").path_join(folder), version, folder)
+	return {"dir": extracted.dir, "error": extracted.error}
 
 
 # --- estático (testeable sin red) ----------------------------------------------------------------
@@ -117,13 +131,10 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 		if bool(item.get("prerelease", false)) and not include_prerelease:
 			continue
 		var zip_url := ""
-		var anvil_zip_url := ""
 		for asset: Variant in item.get("assets", []):
 			var asset_name := str(asset.get("name", "")) if asset is Dictionary else ""
 			if asset_name.ends_with(".zip") and asset_name.begins_with(AGENT_ZIP_PREFIX):
 				zip_url = str(asset.get("browser_download_url", ""))
-			elif asset_name.ends_with(".zip") and asset_name.begins_with(ANVIL_ZIP_PREFIX):
-				anvil_zip_url = str(asset.get("browser_download_url", ""))
 		if zip_url.is_empty():
 			continue
 		var tag := str(item.get("tag_name", ""))
@@ -132,7 +143,6 @@ static func pick_release(list: Array, include_prerelease: bool) -> Dictionary:
 			"tag": tag,
 			"notes": str(item.get("body", "")),
 			"zip_url": zip_url,
-			"anvil_zip_url": anvil_zip_url,
 			"html_url": str(item.get("html_url", "")),
 			"prerelease": bool(item.get("prerelease", false)),
 		}
@@ -175,6 +185,32 @@ static func extract(zip_path: String, dest: String, version: String, folder: Str
 	if compare_versions(found, version) != 0:
 		return {"ok": false, "dir": "", "error": "The zip is version %s, not %s." % [found, version]}
 	return {"ok": true, "dir": dest, "error": ""}
+
+
+## El rango [mínima, tope) de ANVIL_VERSIONS en el texto de anvil_installer.gd, o [] si no está.
+static func anvil_range(installer_source: String) -> PackedStringArray:
+	var regex := RegEx.create_from_string('ANVIL_VERSIONS[^=\\n]*=\\s*(?:PackedStringArray\\()?\\[\\s*"([^"]+)"\\s*,\\s*"([^"]+)"')
+	var found := regex.search(installer_source)
+	return PackedStringArray([found.get_string(1), found.get_string(2)]) if found else PackedStringArray()
+
+
+static func in_range(version: String, accepted: PackedStringArray) -> bool:
+	return accepted.size() == 2 and compare_versions(version, accepted[0]) >= 0 and compare_versions(version, accepted[1]) < 0
+
+
+## El release estable más nuevo de AnvilMcp dentro de `accepted`, con su zip: {version, zip_url} o {}.
+static func pick_anvil(list: Variant, accepted: PackedStringArray) -> Dictionary:
+	var best: Dictionary = {}
+	for item: Variant in (list if list is Array else []):
+		if not item is Dictionary or bool(item.get("draft", false)) or bool(item.get("prerelease", false)):
+			continue
+		var version := str(item.get("tag_name", "")).trim_prefix("v")
+		if not in_range(version, accepted):
+			continue
+		for asset: Variant in item.get("assets", []):
+			if asset is Dictionary and str(asset.get("name", "")) == "%sv%s.zip" % [ANVIL_ZIP_PREFIX, version] and (best.is_empty() or compare_versions(version, best.version) > 0):
+				best = {"version": version, "zip_url": str(asset.get("browser_download_url", ""))}
+	return best
 
 
 static func _read_plugin_version(path: String) -> String:

@@ -5,7 +5,7 @@ extends "test_case.gd"
 
 const RestartResume := preload("res://addons/forge_agent/session/restart_resume.gd")
 const DiagnosticTools := preload("res://addons/anvil_mcp/mcp/tools/diagnostic_tools.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 
 
 func test_save_and_take_once() -> void:

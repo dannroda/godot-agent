@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/dannroda/godot-agent/main/docs/images/logo.svg" alt="" width="96">
+<img src="https://raw.githubusercontent.com/dannroda/forge-agent/main/docs/images/logo.svg" alt="" width="96">
 
 # Godot Agent Harness wiki
 
@@ -27,4 +27,4 @@ Godot Agent Harness puts a coding agent inside the Godot editor. The agent runs 
 - It never reads the agent's credentials. From its configuration it reads only what it needs: for example the email Claude Code keeps there, to label accounts in the agent menu.
 - The MCP server listens only on `127.0.0.1`, with a token that changes on every start.
 - Nothing from the addon reaches an exported game.
-- No telemetry. What goes to the agent and its provider, what the addon stores and how to delete it: [Privacy and data use](https://github.com/dannroda/godot-agent/blob/main/PRIVACY.md).
+- No telemetry. What goes to the agent and its provider, what the addon stores and how to delete it: [Privacy and data use](https://github.com/dannroda/forge-agent/blob/main/PRIVACY.md).

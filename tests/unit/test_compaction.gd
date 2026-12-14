@@ -6,7 +6,7 @@ const SessionModel := preload("res://addons/forge_agent/session/session_model.gd
 const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 const SessionHistory := preload("res://addons/forge_agent/session/session_history.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
 const FIXTURE := "res://tests/fixtures/acp/compaction_0106.json"
 
 

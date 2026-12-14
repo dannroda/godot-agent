@@ -8,9 +8,9 @@ extends RefCounted
 ## `wait()` corta el build y lo espera: el plugin la llama al deshabilitarse (si el editor se cierra
 ## con el worker andando, Godot aborta).
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const ProjectIndex := preload("res://addons/forge_anvil_common/completion/project_index.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const ProjectIndex := preload("res://addons/anvil_mcp/common/completion/project_index.gd")
 const ProjectMap := preload("../project_map.gd")
 
 ## Cuántos nombres del foco entran en el encabezado; el resto se cuenta.

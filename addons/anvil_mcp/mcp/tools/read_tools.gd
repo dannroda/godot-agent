@@ -3,13 +3,13 @@ extends RefCounted
 ## Tools de lectura (grupo read, spec §6): project_info, list_files, find_in_files, scene_tree,
 ## get_node, editor_state y dependencies. Devuelven texto compacto pensado para el modelo, no JSON crudo.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 const SceneAccess := preload("scene_access.gd")
 const SceneEditTools := preload("scene_edit_tools.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
-const NativeInstall := preload("res://addons/forge_anvil_common/core/native_install.gd")
-const SupervisorState := preload("res://addons/forge_anvil_common/supervisor/supervisor_state.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
+const NativeInstall := preload("res://addons/anvil_mcp/common/core/native_install.gd")
+const SupervisorState := preload("res://addons/anvil_mcp/common/supervisor/supervisor_state.gd")
 const ImageHeader := preload("image_header.gd")
 const FileTools := preload("file_tools.gd")
 

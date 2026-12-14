@@ -3,7 +3,7 @@ extends "test_case.gd"
 
 const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 const ToolRegistry := preload("res://addons/anvil_mcp/mcp/tool_registry.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 
 
 ## m13-29: la línea de una máquina en el tooltip del encabezado.
@@ -53,7 +53,7 @@ func test_git_and_terminal_mentions() -> void:
 	assert_eq(found.map(func(m: Dictionary) -> String: return "%s|%s" % [m.kind, m.arg]), ["changes|", "commit|3f2a91b", "terminal|term-1"], "solo un sha hexadecimal llega a git")
 	if OS.execute("git", ["--version"]) != 0:
 		return
-	const AddonUpdater := preload("res://addons/forge_anvil_common/core/addon_updater.gd")
+	const AddonUpdater := preload("res://addons/anvil_mcp/common/core/addon_updater.gd")
 	const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 	const SessionController := preload("res://addons/forge_agent/session/session_controller.gd")
 	var root := ProjectSettings.globalize_path("user://unit_tests/git_mentions")

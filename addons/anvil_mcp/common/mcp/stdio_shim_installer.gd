@@ -8,7 +8,7 @@ extends RefCounted
 
 const AcpRegistry := preload("../core/acp_registry.gd")
 
-const SHIM_SOURCE := "res://addons/forge_anvil_common/mcp/mcp_stdio_shim.gd"
+const SHIM_SOURCE := "res://addons/anvil_mcp/common/mcp/mcp_stdio_shim.gd"
 const SHIM_DIR := "godot_agent/mcp_shim"
 ## La carpeta de antes (por proyecto, con --path): se mantiene al día si existe, así las configs que la
 ## nombran también encuentran el editor solas.

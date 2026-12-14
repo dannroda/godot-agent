@@ -2,7 +2,7 @@ extends "test_case.gd"
 ## Matriz de permisos (spec §7).
 
 const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")
 
 const M := SessionModel.HarnessMode

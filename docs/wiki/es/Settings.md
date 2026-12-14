@@ -110,7 +110,7 @@ Como red de seguridad, por si exportás con el plugin deshabilitado, agregá `ad
 
 ## Actualizar el addon
 
-Al abrir el editor (como mucho una vez por día), el addon mira los [releases](https://github.com/dannroda/godot-agent/releases) de GitHub. Si hay una versión más nueva, aparece un aviso arriba del dock:
+Al abrir el editor (como mucho una vez por día), el addon mira los [releases](https://github.com/dannroda/forge-agent/releases) de GitHub. Si hay una versión más nueva, aparece un aviso arriba del dock:
 
 - **Novedades**: las notas del release.
 - **Actualizar**: después de confirmar, baja el release, comprueba que el zip sea esa versión, guarda las escenas abiertas, cierra la sesión del agente, reemplaza `addons/forge_agent/` y reinicia el editor. Cuando vuelve el editor, las pestañas del agente se abren de nuevo con su sesión, como con **Reiniciar y retomar**.

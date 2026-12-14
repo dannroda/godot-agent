@@ -8,8 +8,8 @@ extends RefCounted
 ## un Thread para no trabar el editor. Todo se limita a la carpeta del proyecto (pathspec `.`) y
 ## excluye `.godot/`, aunque el repo no lo ignore (D24).
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
-const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
+const TurnChecks := preload("res://addons/anvil_mcp/common/core/turn_checks.gd")
 
 const GIT_TIMEOUT_S := 60.0
 

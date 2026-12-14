@@ -1,7 +1,7 @@
 extends "test_case.gd"
 ## Analizador seguro de literales sin str_to_var().
 
-const SafeLiteral := preload("res://addons/forge_anvil_common/core/safe_literal.gd")
+const SafeLiteral := preload("res://addons/anvil_mcp/common/core/safe_literal.gd")
 
 
 func test_valid_constructors_and_json() -> void:

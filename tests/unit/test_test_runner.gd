@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## godot.run_tests (m16-26): qué runner se usa, los argumentos de GUT, gdUnit4 y un comando propio,
 ## los XML JUnit de los dos, el resultado para el agente y una corrida de punta a punta.
 
-const TestRunner := preload("res://addons/forge_anvil_common/core/test_runner.gd")
-const TurnChecks := preload("res://addons/forge_anvil_common/core/turn_checks.gd")
+const TestRunner := preload("res://addons/anvil_mcp/common/core/test_runner.gd")
+const TurnChecks := preload("res://addons/anvil_mcp/common/core/turn_checks.gd")
 const TestTools := preload("res://addons/anvil_mcp/mcp/tools/test_tools.gd")
 const TurnChecksEditor := preload("res://addons/forge_agent/ui/settings/turn_checks_editor.gd")
 

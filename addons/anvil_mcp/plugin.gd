@@ -17,7 +17,12 @@ const KEY_EXTERNAL_MODE := "anvil_mcp/external_mode"
 const KEY_APPROVED := "godot_agent/security/approved_commands"
 ## El idioma elegido en el agente, si está; si no, el del editor (I18n es de la librería común).
 const KEY_LANGUAGE := "godot_agent/ui/language"
-const I18N_PATH := "res://addons/forge_anvil_common/core/i18n.gd"
+const I18N_PATH := "res://addons/anvil_mcp/common/core/i18n.gd"
+## Hasta 0.6.x la librería común estaba en addons/forge_anvil_common/. El zip del agente trae ahí solo
+## version.cfg (para el updater de 0.6.x) y acá se borra la carpeta, salvo que la maneje godot-manager:
+## su plugins.lock la lista y la saca él en la próxima actualización.
+const OLD_COMMON := "addons/forge_anvil_common"
+const UPDATER_PATH := "res://addons/anvil_mcp/common/core/addon_updater.gd"
 ## Ajustes del proyecto (Project Settings, «Avanzado»): [clave, valor por defecto, hint, hint_string].
 const PROJECT_SETTINGS: Array = [
 	["anvil_mcp/tools/max_output_chars", 20000, PROPERTY_HINT_RANGE, "1000,200000,1000"],
@@ -55,6 +60,8 @@ func _enter_tree() -> void:
 		if settings.has_setting(key):
 			editor_language = str(settings.get_setting(key))
 			break
+	if remove_old_common():
+		EditorInterface.get_resource_filesystem().scan.call_deferred()
 	load(I18N_PATH).setup(str(settings.get_setting(KEY_LANGUAGE)) if settings.has_setting(KEY_LANGUAGE) else "", editor_language)
 	anvil = load(ANVIL_PATH).new(self)
 	anvil.port = clampi(int(settings.get_setting(KEY_PORT)), 0, 65535)
@@ -286,3 +293,14 @@ func _build() -> bool:
 
 func _get_plugin_name() -> String:
 	return "AnvilMcp"
+
+
+## Borra la carpeta vieja de la librería común (OLD_COMMON) en `root`. true si la borró.
+static func remove_old_common(root: String = "res://") -> bool:
+	var dir := root.path_join(OLD_COMMON)
+	if not DirAccess.dir_exists_absolute(dir) or DirAccess.open(root).is_link(OLD_COMMON):
+		return false
+	if FileAccess.get_file_as_string(root.path_join("plugins.lock")).contains(OLD_COMMON + "/"):
+		return false
+	load(UPDATER_PATH)._remove_tree(ProjectSettings.globalize_path(dir))
+	return not DirAccess.dir_exists_absolute(dir)

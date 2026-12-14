@@ -10,9 +10,9 @@ const SessionModel := preload("res://addons/forge_agent/session/session_model.gd
 const PermissionPolicy := preload("res://addons/forge_agent/session/permission_policy.gd")
 const PermissionRequest := preload("res://addons/forge_agent/session/permission_request.gd")
 const ChatEntry := preload("res://addons/forge_agent/session/chat_entry.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
 
 const M := SessionModel.HarnessMode
 

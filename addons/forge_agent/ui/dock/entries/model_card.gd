@@ -12,9 +12,9 @@ extends VBoxContainer
 ## queda con su miniatura y un botón para volver a verla en 3D. Las de una sesión reanudada arrancan
 ## con la miniatura sola.
 
-const ModelPreview := preload("res://addons/forge_anvil_common/mcp/model_preview.gd")
+const ModelPreview := preload("res://addons/anvil_mcp/common/mcp/model_preview.gd")
 const AgentTheme := preload("../../agent_theme.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const EditorWindows := preload("../../editor_windows.gd")
 
 ## Grupo de las tarjetas con un modelo cargado (se cuentan entre todos los chats abiertos).

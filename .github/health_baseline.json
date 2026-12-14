@@ -1,5 +1,8 @@
 {
  "dead": {
+  "addons/anvil_mcp/common/core/native_install.gd::func _arch": 1,
+  "addons/anvil_mcp/common/supervisor/restart_guard.gd::const NODE_NAME": 1,
+  "addons/anvil_mcp/common/supervisor/supervisor_state.gd::const GOOD_DIR": 1,
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_CONST": 1,
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_SIGNAL": 1,
   "addons/anvil_mcp/mcp/gdscript_outline.gd::const KIND_VAR": 1,
@@ -17,13 +20,11 @@
   "addons/forge_agent/session/session_model.gd::func supports_embedded_context": 1,
   "addons/forge_agent/ui/dock/agent_dock.gd::const SPECIAL_MENTIONS": 1,
   "addons/forge_agent/ui/dock/entries/user_message_view.gd::func is_expanded": 1,
-  "addons/forge_agent/ui/markdown/markdown_bbcode.gd::const FENCES": 1,
-  "addons/forge_anvil_common/core/native_install.gd::func _arch": 1,
-  "addons/forge_anvil_common/supervisor/restart_guard.gd::const NODE_NAME": 1,
-  "addons/forge_anvil_common/supervisor/supervisor_state.gd::const GOOD_DIR": 1
+  "addons/forge_agent/ui/markdown/markdown_bbcode.gd::const FENCES": 1
  },
  "dispatch": {},
  "duplicate": {
+  "addons/anvil_mcp/common/core/addon_updater.gd | addons/anvil_mcp/common/core/native_install.gd": 2,
   "addons/anvil_mcp/mcp/editor_access.gd | addons/forge_agent/ui/editor_context.gd": 5,
   "addons/anvil_mcp/mcp/playtest_state.gd | addons/forge_agent/session/playtest_state.gd": 4,
   "addons/anvil_mcp/mcp/tools/animation_tools.gd | addons/anvil_mcp/mcp/tools/tilemap_tools.gd": 5,
@@ -34,12 +35,11 @@
   "addons/forge_agent/ui/dock/entries/elicitation_view.gd | addons/forge_agent/ui/dock/entries/plan_approval_view.gd": 1,
   "addons/forge_agent/ui/dock/entries/plan_view.gd | addons/forge_agent/ui/dock/entries/tool_group_view.gd": 3,
   "addons/forge_agent/ui/settings/completion_settings_page.gd | addons/forge_agent/ui/settings/settings_dialog.gd": 1,
-  "addons/forge_agent/ui/settings/hooks_editor.gd | addons/forge_agent/ui/settings/turn_checks_editor.gd": 5,
-  "addons/forge_anvil_common/core/addon_updater.gd | addons/forge_anvil_common/core/native_install.gd": 2
+  "addons/forge_agent/ui/settings/hooks_editor.gd | addons/forge_agent/ui/settings/turn_checks_editor.gd": 5
  },
  "file-size": {
   "addons/anvil_mcp/mcp/tools/run_tools.gd": 1559,
-  "addons/forge_agent/agent_plugin.gd": 3043,
+  "addons/forge_agent/agent_plugin.gd": 3042,
   "addons/forge_agent/oneshot/oneshot_run.gd": 2244,
   "addons/forge_agent/session/session_controller.gd": 2847,
   "addons/forge_agent/session/session_model.gd": 1167,
@@ -49,11 +49,15 @@
   "addons/forge_agent/ui/settings/settings_dialog.gd": 1518
  },
  "func-size": {
+  "addons/anvil_mcp/common/completion/project_index.gd::build": 89,
+  "addons/anvil_mcp/common/core/native_install.gd::check": 90,
+  "addons/anvil_mcp/common/core/native_install.gd::plan": 104,
+  "addons/anvil_mcp/common/review/regressions_workflow.gd::workflow_text": 95,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::_run_scene": 124,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::normalize_steps": 112,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::tools": 118,
   "addons/anvil_mcp/mcp/tools/value_coercion.gd::convert_value": 115,
-  "addons/forge_agent/agent_plugin.gd::_enter_tree": 249,
+  "addons/forge_agent/agent_plugin.gd::_enter_tree": 248,
   "addons/forge_agent/agent_plugin.gd::_exit_tree": 105,
   "addons/forge_agent/agent_plugin.gd::_on_dock_action": 112,
   "addons/forge_agent/oneshot/oneshot_run.gd::start": 93,
@@ -77,11 +81,7 @@
   "addons/forge_agent/ui/settings/completion_settings_page.gd::_build": 104,
   "addons/forge_agent/ui/settings/hooks_editor.gd::_add_row": 112,
   "addons/forge_agent/ui/settings/settings_dialog.gd::_build_agents": 84,
-  "addons/forge_agent/ui/turn_changes_dialog.gd::_hunk_card": 95,
-  "addons/forge_anvil_common/completion/project_index.gd::build": 89,
-  "addons/forge_anvil_common/core/native_install.gd::check": 90,
-  "addons/forge_anvil_common/core/native_install.gd::plan": 104,
-  "addons/forge_anvil_common/review/regressions_workflow.gd::workflow_text": 95
+  "addons/forge_agent/ui/turn_changes_dialog.gd::_hunk_card": 95
  },
  "layers": {
   "addons/forge_agent/acp/fs_handler.gd -> session/project_write_guard.gd": 1,
@@ -104,6 +104,12 @@
   "addons/forge_agent/session/session_coordinator.gd -> ui/agent_theme.gd": 1
  },
  "nesting": {
+  "addons/anvil_mcp/common/completion/project_index.gd::_parse_scene": 6,
+  "addons/anvil_mcp/common/core/native_install.gd::referenced_paths": 6,
+  "addons/anvil_mcp/common/core/test_runner.gd::parse_junit": 6,
+  "addons/anvil_mcp/common/editor/error_collector.gd::_collect_debugger": 6,
+  "addons/anvil_mcp/common/playtest/mutation/scene_sabotage.gd::_collect": 6,
+  "addons/anvil_mcp/common/playtest/regression_cli.gd::_run_mutant": 6,
   "addons/anvil_mcp/mcp/tools/project_tools.gd::parse_event": 6,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::_expand_text_steps": 6,
   "addons/anvil_mcp/mcp/tools/run_tools.gd::normalize_steps": 6,
@@ -119,13 +125,7 @@
   "addons/forge_agent/ui/dock/agent_dock.gd::_open_recipe_form": 6,
   "addons/forge_agent/ui/dock/entries/elicitation_view.gd::_build_fields": 8,
   "addons/forge_agent/ui/dock/entries/tool_group_view.gd::_refresh_extra": 7,
-  "addons/forge_agent/ui/image_viewer.gd::_on_canvas_input": 6,
-  "addons/forge_anvil_common/completion/project_index.gd::_parse_scene": 6,
-  "addons/forge_anvil_common/core/native_install.gd::referenced_paths": 6,
-  "addons/forge_anvil_common/core/test_runner.gd::parse_junit": 6,
-  "addons/forge_anvil_common/editor/error_collector.gd::_collect_debugger": 6,
-  "addons/forge_anvil_common/playtest/mutation/scene_sabotage.gd::_collect": 6,
-  "addons/forge_anvil_common/playtest/regression_cli.gd::_run_mutant": 6
+  "addons/forge_agent/ui/image_viewer.gd::_on_canvas_input": 6
  },
  "process-wait": {
   "addons/anvil_mcp/mcp/tools/diagnostic_tools.gd": 1,

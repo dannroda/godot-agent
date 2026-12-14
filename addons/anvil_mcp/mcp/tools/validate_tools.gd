@@ -4,9 +4,9 @@ extends RefCounted
 ## que no se cruzan), TileMapLayers (sin TileSet, celdas que el TileSet no tiene, tiles sin colisión) y
 ## la estructura de escenas (m14-09). El agente los corre después de tocar algo para verificarse.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
-const UntrustedText := preload("res://addons/forge_anvil_common/mcp/untrusted_text.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
+const UntrustedText := preload("res://addons/anvil_mcp/common/mcp/untrusted_text.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const SceneAccess := preload("scene_access.gd")
 const EditorAccess := preload("../editor_access.gd")
 

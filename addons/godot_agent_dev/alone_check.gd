@@ -7,7 +7,7 @@ extends RefCounted
 ##   de escritura preguntarían en un diálogo del editor: el check pone un authorizer que aprueba.
 
 const McpCheck := preload("mcp_check.gd")
-const AgentProcess := preload("res://addons/forge_anvil_common/transport/agent_process.gd")
+const AgentProcess := preload("res://addons/anvil_mcp/common/transport/agent_process.gd")
 const AgentProfile := preload("res://addons/forge_agent/core/agent_profile.gd")
 const FORGE := "forge_agent"
 const ANVIL := "anvil_mcp"

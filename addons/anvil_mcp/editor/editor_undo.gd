@@ -5,7 +5,7 @@ extends RefCounted
 ## desincroniza la pila del manager. Por eso se usa la opción Undo del menú del editor (la misma
 ## que Ctrl+Z), y solo si la acción del agente sigue siendo la última de su escena y de la global.
 
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 const GLOBAL_HISTORY := 0
 

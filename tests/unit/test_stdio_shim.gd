@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Cómo elige el shim stdio el editor (m13-37): el proyecto del agente, el más nuevo con ventana, el
 ## elegido con `editors`. El recorrido con procesos de verdad está en tests/shim_discovery_check.py.
 
-const Shim := preload("res://addons/forge_anvil_common/mcp/mcp_stdio_shim.gd")
-const StdioShimInstaller := preload("res://addons/forge_anvil_common/mcp/stdio_shim_installer.gd")
+const Shim := preload("res://addons/anvil_mcp/common/mcp/mcp_stdio_shim.gd")
+const StdioShimInstaller := preload("res://addons/anvil_mcp/common/mcp/stdio_shim_installer.gd")
 
 
 func _editor(pid: int, project: String, started: int, offline: bool = false) -> Dictionary:

@@ -4,7 +4,7 @@ extends "test_case.gd"
 const AgentDock := preload("res://addons/forge_agent/ui/dock/agent_dock.gd")
 const OneShotRun := preload("res://addons/forge_agent/oneshot/oneshot_run.gd")
 const GodotAddonsTab := preload("res://addons/forge_agent/ui/extensions/godot_addons_tab.gd")
-const McpStdioShim := preload("res://addons/forge_anvil_common/mcp/mcp_stdio_shim.gd")
+const McpStdioShim := preload("res://addons/anvil_mcp/common/mcp/mcp_stdio_shim.gd")
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
 const TestTools := preload("res://addons/anvil_mcp/mcp/tools/test_tools.gd")
 const SessionModel := preload("res://addons/forge_agent/session/session_model.gd")

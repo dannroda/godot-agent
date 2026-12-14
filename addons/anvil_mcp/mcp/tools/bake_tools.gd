@@ -10,9 +10,9 @@ extends RefCounted
 ##   por su lugar. El editor escribe el archivo junto a la escena (.lmbake + .exr, .occ) y no lo deja en
 ##   el historial de deshacer: el informe dice qué archivos escribió.
 
-const McpTool := preload("res://addons/forge_anvil_common/mcp/mcp_tool.gd")
+const McpTool := preload("res://addons/anvil_mcp/common/mcp/mcp_tool.gd")
 const WriteTargets := preload("../write_targets.gd")
-const ToolGroups := preload("res://addons/forge_anvil_common/mcp/tool_groups.gd")
+const ToolGroups := preload("res://addons/anvil_mcp/common/mcp/tool_groups.gd")
 const SceneAccess := preload("scene_access.gd")
 const EditorUndo := preload("../../editor/editor_undo.gd")
 

@@ -2,8 +2,8 @@ extends "test_case.gd"
 ## Partes puras de run_scene (spec §6): normalización de los pasos de input y Output nuevo del panel.
 
 const RunTools := preload("res://addons/anvil_mcp/mcp/tools/run_tools.gd")
-const AgentLog := preload("res://addons/forge_anvil_common/core/agent_log.gd")
-const I18n := preload("res://addons/forge_anvil_common/core/i18n.gd")
+const AgentLog := preload("res://addons/anvil_mcp/common/core/agent_log.gd")
+const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 
 
 func test_normalize_steps() -> void:
@@ -175,8 +175,8 @@ func test_late_replies_are_dropped() -> void:
 
 ## Qué pausas del debugger son del código del harness y se siguen solas (m16-22).
 func test_is_harness_break() -> void:
-	assert_true(RunTools.is_harness_break("Cannot call method 'get_visible_rect' on a null value. (0 - res://addons/forge_anvil_common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "error en game_ui.gd")
+	assert_true(RunTools.is_harness_break("Cannot call method 'get_visible_rect' on a null value. (0 - res://addons/anvil_mcp/common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "error en game_ui.gd")
 	assert_false(RunTools.is_harness_break("Cannot call method 'queue_free' on a null value. (0 - res://player.gd:12 - at function: _ready)"), "error del juego")
-	assert_false(RunTools.is_harness_break("Breakpoint (0 - res://addons/forge_anvil_common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "un breakpoint no se sigue")
+	assert_false(RunTools.is_harness_break("Breakpoint (0 - res://addons/anvil_mcp/common/playtest/runtime/game_ui.gd:212 - at function: _on_screen)"), "un breakpoint no se sigue")
 	assert_false(RunTools.is_harness_break("Text with res://addons/forge_agent/ inside (0 - res://player.gd:3 - at function: f)"), "solo cuenta el frame de la pila, no el mensaje")
 	assert_false(RunTools.is_harness_break(""), "sin motivo")

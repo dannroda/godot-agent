@@ -3,12 +3,12 @@ extends "test_case.gd"
 ## cada proceso (--remote-debug, mosaico, headless, los del juego después de --), el entorno, el user://
 ## de cada instancia y el mapa sesión → instancia del debugger.
 
-const GameInstances := preload("res://addons/forge_anvil_common/playtest/game_instances.gd")
-const InstanceEnv := preload("res://addons/forge_anvil_common/playtest/runtime/instance_env.gd")
-const DeviceSim := preload("res://addons/forge_anvil_common/playtest/runtime/device_sim.gd")
-const RealGamepads := preload("res://addons/forge_anvil_common/playtest/real_gamepads.gd")
-const InstanceSessions := preload("res://addons/forge_anvil_common/playtest/instance_sessions.gd")
-const PlaytestAutoload := preload("res://addons/forge_anvil_common/playtest/playtest_autoload.gd")
+const GameInstances := preload("res://addons/anvil_mcp/common/playtest/game_instances.gd")
+const InstanceEnv := preload("res://addons/anvil_mcp/common/playtest/runtime/instance_env.gd")
+const DeviceSim := preload("res://addons/anvil_mcp/common/playtest/runtime/device_sim.gd")
+const RealGamepads := preload("res://addons/anvil_mcp/common/playtest/real_gamepads.gd")
+const InstanceSessions := preload("res://addons/anvil_mcp/common/playtest/instance_sessions.gd")
+const PlaytestAutoload := preload("res://addons/anvil_mcp/common/playtest/playtest_autoload.gd")
 
 const AREA := Rect2i(0, 0, 1920, 1040)
 
