@@ -2,7 +2,7 @@
 lockup (primera parte en negrita, segunda más tenue) y la bajada, con el texto pasado a trazos (Space
 Grotesk, OFL, la fuente de los lockups).
 
-Uso: python make_banner.py <SpaceGrotesk[wght].ttf> <carpeta de salida> [forge|anvil]
+Uso: python make_banner.py <SpaceGrotesk[wght].ttf> <carpeta de salida> [forge|anvil|plugins]
   Necesita fonttools (pip install fonttools). La fuente: github.com/google/fonts/tree/main/ofl/spacegrotesk.
   Escribe banner-en.svg y banner-es.svg.
 """
@@ -16,10 +16,21 @@ from fontTools.pens.transformPen import TransformPen
 W, H = 1280, 640
 BG, GRID, AXIS = "#1d212b", "#252a36", "#2c3242"
 TILE, AMBER, TEXT, MUTED = "#262b38", "#f0a85a", "#f1f2f5", "#a3aab8"
+# El ícono de godot-agent-plugins (el del selector de dann.com.ar, public/media/godot-agent-plugins.svg).
+PLUGINS = (
+    '<path d="M22.0 8.5 H63.5 L82.0 27.0 V86.5 A5 5 0 0 1 77.0 91.5 H22.0 A5 5 0 0 1 17.0 86.5 V13.5 A5 5 0 0 1 22.0 8.5 Z '
+    'M63.5 8.5 V27.0 H82.0" stroke="{steel}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>\n'
+    '<circle cx="32.0" cy="45.0" r="5.0" fill="{ember}"/>\n<circle cx="32.0" cy="60.5" r="5.0" fill="{ember}"/>\n'
+    '<circle cx="32.0" cy="76.0" r="5.0" fill="{ember}"/>\n'
+    '<path d="M43.5 45.0 H69.0 M43.5 60.5 H69.0 M43.5 76.0 H61.0" stroke="{steel}" stroke-width="4.4" stroke-linecap="round"/>'
+)
 PRODUCTS = {
     "forge": (FORGE, "Forge", "Agent", {
         "en": "A coding agent inside the Godot editor",
         "es": "Un agente de código dentro del editor de Godot",
+    }),
+    "plugins": (PLUGINS, "godot-agent", "-plugins", {
+        "en": "Skills that teach your coding agent Godot",
     }),
     "anvil": (ANVIL, "Anvil", "Mcp", {
         "en": "The Godot editor's tools for any MCP agent",
