@@ -4,6 +4,8 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-14
+
 ### Security
 
 - **No more `str_to_var()` on untrusted text.** Values coerced for tools and read by the playtest probe go through a literal parser that only accepts plain data.
