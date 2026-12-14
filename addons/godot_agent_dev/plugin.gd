@@ -2624,9 +2624,13 @@ func _finish(code: int, message: String) -> void:
 	print("[cycle-test] %s: %s" % ["PASS" if code == 0 else "FAIL", message])
 	# Un git de los checkpoints en curso (el snapshot de un turno): salir con su Thread vivo aborta el
 	# editor («Thread object is being destroyed…») y el check sale con 134 aunque haya pasado.
+	# Se piden varios frames seguidos sin git: el snapshot del fin de turno sale diferido y puede
+	# arrancar justo después de un frame con pending() en 0 (4.7.2 corrompía el heap al salir).
 	var deadline := Time.get_ticks_msec() + 10000
-	while GitCheckpoints.pending() > 0 and Time.get_ticks_msec() < deadline:
+	var idle_frames := 0
+	while idle_frames < 10 and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
+		idle_frames = idle_frames + 1 if GitCheckpoints.pending() == 0 else 0
 	_restore_external_editor()
 	get_tree().quit(code)
 
