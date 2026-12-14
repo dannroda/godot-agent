@@ -93,8 +93,8 @@ No se pueden medir bien con un script; quien revisa el cambio (humano o agente) 
    pasan la llamada.
 7. **Lo que se mueve conserva su manejo de errores y sus tests.** Partir un archivo gigante no
    cambia comportamiento; los tests de antes pasan sin tocarlos (salvo rutas de `preload`).
-8. **Tests en las dos versiones.** Un arreglo se prueba en la estable más nueva y en la versión de
-   desarrollo más nueva de Godot (hoy 4.7.2 y 4.8-rc1), y trae un test que falla sin el arreglo.
+8. **Tests en las dos versiones.** Un arreglo se prueba en la estable más nueva y en la
+   mínima soportada de Godot (hoy 4.8-stable y 4.7.2), y trae un test que falla sin el arreglo.
 
 ## Para un agente que trabaja acá
 

@@ -21,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # La mínima soportada, la estable actual y la rc de 4.8 (hasta que salga 4.8-stable).
-        godot: [4.7.2-stable, 4.8-rc1]
+        # La mínima soportada (4.7.2) y la estable más nueva (4.8).
+        godot: [4.7.2-stable, 4.8-stable]
         # Los checks en tres grupos que corren a la vez, de ~3,5 min cada uno en 4.7.2 (corridos uno tras
         # otro en un solo job eran ~10 min). Cada step corre solo en su grupo; los demás lo saltean.
         group: [unit, game, editor]

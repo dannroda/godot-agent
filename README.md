@@ -54,7 +54,7 @@ The [wiki](docs/wiki/en/Home.md) explains how the harness works and how to use e
 
 ## Requirements
 
-- **Godot 4.7 or newer.** Tested on 4.7.2, 4.8-rc1 and Godot .NET 4.7.2. The dock supports Godot 4.7.x and 4.8.x; the separate window targets the newest stable Godot.
+- **Godot 4.7 or newer.** Tested on 4.7.2, 4.8-stable and Godot .NET 4.7.2. The dock supports Godot 4.7.x and 4.8.x; the separate window targets the newest stable Godot.
   Known issue on Godot 4.7.2: saving a scene with preview (Ctrl+S) can make the engine print `Condition "p_I->data != this" is true` (`list.h`); in a project without the addon it appeared on every save. In sessions where an agent was changing the project, the editor sometimes crashed right after such a save. That crash was never seen without the addon; that it comes from the same engine error is likely but not confirmed. The addon's own saves skip the preview, but Ctrl+S belongs to the editor. Godot 4.8-beta2 and 4.8-beta3 still print the error; 4.8-beta2 didn't crash in 12 runs.
 - **For C# projects**, the .NET version of Godot and the .NET SDK (`dotnet`).
 - **An ACP agent.** For Claude Code:
@@ -140,7 +140,7 @@ The interface text is written in English in the code, wrapped in `I18n.t("…")`
 
 ### CI and releases
 
-- **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request, the unit tests, the ACP check, the One-shot check, the saved playtest regressions (from the command line) and the plugin enable/disable cycle run headless on Godot 4.7.2 and 4.8-rc1. On the same versions, an editor under Xvfb runs the game checks (`--godot-agent-run-test`), Review (`--godot-agent-review-test`), the notice for an error in a game you run by hand (`--godot-agent-run-error-test`), the script debugger tools (`--godot-agent-debug-test`) and editor ↔ disk sync (`--godot-agent-external-test`). The C# tests run on Godot .NET 4.7.2.
+- **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request, the unit tests, the ACP check, the One-shot check, the saved playtest regressions (from the command line) and the plugin enable/disable cycle run headless on Godot 4.7.2 and 4.8-stable. On the same versions, an editor under Xvfb runs the game checks (`--godot-agent-run-test`), Review (`--godot-agent-review-test`), the notice for an error in a game you run by hand (`--godot-agent-run-error-test`), the script debugger tools (`--godot-agent-debug-test`) and editor ↔ disk sync (`--godot-agent-external-test`). The C# tests run on Godot .NET 4.7.2.
 - **Release** (`.github/workflows/release.yml`): run it by hand from **Actions → Release → Run workflow**, choosing `patch`, `minor`, `major` or an exact `X.Y.Z`. It verifies that the latest push CI on `main` passed (waiting if it is still running), bumps `version` in both `plugin.cfg` and in `addons/forge_anvil_common/version.cfg` (always the same), commits "Release vX.Y.Z" to `main` with the tag `vX.Y.Z`, moves the **Unreleased** section of [`CHANGELOG.md`](CHANGELOG.md) under the new version, and publishes a GitHub release with the two zips (the harness and AnvilMcp, each with the common library) and that section as notes. The changelog and the release are in English: add an entry under **Unreleased** with each change (the release fails if it's empty).
 - The version lives in `addons/forge_anvil_common/version.cfg` (the `plugin.cfg` files repeat it for the editor): the ACP `clientInfo` and the MCP `serverInfo` read it from there.
 
