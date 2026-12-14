@@ -4,6 +4,21 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Security
+
+- **No more `str_to_var()` on untrusted text.** Values coerced for tools and read by the playtest probe go through a literal parser that only accepts plain data.
+- **Safer handling of external files and downloads.** Files from outside the project are no longer loaded with `ConfigFile.load`; ACP registry installs reject unsafe agent ids and versions, and `.tar` archives with links or paths outside their folder; the addon updater validates what it unpacks.
+- **One check for protected `res://` paths**, shared by every tool that writes.
+
+### Fixed
+
+- **Git, builds and the separate window no longer run on threads.** They run as child processes read from the main thread, so reloading an addon script while one is running can't crash the editor. Patches from checkpoints keep their exact output.
+- **Waits can't hang forever.** Every loop that waits on a frame has a deadline, and playtest steps are bounded.
+- **Races in running the game, running tests and the stdio shim**, now driven by explicit state machines.
+- **Closing the editor stops export tools**, and project tools must be `RefCounted`.
+- **Separate window:** actions that do nothing there are hidden.
+- Tested on Godot 4.8-stable (was 4.8-rc1) and 4.7.2.
+
 ## [0.6.6] - 2026-12-12
 
 ### Fixed
