@@ -13,6 +13,21 @@ The agent sees these tools as `godot.<name>` (Claude Code shows them as `mcp__go
 
 The extra ones are API docs (`class_info`, `search_api`), project settings, export, bake, the Asset Store, files, resources, tilemaps, animation, the physics and tilemap validators, the live game and its debugger, the profiler, GDExtension, sessions and the second opinion. They're the same tools, with the same permission: only how the agent finds them changes. With the compact list, tools/list goes from about 91,000 characters to about 28,000 (measured with the 89 tools of 0.1.25). The setting applies from the next session.
 
+**Code execution** (off by default, **Settings → Advanced** in ForgeAgent; `anvil_mcp/tools/code_mode` in Project Settings with AnvilMcp alone): instead of calling the tools one by one, with every result going through the agent's context, the agent writes a short snippet that calls them and gets back only what it prints and returns. The tool list then has just `godot.execute` (its description lists the core tools' parameters) and `godot.methods`.
+
+```gdscript
+var found = []
+for path in ["res://player.tscn", "res://enemy.tscn"]:
+	if godot.scene_tree({"scene": path}).contains("CollisionShape2D"):
+		found.append(path)
+return found
+```
+
+- The code is a restricted subset of GDScript, checked before it runs: variables, `if`, `for`, `return`, String, Array and Dictionary methods, a few functions (`str`, `len`, `min`, `max`, `range`, `print`, `JSON.stringify`…) and `godot.<tool>({…})`. No `func`, `while`, classes, Godot singletons, `load` or `self`: the code reaches only data and the tools.
+- Each tool call asks the same permission as when the agent calls it directly. If one fails, the run stops there; the calls before it stay done (no rollback, unlike `batch`).
+- Limits per run: 200 tool calls and 100,000 loop iterations. There is no memory limit: code that keeps doubling a string can still freeze the editor.
+- `godot.execute` is also in the normal and compact lists. The setting applies from the next session.
+
 The first column groups the tools by function. Each tool's permission group (the row of the [matrix](Modes-and-permissions.md#permissions) that decides whether it asks) is usually the one its name suggests; where it isn't, it's in parentheses. **What the agent can do (tools)…** shows it for every tool.
 
 | Group | Tool | What it does |
@@ -41,6 +56,7 @@ The first column groups the tools by function. Each tool's permission group (the
 | | `duplicate_node` | Copies a node with its children, script, groups and properties; next to the original or under another parent. |
 | | `add_node`, `set_properties`, `remove_node`, `reparent_node`, `rename_node`, `connect_signal`, `instantiate_scene`, `open_scene`, `save_scene` | Edits on open scenes, each one an undo step in the editor. `instantiate_scene` also instances an imported 3D model (`.glb`, `.gltf`, `.blend`, `.obj`) and places it with `position`, `rotation_degrees` and `scale` in the same step. |
 | | `batch` | Runs several `godot.*` tool steps in sequence with upfront validation, optional `dry_run: true`, and automatic LIFO rollback of prior undoable scene edits if any step fails. |
+| | `execute` | Runs a restricted GDScript snippet that calls `godot.*` tools as functions and returns only what it prints and returns (see **Code execution** above). Each call keeps its own permission. |
 | | `press_tool_button` | Presses a button that a `@tool` script added to the inspector with `@export_tool_button` (a bake, a generate), by its property name or its text, as if you clicked it. `get_node` lists a node's buttons. A button that awaits returns when it finishes; what it prints is in `get_output`. |
 | | `bake` | Bakes the open scene. `navigation` rebuilds NavigationRegion2D/3D from their geometry after the level changes, as one undo step. `lightmaps` (LightmapGI, needs Forward+ or Mobile) and `occluders` (OccluderInstance3D) press the editor's own Bake button, so the scene must be saved; the editor writes the `.lmbake`/`.exr` or `.occ` next to the scene and, as in the editor, they aren't undoable. |
 | Edit files | `create_scene`, `attach_script` | New scenes and scripts on disk (`.gd`, or `.cs` in Godot .NET, created as a partial class named like the file). `create_scene` also takes the root's script and properties (exported variables included), so a scene is never written by hand. |

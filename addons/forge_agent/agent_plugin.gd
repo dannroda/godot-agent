@@ -1165,6 +1165,8 @@ func _attach_anvil(anvil: Object) -> void:
 func _configure_anvil() -> void:
 	if _anvil and _project_config:
 		_anvil.configure(_project_config.max_output_chars, _project_config.max_image_side, _project_config.compact_tools, _project_config.project_tools_dir)
+		# set: un AnvilMcp anterior a la ejecución por código no tiene la propiedad y lo ignora.
+		_anvil.set(&"code_mode", _project_config.code_tools)
 
 
 func _connect_anvil(signal_name: StringName, callable: Callable) -> void:

@@ -18,7 +18,8 @@ class ScriptErrors extends Logger:
 	var _messages: PackedStringArray = []
 
 	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		if error_type != ERROR_TYPE_SCRIPT:
+		# El código del agente en godot.execute: sus errores son el resultado de la tool, no del test.
+		if error_type != ERROR_TYPE_SCRIPT or file.begins_with("res://addons/anvil_mcp/mcp/execute_"):
 			return
 		_mutex.lock()
 		_messages.append("%s (%s:%d %s)" % [rationale if not rationale.is_empty() else code, file.get_file(), line, function])

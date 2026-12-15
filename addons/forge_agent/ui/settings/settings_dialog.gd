@@ -59,7 +59,7 @@ const DECISION_LABELS: Dictionary = {
 ## celda buscaba otra en el sistema (con 60 celdas, abrir Ajustes tardaba más de medio segundo).
 const DECISION_COLORS: Dictionary = {PermissionPolicy.ALLOW: AgentTheme.ADDED, PermissionPolicy.ASK: AgentTheme.WARNING, PermissionPolicy.DENY: AgentTheme.ERROR}
 const MODES: Array[SessionModel.HarnessMode] = [SessionModel.HarnessMode.ASK, SessionModel.HarnessMode.REVIEW, SessionModel.HarnessMode.BUILD, SessionModel.HarnessMode.AUTO, SessionModel.HarnessMode.ONESHOT]
-const CONFIG_PROPERTIES: PackedStringArray = ["permissions", "subagent_limits", "permission_timeout_s", "auto_shell_rules", "max_output_chars", "max_image_side", "playtest_on_manual_runs", "compact_tools", "verify_after_turn", "path_rules", "verify_plan_criteria", "verify_plan_criteria_max", "turn_checks", "recipes_dir", "modes_dir", "hooks", "turn_snapshots", "github_pull_requests", "extra_fs_roots", "mcp_servers", "project_tools_dir", "budget_minutes", "budget_tokens", "budget_playtests", "checkpoints_enabled", "spec_review", "loop_repeats", "qa_rounds", "criteria", "completion_enabled", "completion_exclude"]
+const CONFIG_PROPERTIES: PackedStringArray = ["permissions", "subagent_limits", "permission_timeout_s", "auto_shell_rules", "max_output_chars", "max_image_side", "playtest_on_manual_runs", "compact_tools", "code_tools", "verify_after_turn", "path_rules", "verify_plan_criteria", "verify_plan_criteria_max", "turn_checks", "recipes_dir", "modes_dir", "hooks", "turn_snapshots", "github_pull_requests", "extra_fs_roots", "mcp_servers", "project_tools_dir", "budget_minutes", "budget_tokens", "budget_playtests", "checkpoints_enabled", "spec_review", "loop_repeats", "qa_rounds", "criteria", "completion_enabled", "completion_exclude"]
 const DOCK_SLOT_LABELS: PackedStringArray = [
 	"Top right",  # i18n
 	"Bottom right",  # i18n
@@ -131,6 +131,7 @@ var _hooks_editor: HooksEditor
 var _snapshots_check: CheckButton
 var _github_pr_check: CheckButton
 var _compact_tools_check: CheckButton
+var _code_tools_check: CheckButton
 # One-shot y cuota
 var _budget_spins: Dictionary = {}
 var _loop_spin: SpinBox
@@ -715,6 +716,10 @@ func _build_advanced(page: VBoxContainer) -> void:
 	_compact_tools_check.text = I18n.t("Compact tool list: the agent finds the extra godot tools with godot.methods")
 	_compact_tools_check.tooltip_text = I18n.t("The tool list keeps reading, scene editing and running the game; tilemaps, animation, resources, files, project settings, API docs and the live game go through godot.methods and godot.run. Saves context on every turn. Applies from the next session.")
 	page.add_child(_compact_tools_check)
+	_code_tools_check = CheckButton.new()
+	_code_tools_check.text = I18n.t("Code execution: the agent writes code that calls the godot tools")
+	_code_tools_check.tooltip_text = I18n.t("The tool list has only godot.execute and godot.methods. The agent sends a short, restricted GDScript snippet that calls the tools and gets back only what it prints and returns, so long chains of calls don't fill its context. Each tool still asks for its own permission. Applies from the next session.")
+	page.add_child(_code_tools_check)
 	_manual_runs_check = CheckButton.new()
 	_manual_runs_check.text = I18n.t("Use the playtest autoload also when running the game manually")
 	page.add_child(_manual_runs_check)
@@ -936,6 +941,7 @@ func _load() -> void:
 	_save_log_check.button_pressed = _settings.save_agent_log()
 	_notify_check.button_pressed = _settings.notify_when_unfocused()
 	_compact_tools_check.button_pressed = _config.compact_tools
+	_code_tools_check.button_pressed = _config.code_tools
 	_verify_check.button_pressed = _config.verify_after_turn
 	_path_rules_check.button_pressed = _config.path_rules
 	_criteria_check.button_pressed = _config.verify_plan_criteria
@@ -1037,6 +1043,7 @@ func _on_save() -> void:
 	_config.max_image_side = int(_max_image_spin.value)
 	_config.playtest_on_manual_runs = _manual_runs_check.button_pressed
 	_config.compact_tools = _compact_tools_check.button_pressed
+	_config.code_tools = _code_tools_check.button_pressed
 	_config.verify_after_turn = _verify_check.button_pressed
 	_config.path_rules = _path_rules_check.button_pressed
 	_config.verify_plan_criteria = _criteria_check.button_pressed

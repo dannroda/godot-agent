@@ -46,6 +46,9 @@ const ShellRules := preload("../session/shell_rules.gd")
 ## tools/list compacto (D56): el núcleo tipado más godot.methods y godot.run para el resto, para
 ## que las descripciones de ~55 tools no ocupen contexto en cada turno. Vale desde la próxima sesión.
 @export var compact_tools: bool = true
+## Ejecución por código: tools/list trae solo godot.execute (el agente escribe GDScript restringido que
+## llama a las tools) y godot.methods. Vale desde la próxima sesión.
+@export var code_tools: bool = false
 ## Al terminar un turno de Construir o Auto, validar los scripts que cambiaron y devolverle los
 ## errores al agente (m11-04).
 @export var verify_after_turn: bool = true

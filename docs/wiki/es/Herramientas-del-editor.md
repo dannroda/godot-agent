@@ -13,6 +13,21 @@ El agente ve estas tools como `godot.<nombre>` (Claude Code las muestra como `mc
 
 Las extra son la documentación de la API (`class_info`, `search_api`), los settings del proyecto, el export, el bake, el Asset Store, archivos, recursos, tilemaps, animación, los validadores de física y de tilemaps, el juego en vivo y su debugger, el profiler, GDExtension, las sesiones y la segunda opinión. Son las mismas tools, con el mismo permiso: solo cambia cómo las encuentra el agente. Con la lista compacta, tools/list pasa de unos 91.000 caracteres a unos 28.000 (medido con las 89 tools de 0.1.25). El setting vale desde la próxima sesión.
 
+**Ejecución por código** (desactivada por defecto, **Settings → Avanzado** en ForgeAgent; `anvil_mcp/tools/code_mode` en Project Settings con AnvilMcp solo): en lugar de llamar a las tools de a una, con cada resultado pasando por el contexto del agente, el agente escribe un fragmento corto que las llama y le vuelve solo lo que imprime y devuelve. La lista de tools trae entonces solo `godot.execute` (su descripción lista los parámetros de las tools del núcleo) y `godot.methods`.
+
+```gdscript
+var found = []
+for path in ["res://player.tscn", "res://enemy.tscn"]:
+	if godot.scene_tree({"scene": path}).contains("CollisionShape2D"):
+		found.append(path)
+return found
+```
+
+- El código es un subconjunto restringido de GDScript, revisado antes de correr: variables, `if`, `for`, `return`, métodos de String, Array y Dictionary, algunas funciones (`str`, `len`, `min`, `max`, `range`, `print`, `JSON.stringify`…) y `godot.<tool>({…})`. Sin `func`, `while`, clases, singletons de Godot, `load` ni `self`: el código llega solo a datos y a las tools.
+- Cada llamada a una tool pide el mismo permiso que cuando el agente la llama directo. Si una falla, la corrida para ahí; las llamadas anteriores quedan hechas (sin rollback, a diferencia de `batch`).
+- Topes por corrida: 200 llamadas a tools y 100.000 vueltas de bucles. No hay tope de memoria: un código que duplica un string una y otra vez todavía puede colgar el editor.
+- `godot.execute` también está en la lista normal y en la compacta. El setting vale desde la próxima sesión.
+
 La primera columna agrupa las tools por función. El grupo de permisos de cada tool (la fila de la [matriz](Modos-y-permisos.md#permisos) que decide si pregunta) suele ser el que sugiere su nombre; cuando no, va entre paréntesis. **Qué puede hacer el agente (tools)…** lo muestra para cada una.
 
 | Grupo | Tool | Qué hace |
@@ -41,6 +56,7 @@ La primera columna agrupa las tools por función. El grupo de permisos de cada t
 | | `duplicate_node` | Copia un nodo con sus hijos, script, grupos y propiedades; al lado del original o bajo otro padre. |
 | | `add_node`, `set_properties`, `remove_node`, `reparent_node`, `rename_node`, `connect_signal`, `instantiate_scene`, `open_scene`, `save_scene` | Ediciones sobre escenas abiertas, cada una un paso de deshacer del editor. `instantiate_scene` también instancia un modelo 3D importado (`.glb`, `.gltf`, `.blend`, `.obj`) y lo ubica con `position`, `rotation_degrees` y `scale` en el mismo paso. |
 | | `batch` | Ejecuta varios pasos de tools `godot.*` en secuencia con validación previa, `dry_run: true` opcional y rollback automático en orden inverso (LIFO) de las ediciones deshacibles si algún paso falla. |
+| | `execute` | Corre un fragmento de GDScript restringido que llama a tools `godot.*` como funciones y devuelve solo lo que imprime y devuelve (ver **Ejecución por código** arriba). Cada llamada conserva su permiso. |
 | | `press_tool_button` | Aprieta un botón que un script `@tool` agregó al inspector con `@export_tool_button` (un bake, un generar), por el nombre de la propiedad o por su texto, como si lo apretaras vos. `get_node` lista los botones de un nodo. Un botón con `await` devuelve al terminar; lo que imprime está en `get_output`. |
 | | `bake` | Hornea la escena abierta. `navigation` rehace la navegación de los NavigationRegion2D/3D con su geometría después de cambiar el nivel, en un paso de deshacer. `lightmaps` (LightmapGI, necesita Forward+ o Mobile) y `occluders` (OccluderInstance3D) aprietan el botón Bake del editor, así que la escena tiene que estar guardada; el editor escribe el `.lmbake`/`.exr` o el `.occ` junto a la escena y, como en el editor, no se pueden deshacer. |
 | Editar archivos | `create_scene`, `attach_script` | Escenas y scripts nuevos en disco (`.gd`, o `.cs` en Godot .NET, creados como clase partial con el nombre del archivo). `create_scene` también recibe el script de la raíz y sus propiedades (variables exportadas incluidas), así ninguna escena se escribe a mano. |
