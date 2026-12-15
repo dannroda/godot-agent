@@ -15,16 +15,6 @@ on:
         description: "Mark as a pre-release"
         type: boolean
         default: false
-      bridge:
-        description: "Bridge release (only 0.7.0): also godot-agent-harness-vX.zip and AnvilMcp's anvil-mcp-vX.zip, for 0.6.x updaters"
-        type: boolean
-        default: false
-
-# m13-41: la 0.7.0 es el release puente. Trae, además de forge-agent-vX.zip, los dos zips que busca el
-# updater de 0.6.x (godot-agent-harness-vX.zip y anvil-mcp-vX.zip, este copiado tal cual del release vX
-# de dannroda/anvil-mcp). update-from-0.4 lleva siempre a esa versión: su puente baja esos dos zips.
-env:
-  BRIDGE_VERSION: "0.7.0"
 
 concurrency:
   group: release
@@ -78,10 +68,6 @@ jobs:
             echo "tag v$VERSION already exists" >&2
             exit 1
           fi
-          if [ "${{ inputs.bridge }}" = "true" ] && [ "$VERSION" != "$BRIDGE_VERSION" ]; then
-            echo "the bridge release is $BRIDGE_VERSION, not $VERSION" >&2
-            exit 1
-          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       # Las notas salen de CHANGELOG.md (en inglés), no de los commits (en español).
@@ -92,7 +78,7 @@ jobs:
             echo
             echo "---"
             echo
-            echo "Install: unzip \`forge-agent-v${{ steps.version.outputs.version }}.zip\` into your project so that \`addons/forge_agent/\` ends up in its \`addons/\` folder, and enable **ForgeAgent** in Project Settings → Plugins. It needs [AnvilMcp](https://github.com/dannroda/anvil-mcp/releases) (\`addons/anvil_mcp/\`), and offers to download a compatible release if it is missing. \`update-from-0.4-v${{ steps.version.outputs.version }}.zip\` is only for the **Update** button of 0.4.2. Requires Godot 4.7 or newer."
+            echo "Install: unzip \`forge-agent-v${{ steps.version.outputs.version }}.zip\` into your project so that \`addons/forge_agent/\` ends up in its \`addons/\` folder, and enable **ForgeAgent** in Project Settings → Plugins. It needs [AnvilMcp](https://github.com/dannroda/anvil-mcp/releases) (\`addons/anvil_mcp/\`), and offers to download a compatible release if it is missing. Requires Godot 4.7 or newer."
           } > notes.md
           cat notes.md
           python3 .github/scripts/changelog.py release "${{ steps.version.outputs.version }}"
@@ -108,32 +94,17 @@ jobs:
       # Solo lo que está en git del agente (addons/forge_agent/), con los READMEs, el changelog y la licencia.
       # Nada de la config local ni del plugin de dev. AnvilMcp sale en su repo (addons/anvil_mcp es un submódulo).
       - name: Package
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          V="${{ steps.version.outputs.version }}"
-          python3 .github/scripts/package.py "$V" "forge-agent-v$V.zip" forge
-          echo "forge-agent-v$V.zip" > assets.txt
-          if [ "${{ inputs.bridge }}" = "true" ]; then
-            python3 .github/scripts/package.py "$V" "godot-agent-harness-v$V.zip" forge
-            gh release download "v$V" -R dannroda/anvil-mcp -p "anvil-mcp-v$V.zip"
-            echo "godot-agent-harness-v$V.zip" >> assets.txt
-            echo "anvil-mcp-v$V.zip" >> assets.txt
-          fi
-          python3 .github/scripts/package.py "$BRIDGE_VERSION" "update-from-0.4-v$V.zip" bridge
+        run: python3 .github/scripts/package.py "${{ steps.version.outputs.version }}" "forge-agent-v${{ steps.version.outputs.version }}.zip" forge
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.version.outputs.version }}" \
-            $(cat assets.txt) \
+            "forge-agent-v${{ steps.version.outputs.version }}.zip" \
             --title "v${{ steps.version.outputs.version }}" \
             --notes-file notes.md \
             ${{ inputs.prerelease && '--prerelease' || '' }}
-          # Aparte y después: la 0.4.2 elige el último .zip del release (m13-34), y gh release create
-          # sube sus archivos en paralelo.
-          gh release upload "v${{ steps.version.outputs.version }}" "update-from-0.4-v${{ steps.version.outputs.version }}.zip"
 
   # La wiki de GitHub sale de docs/wiki del tag recién publicado (m7-54). Va en un job aparte para
   # que, si falla, se pueda reintentar solo ("Re-run failed jobs") sin volver a sacar el release.

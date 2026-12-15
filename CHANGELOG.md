@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Removed
+
+- **`update-from-0.4-vX.zip`** is no longer published. To update from 0.4.x, install ForgeAgent and AnvilMcp by hand (see the README).
+
 ## [0.7.1] - 2026-12-14
 
 ### Changed
