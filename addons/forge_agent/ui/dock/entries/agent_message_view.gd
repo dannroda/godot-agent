@@ -50,6 +50,7 @@ func _build() -> void:
 	_segments = VBoxContainer.new()
 	_segments.add_theme_constant_override(&"separation", AgentTheme.px(6))
 	frame.add_child(_segments)
+	add_child(make_time_label(HORIZONTAL_ALIGNMENT_LEFT))
 
 
 func refresh() -> void:

@@ -378,6 +378,7 @@ static func replay(record: Dictionary, model: SessionModel) -> void:
 		index += 1
 		if not event is Dictionary:
 			continue
+		model.replay_unix = float(event.get("at", 0))
 		match str(event.get("type", "")):
 			"user":
 				if event.get("incoming") is Dictionary:
@@ -480,6 +481,7 @@ func _append(event: Dictionary) -> void:
 		_meta.truncated = true
 		_dirty = true
 		return
+	event.at = now_provider.call()  # la hora de cada mensaje en el chat (ChatEntry.created_unix)
 	_pending.append(event)
 	_meta.events_count = int(_meta.events_count) + 1
 

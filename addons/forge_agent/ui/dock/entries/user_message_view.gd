@@ -74,6 +74,7 @@ func _build() -> void:
 	_attachments.add_theme_color_override(&"font_color", AgentTheme.MUTED)
 	_attachments.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_attachments)
+	add_child(make_time_label(HORIZONTAL_ALIGNMENT_RIGHT))
 	resized.connect(_fit_width)
 
 

@@ -148,9 +148,9 @@ var failure_kind: String = "none"
 ## La versión del protocolo ACP que respondió el agente en initialize (0 antes).
 var protocol_version: int = 0
 var failure_code: int = 0
-## true mientras se vuelve a armar una conversación del historial: las señales no son eventos nuevos
-## (nada de sincronizar archivos, checkpoints ni playtests).
+## Rearmando del historial: las señales no son eventos nuevos; replay_unix es su hora (0: no se guardó).
 var replaying: bool = false
+var replay_unix: float = 0.0
 ## Filas de las compactaciones por compactionId (m11-60).
 var _compactions: Dictionary = {}
 
@@ -1108,7 +1108,7 @@ func _new_entry(kind: ChatEntry.EntryKind) -> ChatEntry:
 	entry.id = _next_entry_id
 	_next_entry_id += 1
 	entry.kind = kind
-	entry.created_unix = Time.get_unix_time_from_system()
+	entry.created_unix = replay_unix if replaying else Time.get_unix_time_from_system()
 	entry.event_index = event_cursor
 	return entry
 

@@ -4,6 +4,10 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 ## [Unreleased]
 
+### Added
+
+- **Message times in the chat**: each of your messages and the agent's shows when it was sent (with the date if it wasn't today; the full date and time on hover). Reopened sessions show the original times; sessions saved before this version show none.
+
 ### Removed
 
 - **`update-from-0.4-vX.zip`** is no longer published. To update from 0.4.x, install ForgeAgent and AnvilMcp by hand (see the README).
