@@ -327,3 +327,21 @@ func test_stdio_shim_answers_a_cut_stream() -> void:
 	if answer[0] != null:
 		assert_true(str(answer[0]).contains("\"id\":7,") and str(answer[0]).contains("\"code\":-32603"), "error -32603 con el id entero · " + str(answer[0]))
 	_server.queue_free()
+
+
+## m13-43: en un frame anidado (EditorProgress → Main::iteration en medio del frame) no se atiende;
+## el _process del frame de afuera vuelve a atender.
+func test_nested_frame_holds_dispatch() -> void:
+	_start()
+	_server._open_frames = 0
+	_server._on_process_frame()
+	assert_false(_server.in_nested_frame(), "un frame normal no es anidado")
+	_server._on_process_frame()
+	assert_true(_server.in_nested_frame(), "un process_frame antes del _process del anterior: anidado")
+	_server._process(0.0)
+	assert_false(_server.in_nested_frame(), "vuelto al frame de afuera ya no es anidado")
+	_server._process(0.0)
+	assert_eq(_server._open_frames, 0, "el frame de afuera cierra la cuenta")
+	_server._process(0.0)
+	assert_eq(_server._open_frames, 0, "sin frames abiertos no baja de cero")
+	_stop()
