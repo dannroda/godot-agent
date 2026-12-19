@@ -41,6 +41,9 @@ const ALWAYS_ASK_GROUPS: PackedStringArray = [GROUP_RESTART]
 const GROUP_OTHER := "other"
 ## Un grupo por MCP server de terceros (m7-35): `mcp:blender`. Sin override, ask en todos los modos.
 const GROUP_MCP_PREFIX := "mcp:"
+## Algunos clientes ACP (p. ej. agy acp) renombra `godot` a `godot_<hex>` cuando hay un server global
+## con el mismo nombre y Forge Agent inyecta el suyo en session/new (m13-42).
+static var _colliding_godot_mcp := RegEx.create_from_string("^godot_[0-9a-fA-F]{6,}$")
 
 const GROUPS: PackedStringArray = [
 	GROUP_READ, GROUP_DIAGNOSTICS, GROUP_EDIT_SCENE, GROUP_EDIT_FILES, GROUP_RUN, GROUP_SHELL, GROUP_PROJECT, GROUP_ADDONS,
@@ -278,6 +281,13 @@ static func is_godot_mcp_tool(tool_call: Dictionary) -> bool:
 static func _is_agy_godot_tool(tool_call: Dictionary) -> bool:
 	var name := str(tool_call.get("name", str(tool_call.get("title", "")).trim_prefix("Run ")))
 	return name.begins_with("mcp_godot_") and ToolGroups.godot_tool_names.has(name.trim_prefix("mcp_godot_"))
+
+
+## true si `server` parece una copia de `godot` renombrada por colisión (`godot_<hex>`, m13-42).
+## No se trata como el MCP del addon ni como un server externo aprobable: evita saltear la
+## coordinación entre sesiones o usar la entrada global sin token de sesión.
+static func is_colliding_godot_mcp_server(server: String) -> bool:
+	return _colliding_godot_mcp.search(server) != null
 
 
 ## `tool_call` con `_meta.claudeCode.toolName = tool_name` si es una tool MCP y no lo traía.

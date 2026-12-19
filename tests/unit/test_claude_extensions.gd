@@ -162,6 +162,20 @@ func test_window_builds_offline() -> void:
 	window.free()
 
 
+func test_configured_mcp_server_origin() -> void:
+	var root := ProjectSettings.globalize_path(temp_dir("mcp_collision"))
+	var home := root.path_join("home")
+	var project := root.path_join("project")
+	DirAccess.make_dir_recursive_absolute(home.path_join(".gemini/config"))
+	DirAccess.make_dir_recursive_absolute(project)
+	_write(home.path_join(".gemini/config/mcp_config.json"), JSON.stringify({"mcpServers": {"godot": {"command": "godot"}, "disabled_one": {"command": "x", "disabled": true}}}))
+	assert_eq(ClaudeExtensions.configured_mcp_server_origin(ClaudeExtensions.AGENT_ANTIGRAVITY, "godot", project, {}, home), ClaudeExtensions.ORIGIN_USER, "detecta godot global en Antigravity")
+	assert_eq(ClaudeExtensions.configured_mcp_server_origin(ClaudeExtensions.AGENT_ANTIGRAVITY, "disabled_one", project, {}, home), "", "ignora server deshabilitado")
+	assert_eq(ClaudeExtensions.configured_mcp_server_origin(ClaudeExtensions.AGENT_ANTIGRAVITY, "other", project, {}, home), "", "no avisa si no existe")
+	_write(home.path_join(".claude.json"), JSON.stringify({"mcpServers": {"godot": {"command": "godot"}}}))
+	assert_eq(ClaudeExtensions.configured_mcp_server_origin(ClaudeExtensions.AGENT_CLAUDE, "godot", project, {}, home), ClaudeExtensions.ORIGIN_USER, "detecta godot global en Claude Code")
+
+
 func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)

@@ -235,6 +235,11 @@ func on_request_permission(params: Dictionary) -> Variant:
 	var decision := decide(request.group)
 	if PermissionPolicy.is_mcp_group(request.group):
 		var server := request.group.trim_prefix(PermissionPolicy.GROUP_MCP_PREFIX)
+		if PermissionPolicy.is_colliding_godot_mcp_server(server):
+			_log_perm("rejected, colliding Godot MCP server name: %s" % server)
+			var msg := I18n.t("Rejected MCP server «%s»: it looks like a duplicate of «godot» renamed after a name collision with a global MCP registration. Remove the global «godot» MCP entry from the agent config when using Forge Agent so tools are not duplicated and session coordination cannot be bypassed.") % server
+			model.add_notice(msg, ChatEntry.NoticeLevel.WARNING)
+			return _auto_reject(request, msg)
 		seen_mcp_servers[server] = true
 		request.persist_label = I18n.t("Always allow «%s» in %s mode, in this project") % [server, I18n.t(_mode_label())]
 	if PermissionPolicy.is_godot_mcp_tool(tool_call):

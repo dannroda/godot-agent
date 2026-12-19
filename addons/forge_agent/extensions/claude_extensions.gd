@@ -276,6 +276,22 @@ static func agent_mcp_servers(kind: String, project_dir: String, env: Dictionary
 	return servers
 
 
+## Origen ("user", "project", "local") si el agente ya tiene un server MCP con ese nombre, o "".
+## Sirve para detectar colisiones con el server `godot` que inyecta Forge Agent en session/new (m13-42).
+static func configured_mcp_server_origin(kind: String, server_name: String, project_dir: String, env: Dictionary = {}, home_dir: String = "") -> String:
+	if server_name.is_empty():
+		return ""
+	if kind == AGENT_CLAUDE:
+		var config_dir: String = str(env.get("CLAUDE_CONFIG_DIR", OS.get_environment("CLAUDE_CONFIG_DIR")))
+		if config_dir.is_empty() and not home_dir.is_empty():
+			config_dir = home_dir
+		return str(config_scopes(config_dir, project_dir).get(server_name, ""))
+	for item: Dictionary in agent_mcp_servers(kind, project_dir, env, home_dir):
+		if str(item.get("name", "")) == server_name and str(item.get("status", "")) != MCP_DISABLED:
+			return str(item.get("origin", ""))
+	return ""
+
+
 ## Parsea archivos JSON de MCP (`mcpServers`, `servers` de VS Code/Copilot o `mcp` de OpenCode).
 static func parse_mcp_json(text: String, origin: String) -> Array:
 	var data: Variant = _parse_json(text)

@@ -140,3 +140,12 @@ func test_antigravity_tool_display_name() -> void:
 	var agy := ToolCall.new()
 	agy.apply({"toolCallId": "t3", "name": "call_mcp_tool", "kind": "execute", "title": "MCP Tool list_docs", "rawInput": {"ServerName": "scompass", "ToolName": "list_docs", "Arguments": {}}})
 	assert_eq(agy.display_name(), "scompass.list_docs", "agy acp 1.5: server y tool de rawInput")
+
+
+func test_colliding_godot_mcp_server() -> void:
+	assert_true(PermissionPolicy.is_colliding_godot_mcp_server("godot_fb09e952"), "hash de colisión de Antigravity")
+	assert_true(PermissionPolicy.is_colliding_godot_mcp_server("godot_1234abcd"), "otro hash hex")
+	assert_false(PermissionPolicy.is_colliding_godot_mcp_server("godot"), "el del addon no es colisión")
+	assert_false(PermissionPolicy.is_colliding_godot_mcp_server("godot_docs"), "un server llamado godot_docs no")
+	var renamed := {"name": "call_mcp_tool", "kind": "execute", "title": "MCP Tool create_scene", "rawInput": {"ServerName": "godot_fb09e952", "ToolName": "create_scene", "Arguments": {}}}
+	assert_false(PermissionPolicy.is_godot_mcp_tool(renamed), "un godot_<hash> no se trata como el MCP del addon")
