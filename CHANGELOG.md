@@ -10,6 +10,26 @@ All notable changes to Godot Agent Harness. The release workflow publishes the *
 
 - **Message times in the chat**: each of your messages and the agent's shows when it was sent (with the date if it wasn't today; the full date and time on hover). Reopened sessions show the original times; sessions saved before this version show none.
 
+- **Standalone Markdown viewer**: `.md` files and long plans can now be opened in their own read-only window (with an **Approve and build** button when the plan is pending).
+
+- **Live and manual quota refresh**: external CLI quota queries (e.g. `agy usage --json`) now run in parallel during active turns (polled every 45 s), and clicking the quota ring manually refreshes the quota indicator.
+
+- **`godot.capture_scene`**: renders any 2D, UI or 3D scene off screen in its own `SubViewport` with scripts stripped on the in-memory instance (no gameplay `_ready()` or `@tool` runs, saved scene untouched). Supports `focus`, `hide`, best-angle selection in 3D, contact sheets (`sheet`), and framing warnings without hiding the image.
+
+- **Scene validation in `godot.validate_scripts`**: when `paths` are provided, also instantiates in memory the scenes referencing each `.gd` script (up to 5 per script, 15 total) to catch attach-time errors.
+
+- **Custom test runner auto-detection in `godot.run_tests`**: automatically detects `tests/run_tests.gd`, `test/run_tests.gd`, `tests/run_all.gd`, and `test/run_all.gd`, and accepts an explicit `runner` argument without shell commands or manual approval setup.
+
+### Changed
+
+- **Long conversation culling**: `ConversationView` hides entries far above the viewport behind a height spacer so switching tabs and laying out long sessions stays responsive.
+
+### Fixed
+
+- **MCP `godot` name collision handling**: detects when an agent already defines a global/project `godot` MCP server, warns on session open/resume, and auto-rejects renamed `godot_<hash>` duplicate servers to preserve session coordination.
+
+- **Nested `EditorProgress` frames in MCP server**: defers MCP dispatch while inside a nested `Main::iteration` frame so tools do not re-enter an in-progress `EditorFileSystem` scan.
+
 ### Removed
 
 - **`update-from-0.4-vX.zip`** is no longer published. To update from 0.4.x, install ForgeAgent and AnvilMcp by hand (see the README).
