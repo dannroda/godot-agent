@@ -163,6 +163,24 @@ func test_logger_keeps_messages() -> void:
 	assert_eq(logger.drain_messages(), [], "y se vacía")
 
 
+## m14-10: parseo y formato de errores asociados a una escena que instancia un script.
+func test_scene_validation_helpers() -> void:
+	var key := "scene:res://main.tscn|res://player.gd"
+	var report := DiagnosticTools.parse_checker_output(PackedStringArray([
+		"@@BEGIN " + key,
+		"ERROR: Script inherits from native type 'Node2D', so it can't be assigned to an object of type: 'Control'.",
+		"   at: set_script (core/object/object.cpp:1024)",
+		"@@END fail " + key,
+	]))
+	assert_true(report.has(key), "crea la entrada para el par escena|script")
+	assert_false(report[key].ok, "queda marcada como fallida")
+	assert_eq(report[key].errors.size(), 1, "asocia el error al par escena|script")
+	var lines := DiagnosticTools.failure_lines(PackedStringArray([key]), {"results": report})
+	assert_eq(lines[0], "✗ res://main.tscn (using res://player.gd)", "header legible")
+	var empty := DiagnosticTools.scenes_using_scripts(PackedStringArray(["res://tests/nonexistent.gd"]), "res://tests")
+	assert_eq(empty.size(), 0, "sin escenas que lo usen")
+
+
 ## Sin editor (tests por --script) no hay debugger que leer.
 class OfflineCollector extends ErrorCollector:
 	func collect() -> void:
