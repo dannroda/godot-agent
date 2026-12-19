@@ -170,3 +170,16 @@ func test_settings_editor_tests_flag() -> void:
 	editor.call(&"_on_preset", 1)
 	assert_true(editor.checks()[2].tests, "el preset de GUT viene marcado")
 	editor.free()
+
+
+func test_custom_runner_detection_and_override() -> void:
+	var has_custom := func(path: String) -> bool: return path == "res://tests/run_tests.gd"
+	var detected := TestRunner.detect([], has_custom)
+	assert_eq(detected.framework, TestRunner.COMMAND, "autodetecta runner propio")
+	assert_false(bool(detected.needs_approval), "sin pedir aprobación manual")
+	var inv_filtered := TestRunner.invocation(detected, PackedStringArray(), "test_evolutions", "/usr/bin/godot", "/p", "/tmp", has_custom)
+	assert_eq(Array(inv_filtered.args), ["--headless", "--path", "/p", "-s", "res://tests/run_tests.gd", "--", "test_evolutions"], "pasa filtro de test")
+	var inv_all := TestRunner.invocation(detected, PackedStringArray(), "", "/usr/bin/godot", "/p", "/tmp", has_custom)
+	assert_eq(Array(inv_all.args), ["--headless", "--path", "/p", "-s", "res://tests/run_tests.gd"], "sin filtro quita el -- suelto")
+	assert_true(TestRunner.custom_runner("res://addons/evil.gd").has("error"), "rechaza runner fuera de test(s)/")
+	assert_false(TestRunner.custom_runner("tests/my_runner.gd").has("error"), "acepta ruta relativa bajo tests/")
