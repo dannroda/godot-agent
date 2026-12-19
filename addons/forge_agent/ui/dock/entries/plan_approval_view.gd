@@ -9,18 +9,22 @@ extends "entry_view.gd"
 
 const PermissionRequest := preload("../../../session/permission_request.gd")
 const PlanApproval := preload("../../../session/plan_approval.gd")
+const MarkdownViewer := preload("../../markdown/markdown_viewer.gd")
 ## Lo pide el dock: SessionController.approve_plan (pasa a Construir antes de contestar).
 const ACTION_APPROVE_PLAN := "approve_plan"
 ## Segunda opinión sobre el plan (m11-28): el dock le suma la pestaña y la pasa al plugin.
 const ACTION_SECOND_OPINION := "second_opinion"
 const PLAN_MAX_HEIGHT_PX := 280
 const EDITOR_HEIGHT_PX := 260
+## «Mostrar todo» en el dock: alto tope como fracción de la ventana, con scroll, para que los botones sigan a la vista.
+const EXPANDED_VIEWPORT_RATIO := 0.6
 
 var _panel: PanelContainer
 var _title: Label
 var _plan_scroll: ScrollContainer
 var _plan_label: RichTextLabel
 var _plan_toggle: Button
+var _open_window: Button
 var _buttons: HFlowContainer
 var _approve: Button
 var _edit_box: VBoxContainer
@@ -71,7 +75,16 @@ func _build() -> void:
 	_plan_toggle.pressed.connect(func() -> void:
 		_expanded = not _expanded
 		_fit_plan())
-	column.add_child(_plan_toggle)
+	var plan_row := HBoxContainer.new()
+	column.add_child(plan_row)
+	plan_row.add_child(_plan_toggle)
+	_open_window = Button.new()
+	_open_window.flat = true
+	_open_window.text = I18n.t("Open in a window")
+	_open_window.tooltip_text = I18n.t("Read the whole plan in its own window; you can approve it from there too.")
+	_open_window.add_theme_color_override(&"font_color", AgentTheme.MUTED)
+	_open_window.pressed.connect(_show_window)
+	plan_row.add_child(_open_window)
 
 	_edit_box = VBoxContainer.new()
 	_edit_box.visible = false
@@ -298,13 +311,16 @@ func _fit_plan() -> void:
 	var content := _plan_label.get_content_height()
 	var max_height := AgentTheme.px(PLAN_MAX_HEIGHT_PX)
 	var overflows := content > max_height
+	if _expanded and is_inside_tree():
+		max_height = maxi(max_height, int(get_viewport().get_visible_rect().size.y * EXPANDED_VIEWPORT_RATIO))
 	_plan_scroll.visible = not editing and (pending or _expanded)
-	if _expanded or not overflows:
+	if content <= max_height:
 		_plan_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_plan_scroll.custom_minimum_size.y = 0
 	else:
 		_plan_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		_plan_scroll.custom_minimum_size.y = max_height
+	_open_window.visible = not editing and overflows
 	var lines := _rendered_plan.strip_edges().count("\n") + 1
 	if pending:
 		_plan_toggle.visible = not editing and overflows
@@ -312,6 +328,19 @@ func _fit_plan() -> void:
 	else:
 		_plan_toggle.visible = true
 		_plan_toggle.text = ("▾ " + I18n.t("Hide the plan")) if _expanded else ("▸ " + I18n.t("Show the plan (%d lines)") % lines)
+
+
+## El plan entero en su propia ventana, con «Aprobar y construir» mientras esté pendiente.
+func _show_window() -> void:
+	var pending := request().is_pending()
+	var viewer := MarkdownViewer.open(_rendered_plan, I18n.t("Plan ready to build") if pending else I18n.t("Plan"), self)
+	if not pending or _approve.disabled:
+		return
+	AgentTheme.style_accent_button(viewer.add_button(I18n.t("Approve and build"), false, ACTION_APPROVE_PLAN), accent)
+	viewer.custom_action.connect(func(_action: StringName) -> void:
+		viewer.hide()
+		if request().is_pending():
+			action_requested.emit(ACTION_APPROVE_PLAN, request()))
 
 
 func _focus_primary() -> void:

@@ -49,7 +49,7 @@ func _ready() -> void:
 	removed.add_theme_color_override(&"font_color", AgentTheme.REMOVED)
 	header.add_child(removed)
 	var open := Button.new()
-	open.text = I18n.t("Open in Script")
+	open.text = I18n.t("Open") if _path.get_extension().to_lower() == "md" else I18n.t("Open in Script")
 	open.flat = true
 	open.add_theme_color_override(&"font_color", _accent)
 	open.pressed.connect(func() -> void: open_requested.emit(_path, LineDiff.first_changed_line(ops)))

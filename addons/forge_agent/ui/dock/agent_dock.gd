@@ -128,6 +128,7 @@ const RemoteControlBanner := preload("remote_control_banner.gd")
 const QuotaMonitor := preload("../../core/quota_monitor.gd")
 const I18n := preload("res://addons/anvil_mcp/common/core/i18n.gd")
 const MarkdownBBCode := preload("../markdown/markdown_bbcode.gd")
+const MarkdownViewer := preload("../markdown/markdown_viewer.gd")
 const ImageViewer := preload("../image_viewer.gd")
 
 ## export_presets.cfg no pasa por EditorFileSystem: se mira su fecha de modificación cada tanto.
@@ -2466,14 +2467,16 @@ func _is_oneshot_active() -> bool:
 
 
 ## Un archivo del chat: escenas y scripts en el editor; spec y progreso del One-shot en la pantalla
-## Agent; el resto de los archivos de texto (.md, .txt…), que Godot no carga, con el programa del
-## sistema.
+## Agent; un .md en el visor de markdown; el resto de los archivos de texto (.txt…), que Godot no
+## carga, con el programa del sistema.
 func _open_path(path: String, line: int) -> void:
 	var absolute := _absolute_path(path)
 	if absolute.contains("/.godot_agent/oneshot/"):
 		action_forwarded.emit(ACTION_OPEN_RUN_FILE, {"path": absolute})
 		return
 	if EditorContext.open_location(absolute, line):
+		return
+	if absolute.get_extension().to_lower() == "md" and MarkdownViewer.open_file(absolute, self):
 		return
 	if FileAccess.file_exists(absolute) or DirAccess.dir_exists_absolute(absolute):  # una carpeta (data/, ui/), en el gestor de archivos
 		OS.shell_open(absolute)
