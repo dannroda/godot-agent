@@ -173,7 +173,8 @@ func test_view_asks_for_older_and_shows_them() -> void:
 				return i
 		return -1
 	assert_true(index_of.call(order[0]) < index_of.call(first_shown), "las nuevas van antes de las que se veían")
-	assert_eq((view.get(&"_list") as Node).get_child(1), (view.get(&"_views") as Dictionary)[order[0]], "arriba de todo")
+	# 0: «Mostrar anteriores», 1: el espaciador de las vistas lejos arriba (m7-64).
+	assert_eq((view.get(&"_list") as Node).get_child(2), (view.get(&"_views") as Dictionary)[order[0]], "arriba de todo")
 	view.queue_free()
 	_cleanup()
 

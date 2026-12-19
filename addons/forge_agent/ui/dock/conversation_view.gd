@@ -36,6 +36,11 @@ const HIDDEN_KEEP := 150
 const BUILD_BUDGET_USEC := 8000
 ## Distancia al fondo (px) dentro de la cual se sigue el streaming automáticamente.
 const STICK_THRESHOLD := 48.0
+## Las vistas que quedan más de CULL_PAGES pantallas por encima del scroll se ocultan y un espaciador
+## ocupa su alto (m7-64): mostrar el dock (cambiar de pestaña) acomoda solo las de cerca. Vuelven
+## cuando el scroll se acerca a menos de UNCULL_PAGES.
+const CULL_PAGES := 2.0
+const UNCULL_PAGES := 1.0
 
 ## Callable(entry: ChatEntry) -> EntryView para tipos que arma otro módulo (p. ej. permisos, M2).
 var extra_view_factory: Callable
@@ -57,6 +62,13 @@ var _pending_refresh: Dictionary = {}  # entry id -> ChatEntry
 var _pending_add: Array[ChatEntry] = []
 var _stick_to_bottom: bool = true
 var _scroll_pending: bool = false
+## Ocupa el alto de las vistas ocultas por estar lejos arriba; va justo después de «Mostrar anteriores».
+var _spacer: Control
+var _culled: Dictionary = {}  # entry id -> alto (con la separación) al ocultarla, de arriba abajo
+var _culled_height: float = 0.0
+var _cull_width: float = -1.0
+## Después de mostrar todas, las posiciones valen recién cuando la lista se reacomoda.
+var _cull_after_frame: int = 0
 
 
 func setup(model: SessionModel, accent: Color) -> void:
@@ -90,6 +102,11 @@ func _ready() -> void:
 	_show_older.visible = false
 	_show_older.pressed.connect(show_older)
 	_list.add_child(_show_older)
+	_spacer = Control.new()
+	_spacer.visible = false
+	_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(_spacer)
+	_list.resized.connect(_on_list_resized)
 	get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	get_v_scroll_bar().changed.connect(_on_scroll_range_changed)
 	if _model:
@@ -175,8 +192,9 @@ func show_older() -> void:
 			break
 	if first <= 0:
 		return
+	_uncull_all()
 	var start := maxi(0, first - SHOW_OLDER_STEP)
-	var position := 1  # después del botón
+	var position := 2  # después del botón y el espaciador
 	var added := 0
 	for i in range(start, first):
 		var view := _make_view(entries[i])
@@ -251,10 +269,12 @@ func _place(entry: ChatEntry, view: EntryView) -> void:
 	var target: Container = sticky_slot if entry.permission.is_pending() else _list
 	if view.get_parent() == target:
 		return
+	if _culled.has(entry.id):
+		_uncull_all()
 	view.get_parent().remove_child(view)
 	target.add_child(view)
 	if target == _list:
-		var index := 1  # después de «Mostrar anteriores»
+		var index := 2  # después de «Mostrar anteriores» y el espaciador
 		for id: int in _order:
 			if id == entry.id:
 				break
@@ -273,6 +293,7 @@ func _remove_view(entry: ChatEntry) -> void:
 	var view: EntryView = _views.get(entry.id)
 	_pending_refresh.erase(entry.id)
 	if view:
+		_forget_culled(entry.id)
 		_views.erase(entry.id)
 		_order.erase(entry.id)
 		view.queue_free()
@@ -283,6 +304,9 @@ func _clear() -> void:
 		(_views[id] as Node).queue_free()
 	_views.clear()
 	_order.clear()
+	_culled.clear()
+	_culled_height = 0.0
+	_update_spacer()
 	_pending_refresh.clear()
 	_pending_add.clear()
 	_hidden_count = 0
@@ -300,6 +324,7 @@ func _trim() -> void:
 func _drop_oldest() -> void:
 	var id: int = _order.pop_front()
 	var view: EntryView = _views.get(id)
+	_forget_culled(id)
 	_views.erase(id)
 	_pending_refresh.erase(id)
 	if view:
@@ -342,11 +367,87 @@ func _on_entries_prepended(entries: Array[ChatEntry]) -> void:
 func _on_scrolled(value: float) -> void:
 	var bar := get_v_scroll_bar()
 	_stick_to_bottom = value >= bar.max_value - bar.page - STICK_THRESHOLD
+	_update_culling()
 
 
 func _on_scroll_range_changed() -> void:
 	if _stick_to_bottom:
 		_request_scroll()
+	_update_culling()
+
+
+# --- vistas lejos arriba (m7-64) -----------------------------------------------------------------
+
+## Oculta las vistas que siguen al bloque ya oculto mientras queden lejos arriba, o devuelve las
+## últimas del bloque si el scroll se acercó. Las posiciones son las del último acomodo de la lista.
+func _update_culling() -> void:
+	# Mientras se arman vistas la lista todavía cambia de ancho (aparece la barra de scroll).
+	if not is_visible_in_tree() or _list == null or is_building() or Engine.get_process_frames() <= _cull_after_frame:
+		return
+	var separation := float(_list.get_theme_constant(&"separation"))
+	var hide_above := scroll_vertical - size.y * CULL_PAGES
+	var show_above := scroll_vertical - size.y * UNCULL_PAGES
+	var changed := false
+	# Devolver: el fondo del espaciador entró en la zona cercana.
+	while not _culled.is_empty() and _spacer.position.y + _culled_height > show_above:
+		var id: int = _culled.keys().back()
+		_culled_height -= float(_culled[id])
+		_culled.erase(id)
+		var view: Control = _views.get(id)
+		if is_instance_valid(view):
+			view.visible = true
+		changed = true
+	if not changed:
+		# Ocultar: la siguiente vista después del bloque termina por encima de hide_above.
+		for i in range(_culled.size(), _order.size()):
+			var view: Control = _views.get(_order[i])
+			if not is_instance_valid(view) or view.get_parent() != _list or not view.visible:
+				break
+			if view.position.y + view.size.y >= hide_above:
+				break
+			_culled[_order[i]] = view.size.y + separation
+			_culled_height += view.size.y + separation
+			view.visible = false
+			changed = true
+	if changed:
+		_update_spacer()
+
+
+## spacer + separación ocupa lo mismo que las vistas ocultas con sus separaciones.
+func _update_spacer() -> void:
+	if _spacer == null:
+		return
+	var separation := float(_list.get_theme_constant(&"separation"))
+	_spacer.visible = not _culled.is_empty()
+	_spacer.custom_minimum_size.y = maxf(0.0, _culled_height - separation)
+
+
+func _uncull_all() -> void:
+	for id: int in _culled:
+		var view: Control = _views.get(id)
+		if is_instance_valid(view):
+			view.visible = true
+	_culled.clear()
+	_culled_height = 0.0
+	_update_spacer()
+	_cull_after_frame = Engine.get_process_frames() + 1
+	if is_inside_tree():
+		get_tree().create_timer(0.1).timeout.connect(_update_culling)
+
+
+func _forget_culled(id: int) -> void:
+	if _culled.has(id):
+		_culled_height -= float(_culled[id])
+		_culled.erase(id)
+		_update_spacer()
+
+
+## Con otro ancho las ocultas cambian de alto: se muestran todas y se vuelve a calcular.
+func _on_list_resized() -> void:
+	if is_equal_approx(_list.size.x, _cull_width):
+		return
+	_cull_width = _list.size.x
+	_uncull_all()
 
 
 func _request_scroll() -> void:
@@ -370,6 +471,7 @@ func reveal_tool_call(id: String) -> bool:
 	var view: EntryView = _views.get(group.id) if group else null
 	if view == null or not view.has_method(&"reveal"):
 		return false
+	_uncull_all()
 	var target: Control = view.reveal(id)
 	_stick_to_bottom = false
 	_scroll_into_view(target if target else view)

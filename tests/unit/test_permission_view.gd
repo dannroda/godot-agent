@@ -44,13 +44,13 @@ func test_pending_permission_goes_to_the_sticky_slot() -> void:
 	await tree.process_frame
 	var list: VBoxContainer = conversation.get(&"_list")
 	assert_eq(sticky.get_child_count(), 1, "el resuelto sale de la barra")
-	assert_eq(list.get_child_count(), 4, "«Mostrar anteriores», dos avisos y el resuelto")
-	assert_true(list.get_child(3) is PermissionView, "el segundo vuelve al final")
+	assert_eq(list.get_child_count(), 5, "«Mostrar anteriores», el espaciador (m7-64), dos avisos y el resuelto")
+	assert_true(list.get_child(4) is PermissionView, "el segundo vuelve al final")
 	first.select("o")
 	await tree.process_frame
 	await tree.process_frame
 	assert_eq(sticky.get_child_count(), 0, "barra vacía")
-	assert_true(list.get_child(2) is PermissionView, "el primero vuelve entre los avisos")
+	assert_true(list.get_child(3) is PermissionView, "el primero vuelve entre los avisos")
 	conversation.free()
 	sticky.free()
 
