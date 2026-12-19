@@ -75,16 +75,7 @@ func _build() -> void:
 	_plan_toggle.pressed.connect(func() -> void:
 		_expanded = not _expanded
 		_fit_plan())
-	var plan_row := HBoxContainer.new()
-	column.add_child(plan_row)
-	plan_row.add_child(_plan_toggle)
-	_open_window = Button.new()
-	_open_window.flat = true
-	_open_window.text = I18n.t("Open in a window")
-	_open_window.tooltip_text = I18n.t("Read the whole plan in its own window; you can approve it from there too.")
-	_open_window.add_theme_color_override(&"font_color", AgentTheme.MUTED)
-	_open_window.pressed.connect(_show_window)
-	plan_row.add_child(_open_window)
+	_build_plan_row(column)
 
 	_edit_box = VBoxContainer.new()
 	_edit_box.visible = false
@@ -328,6 +319,19 @@ func _fit_plan() -> void:
 	else:
 		_plan_toggle.visible = true
 		_plan_toggle.text = ("▾ " + I18n.t("Hide the plan")) if _expanded else ("▸ " + I18n.t("Show the plan (%d lines)") % lines)
+
+
+func _build_plan_row(column: VBoxContainer) -> void:
+	var plan_row := HBoxContainer.new()
+	column.add_child(plan_row)
+	plan_row.add_child(_plan_toggle)
+	_open_window = Button.new()
+	_open_window.flat = true
+	_open_window.text = I18n.t("Open in a window")
+	_open_window.tooltip_text = I18n.t("Read the whole plan in its own window; you can approve it from there too.")
+	_open_window.add_theme_color_override(&"font_color", AgentTheme.MUTED)
+	_open_window.pressed.connect(_show_window)
+	plan_row.add_child(_open_window)
 
 
 ## El plan entero en su propia ventana, con «Aprobar y construir» mientras esté pendiente.

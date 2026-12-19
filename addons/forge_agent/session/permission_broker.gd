@@ -233,13 +233,10 @@ func on_request_permission(params: Dictionary) -> Variant:
 			return _auto_reject(request, notify_mode_refusal(request.title, refused))
 	var forced := mode_forces_ask(request.group) and not PermissionPolicy.is_godot_mcp_tool(tool_call)
 	var decision := decide(request.group)
+	if PermissionPolicy.is_mcp_group(request.group) and _colliding_godot_mcp(request.group) != "":
+		return _reject_colliding_godot_mcp(_colliding_godot_mcp(request.group), request)
 	if PermissionPolicy.is_mcp_group(request.group):
 		var server := request.group.trim_prefix(PermissionPolicy.GROUP_MCP_PREFIX)
-		if PermissionPolicy.is_colliding_godot_mcp_server(server):
-			_log_perm("rejected, colliding Godot MCP server name: %s" % server)
-			var msg := I18n.t("Rejected MCP server «%s»: it looks like a duplicate of «godot» renamed after a name collision with a global MCP registration. Remove the global «godot» MCP entry from the agent config when using Forge Agent so tools are not duplicated and session coordination cannot be bypassed.") % server
-			model.add_notice(msg, ChatEntry.NoticeLevel.WARNING)
-			return _auto_reject(request, msg)
 		seen_mcp_servers[server] = true
 		request.persist_label = I18n.t("Always allow «%s» in %s mode, in this project") % [server, I18n.t(_mode_label())]
 	if PermissionPolicy.is_godot_mcp_tool(tool_call):
@@ -602,6 +599,18 @@ static func _outcome_label(request: PermissionRequest) -> String:
 	if request.outcome.get("outcome") != "selected":
 		return "cancelled"
 	return "allowed" if request.was_allowed() else "denied"
+
+
+static func _colliding_godot_mcp(group: String) -> String:
+	var server := group.trim_prefix(PermissionPolicy.GROUP_MCP_PREFIX)
+	return server if PermissionPolicy.is_colliding_godot_mcp_server(server) else ""
+
+
+func _reject_colliding_godot_mcp(server: String, request: PermissionRequest) -> Dictionary:
+	_log_perm("rejected, colliding Godot MCP server name: %s" % server)
+	var msg := I18n.t("Rejected MCP server «%s»: it looks like a duplicate of «godot» renamed after a name collision with a global MCP registration. Remove the global «godot» MCP entry from the agent config when using Forge Agent so tools are not duplicated and session coordination cannot be bypassed.") % server
+	model.add_notice(msg, ChatEntry.NoticeLevel.WARNING)
+	return _auto_reject(request, msg)
 
 
 func _log_perm(message: String) -> void:
