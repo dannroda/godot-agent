@@ -304,6 +304,8 @@ var _add_context_menu: PopupMenu
 var _file_dialog: ConfirmationDialog  # EditorFileDialog o FileDialog
 var _review_panel: ReviewPanel
 var _quota_ring: QuotaRing
+var _usage_poll_elapsed: float = 0.0
+const USAGE_POLL_DURING_TURN_S := 45.0
 ## Header de una fila (m12-14): el chip del agente con su estado (elige el perfil), el título, el
 ## historial, «+» (sesión o pestaña) y «⋯» (extensiones, ajustes, Remote Control, cerrar sesión).
 var _agent_chip: Button
@@ -990,6 +992,9 @@ func _refresh_modes() -> void:
 func _build_quota_ring() -> void:
 	_quota_ring = QuotaRing.new()
 	_quota_ring.setup(_controller.quota, _accent)
+	_quota_ring.refresh_requested.connect(func() -> void:
+		_usage_poll_elapsed = 0.0
+		_controller.refresh_usage(true))
 	_composer.add_status_control(_quota_ring)
 	_account_switch = MenuButton.new()
 	_account_switch.name = "AccountSwitchButton"
@@ -1023,7 +1028,7 @@ func _on_quota_changed() -> void:
 		_quota_state = quota.state
 	_warn_quota_windows()
 	_on_quota_tick()
-	if quota.is_limited() or quota.has_data():
+	if quota.is_limited() or quota.has_data() or _model.state == SessionModel.SessionState.PROMPTING:
 		_quota_timer.start()
 	else:
 		_quota_timer.stop()
@@ -1047,6 +1052,13 @@ func _on_quota_tick() -> void:
 		_composer.set_locked("")
 	if _account_switch:  # en un One-shot, cambia de cuenta su pantalla
 		_account_switch.visible = quota.is_limited() and not _is_oneshot_active()
+	if _model.state == SessionModel.SessionState.PROMPTING:
+		_usage_poll_elapsed += _quota_timer.wait_time
+		if _usage_poll_elapsed >= USAGE_POLL_DURING_TURN_S:
+			_usage_poll_elapsed = 0.0
+			_controller.refresh_usage(false)
+	else:
+		_usage_poll_elapsed = 0.0
 
 
 func _fill_account_switch() -> void:

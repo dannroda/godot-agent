@@ -816,16 +816,29 @@ func _on_connected_query_usage() -> void:
 	_quota_cli_asked = false
 	_query_agent_usage()
 
-func _query_agent_usage() -> void:
+
+## Actualización de cuota a pedido del usuario (botón/clic en el anillo) o periódica durante un turno
+## largo (m11-103). Con `manual = true` vuelve a consultar incluso si el adaptador usa `until_data`.
+func refresh_usage(manual: bool = false) -> void:
+	await _query_agent_usage(manual)
+
+
+func _query_agent_usage(manual: bool = false) -> void:
 	var how := adapter.quota_request(model, _profile.command if _profile else "")
-	if how.is_empty() or model.state != SessionModel.SessionState.READY or usage_query.running:
+	if how.is_empty():
 		return
-	if how.get("until_data", false):
+	var in_session: bool = how.has("command")
+	if in_session:
+		if model.state != SessionModel.SessionState.READY or usage_query.running:
+			return
+	elif model.state != SessionModel.SessionState.READY and model.state != SessionModel.SessionState.PROMPTING:
+		return
+	if not manual and how.get("until_data", false):
 		# Una vez por conexión: con API key la respuesta no trae ventanas y se pediría en cada turno.
 		if _quota_cli_asked or (quota.has_data() and not quota.is_stale()):
 			return
 		_quota_cli_asked = true
-	var text: Variant = (await usage_query.run(how.command, model.session_id, func() -> bool: return _process != null)) if how.has("command") else (await usage_query.run_process(how, _profile))
+	var text: Variant = (await usage_query.run(how.command, model.session_id, func() -> bool: return _process != null)) if in_session else (await usage_query.run_process(how, _profile))
 	if text is String:
 		adapter.read_quota(text, quota, model, _current_model_name())
 

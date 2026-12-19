@@ -98,3 +98,20 @@ func test_window_notices() -> void:
 	dock.call(&"_warn_quota_windows")
 	assert_eq(texts.call().size(), 3, "la ventana siguiente vuelve a avisar")
 	dock.free()
+
+
+func test_click_requests_refresh() -> void:
+	var quota := QuotaMonitor.new()
+	quota.setup(AgentLog.new())
+	var ring := QuotaRing.new()
+	ring.setup(quota, Color.ORANGE)
+	var hits := [0]
+	ring.refresh_requested.connect(func() -> void: hits[0] += 1)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	ring._gui_input(click)
+	assert_eq(hits[0], 1, "clic izquierdo pide refrescar la cuota")
+	var rows := ring.hint_rows()
+	assert_true(rows.any(func(row: Dictionary) -> bool: return "refresh" in str(row.get("text", "")).to_lower()), "el panel indica cómo actualizar")
+	ring.free()

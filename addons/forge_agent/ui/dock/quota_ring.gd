@@ -26,6 +26,9 @@ const HINT_MARGIN_X_PX := 12
 const HINT_MARGIN_Y_PX := 10
 const BAR_HEIGHT_PX := 6
 
+## Clic en el anillo: pide volver a consultar la cuota (m11-103).
+signal refresh_requested
+
 var _quota: QuotaMonitor
 var _accent: Color
 ## Contexto usado de la sesión (m12-18): va primero en el tooltip.
@@ -48,6 +51,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2.ONE * AgentTheme.px(SIZE_PX)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_hover_timer = Timer.new()
 	_hover_timer.one_shot = true
 	_hover_timer.wait_time = HOVER_DELAY_S
@@ -58,6 +62,12 @@ func _ready() -> void:
 	if _quota:
 		_quota.changed.connect(refresh)
 	refresh()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		refresh_requested.emit()
+		accept_event()
 
 
 func _notification(what: int) -> void:
@@ -249,6 +259,7 @@ func hint_rows() -> Array[Dictionary]:
 	if not _quota.has_data():
 		if not _quota.is_limited():
 			rows.append({"kind": "text", "text": I18n.t("No data yet: Claude Code and Google Antigravity report it when the session opens, through their CLI. Other agents may not report it.")})
+		rows.append({"kind": "title", "text": I18n.t("Click to refresh quota")})
 		return rows
 	if _quota.is_stale():
 		rows.append({"kind": "text", "text": stale_text(_quota)})
@@ -275,6 +286,7 @@ func hint_rows() -> Array[Dictionary]:
 		rows.append({"kind": "title", "text": group_name})
 		for window: String in windows:
 			rows.append(_window_row(I18n.t(QuotaMonitor.WINDOW_LABELS[window]), group[window]))
+	rows.append({"kind": "title", "text": I18n.t("Click to refresh quota")})
 	return rows
 
 
